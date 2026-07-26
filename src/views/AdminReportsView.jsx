@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { exportToExcel } from '../lib/exportToExcel';
-import { FileSpreadsheet, Download, Calendar, Users, Award, BookOpen, ShieldAlert, CheckCircle2, Filter, Search, Printer } from 'lucide-react';
+import { FileSpreadsheet, Download, Calendar, Users, Award, BookOpen, ShieldAlert, Vote, CheckCircle2, Filter, Search } from 'lucide-react';
 
 export const AdminReportsView = () => {
-  const { familyMembers, family, events, rsvps, awardsHistory, directory, registrationRequests, currentRole } = useAuth();
+  const { familyMembers, family, events, rsvps, awardsHistory, directory, currentRole } = useAuth();
   const [selectedEventId, setSelectedEventId] = useState(events[0]?.id || '');
-  const [activeReportTab, setActiveReportTab] = useState('rsvps'); // 'rsvps' | 'families' | 'awards' | 'directory'
+  const [activeReportTab, setActiveReportTab] = useState('rsvps'); // 'rsvps' | 'polls' | 'families' | 'awards' | 'directory'
 
   if (!['super_admin', 'admin'].includes(currentRole)) {
     return (
@@ -18,9 +18,10 @@ export const AdminReportsView = () => {
     );
   }
 
-  // Selected Event Details & RSVPs
+  // Selected Event & RSVPs
   const currentEvent = events.find(e => e.id === selectedEventId) || events[0];
   const eventRsvps = rsvps.filter(r => r.event_id === currentEvent?.id);
+  const pollEvents = events.filter(e => e.form_type === 'opinion_poll_feedback');
 
   // 1. Export Family Roster to Excel
   const exportFamiliesReport = () => {
@@ -72,7 +73,29 @@ export const AdminReportsView = () => {
     exportToExcel(reportData.length ? reportData : [{ Status: 'No RSVPs yet' }], `RSVP_Report_${currentEvent.title.replace(/\s+/g, '_')}`);
   };
 
-  // 3. Export Academic Awards Ledger to Excel
+  // 3. Export Poll Results to Excel
+  const exportPollResultsReport = () => {
+    const pollRsvps = rsvps.filter(r => {
+      const parentEvt = events.find(e => e.id === r.event_id);
+      return parentEvt && parentEvt.form_type === 'opinion_poll_feedback';
+    });
+
+    const reportData = pollRsvps.map(r => {
+      const parentEvt = events.find(e => e.id === r.event_id);
+      return {
+        Poll_Title: parentEvt?.title || '—',
+        Question: parentEvt?.form_config?.poll_question || '—',
+        Family_Household: family.family_name,
+        Voted_Option: r.response_data?.selected_poll_option || '—',
+        Comments: r.response_data?.comments || '—',
+        Voted_At: r.created_at,
+      };
+    });
+
+    exportToExcel(reportData.length ? reportData : [{ Status: 'No votes cast yet' }], `Community_Polls_Voting_Results`);
+  };
+
+  // 4. Export Academic Awards Ledger to Excel
   const exportAwardsReport = () => {
     const reportData = awardsHistory.map(a => {
       const member = familyMembers.find(m => m.id === a.family_member_id);
@@ -91,7 +114,7 @@ export const AdminReportsView = () => {
     exportToExcel(reportData, `Lohana_Community_Awards_Ledger`);
   };
 
-  // 4. Export Community Directory to Excel
+  // 5. Export Community Directory to Excel
   const exportDirectoryReport = () => {
     const reportData = directory.map(d => ({
       Title: d.title,
@@ -117,7 +140,7 @@ export const AdminReportsView = () => {
             <FileSpreadsheet className="w-6 h-6 text-teal-400" /> Admin Reports & Excel Exporter
           </h2>
           <p className="text-xs sm:text-sm text-teal-200 mt-1">
-            Generate and download 1-click Excel spreadsheets for RSVPs, registrations, and community statistics.
+            Generate and download 1-click Excel spreadsheets for RSVPs, poll results, and community rosters.
           </p>
         </div>
       </div>
@@ -126,6 +149,7 @@ export const AdminReportsView = () => {
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2 overflow-x-auto no-scrollbar">
         {[
           { id: 'rsvps', label: 'Event RSVPs & Attendance', icon: Calendar },
+          { id: 'polls', label: 'Polls & Voting Results', icon: Vote },
           { id: 'families', label: 'Household Master Roster', icon: Users },
           { id: 'awards', label: 'Academic & Community Awards', icon: Award },
           { id: 'directory', label: 'Community Directory', icon: BookOpen },
@@ -167,7 +191,7 @@ export const AdminReportsView = () => {
 
               <button
                 onClick={exportEventRsvpReport}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition active:scale-95 border border-emerald-400/30"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition border border-emerald-400/30"
               >
                 <Download className="w-4 h-4" /> Export RSVP Data to Excel (.csv)
               </button>
@@ -194,7 +218,6 @@ export const AdminReportsView = () => {
               </div>
             )}
 
-            {/* Table Preview */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
@@ -218,7 +241,7 @@ export const AdminReportsView = () => {
                           .join(', ') || 'Entire Family'}
                       </td>
                       <td className="p-3 text-slate-600 dark:text-slate-300">
-                        {r.response_data?.dietary_preference || r.response_data?.exam_result || '—'}
+                        {r.response_data?.dietary_preference || r.response_data?.selected_poll_option || r.response_data?.exam_result || '—'}
                       </td>
                       <td className="p-3 text-slate-400">{new Date(r.created_at).toLocaleDateString()}</td>
                     </tr>
@@ -233,7 +256,59 @@ export const AdminReportsView = () => {
         </div>
       )}
 
-      {/* REPORT VIEW 2: HOUSEHOLD ROSTER */}
+      {/* REPORT VIEW 2: POLLS & VOTING RESULTS */}
+      {activeReportTab === 'polls' && (
+        <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
+            <div>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Community Voting & Opinion Poll Results</h3>
+              <p className="text-xs text-slate-500">Breakdown of member preferences, voting option tallies, and feedback comments.</p>
+            </div>
+            <button
+              onClick={exportPollResultsReport}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition border border-emerald-400/30"
+            >
+              <Download className="w-4 h-4" /> Export Poll Results to Excel (.csv)
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {pollEvents.map(poll => {
+              const pRsvps = rsvps.filter(r => r.event_id === poll.id);
+              const totalVotes = pRsvps.length;
+
+              return (
+                <div key={poll.id} className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 dark:text-white text-sm">{poll.title}</h4>
+                      <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">{poll.form_config?.poll_question}</p>
+                    </div>
+                    <span className="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-indigo-500/20">
+                      {totalVotes} Total Votes
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    {(poll.form_config?.poll_options || []).map((opt, idx) => {
+                      const count = pRsvps.filter(r => r.response_data?.selected_poll_option === opt).length;
+                      const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+                      return (
+                        <div key={idx} className="flex items-center justify-between text-xs p-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">{opt}</span>
+                          <span className="font-extrabold text-indigo-600 dark:text-indigo-400">{count} Votes ({pct}%)</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* REPORT VIEW 3: HOUSEHOLD ROSTER */}
       {activeReportTab === 'families' && (
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
@@ -278,7 +353,7 @@ export const AdminReportsView = () => {
         </div>
       )}
 
-      {/* REPORT VIEW 3: AWARDS LEDGER */}
+      {/* REPORT VIEW 4: AWARDS LEDGER */}
       {activeReportTab === 'awards' && (
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
@@ -321,7 +396,7 @@ export const AdminReportsView = () => {
         </div>
       )}
 
-      {/* REPORT VIEW 4: DIRECTORY */}
+      {/* REPORT VIEW 5: DIRECTORY */}
       {activeReportTab === 'directory' && (
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
