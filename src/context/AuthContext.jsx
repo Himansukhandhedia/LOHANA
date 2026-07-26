@@ -10,8 +10,8 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authScreen, setAuthScreen] = useState('login');
 
-  // Custom Logo Image State
-  const [logoImage, setLogoImage] = useState(JALARAM_BAPA_IMAGE_URL);
+  // Custom Logo Image State - Uses exact authentic Pujya Sant Jalaram Bapa photograph provided by user
+  const [logoImage, setLogoImage] = useState('/images/jalaram_bapa.png');
 
   // Active Logged In User State
   const [currentUser, setCurrentUser] = useState(INITIAL_MOCK_DATA.profile);

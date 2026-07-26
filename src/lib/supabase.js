@@ -11,8 +11,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const COMMUNITY_NAME = "LOHANA SAMAJ ANKLESHWAR";
 
-// Reliable self-contained local SVG logo for Pujya Sant Jalaram Bapa
-export const JALARAM_BAPA_IMAGE_URL = '/images/jalaram_bapa.svg';
+// Exact authentic photograph provided by user for Pujya Sant Jalaram Bapa logo
+export const JALARAM_BAPA_IMAGE_URL = '/images/jalaram_bapa.png';
 export const DEFAULT_AVATAR_URL = '/images/default_avatar.svg';
 export const DEFAULT_BANNER_URL = '/images/event_banner.svg';
 
