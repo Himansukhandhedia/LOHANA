@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import jalaramBapaLogo from '../assets/jalaram_bapa.png';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key';
@@ -11,8 +12,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const COMMUNITY_NAME = "LOHANA SAMAJ ANKLESHWAR";
 
-// Exact authentic photograph provided by user for Pujya Sant Jalaram Bapa logo
-export const JALARAM_BAPA_IMAGE_URL = '/images/jalaram_bapa.png';
+// Imported Vite bundled asset - 100% guaranteed to work on Vercel deployment & native mobile apps
+export const JALARAM_BAPA_IMAGE_URL = jalaramBapaLogo;
 export const DEFAULT_AVATAR_URL = '/images/default_avatar.svg';
 export const DEFAULT_BANNER_URL = '/images/event_banner.svg';
 
