@@ -11,6 +11,7 @@ import { AwardsHistoryView } from '../../views/AwardsHistoryView';
 import { AdminApprovalView } from '../../views/AdminApprovalView';
 import { AdminDashboardView } from '../../views/AdminDashboardView';
 import { AdminReportsView } from '../../views/AdminReportsView';
+import { AdminUserManagementView } from '../../views/AdminUserManagementView';
 import { LoginView } from '../../views/LoginView';
 import { RegisterView } from '../../views/RegisterView';
 
@@ -52,6 +53,8 @@ export const Layout = () => {
         return <AdminDashboardView />;
       case 'admin-reports':
         return <AdminReportsView />;
+      case 'admin-users':
+        return <AdminUserManagementView />;
       default:
         return <HomeView />;
     }

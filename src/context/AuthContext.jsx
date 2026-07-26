@@ -3,6 +3,8 @@ import { INITIAL_MOCK_DATA, isSupabaseConfigured, JALARAM_BAPA_IMAGE_URL } from 
 
 const AuthContext = createContext();
 
+export const INITIAL_SUPER_ADMIN_EMAIL = 'him.chemist@gmail.com';
+
 export const AuthProvider = ({ children }) => {
   // Auth State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -10,8 +12,40 @@ export const AuthProvider = ({ children }) => {
 
   // Active Logged In User State
   const [currentUser, setCurrentUser] = useState(INITIAL_MOCK_DATA.profile);
-  const [maxRole, setMaxRole] = useState(INITIAL_MOCK_DATA.profile.role); // Highest assigned role
-  const [currentRole, setCurrentRole] = useState(INITIAL_MOCK_DATA.profile.role); // Active viewing role
+  const [maxRole, setMaxRole] = useState(INITIAL_MOCK_DATA.profile.role);
+  const [currentRole, setCurrentRole] = useState(INITIAL_MOCK_DATA.profile.role);
+
+  // Registered Users Roster with Roles
+  const [registeredUsers, setRegisteredUsers] = useState([
+    {
+      id: 'user-001',
+      email: 'him.chemist@gmail.com',
+      full_name: 'Himanshu Khandhedia',
+      role: 'super_admin',
+      family_name: 'Himanshu Khandhedia (Khandhedia Household)',
+    },
+    {
+      id: 'user-002',
+      email: 'patel.admin@lohanacommunity.org',
+      full_name: 'Suresh Patel',
+      role: 'admin',
+      family_name: 'Suresh Patel (Patel Household)',
+    },
+    {
+      id: 'user-003',
+      email: 'content.editor@lohanacommunity.org',
+      full_name: 'Ramesh Mehta',
+      role: 'content_manager',
+      family_name: 'Ramesh Mehta (Mehta Household)',
+    },
+    {
+      id: 'user-004',
+      email: 'family.head@lohanacommunity.org',
+      full_name: 'Rajesh Shah',
+      role: 'user',
+      family_name: 'Rajesh Shah (Shah Household)',
+    },
+  ]);
 
   // Application Data State
   const [family, setFamily] = useState(INITIAL_MOCK_DATA.family);
@@ -33,13 +67,16 @@ export const AuthProvider = ({ children }) => {
   // ==========================================
   const login = (email, password) => {
     const trimmedEmail = email.trim().toLowerCase();
-    const isSuperAdminEmail = trimmedEmail === 'him.chemist@gmail.com';
-    const roleAssigned = isSuperAdminEmail ? 'super_admin' : 'user';
+    const isSuperAdminEmail = trimmedEmail === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase();
+    
+    // Find registered user or create new profile
+    const existing = registeredUsers.find(u => u.email.toLowerCase() === trimmedEmail);
+    const roleAssigned = isSuperAdminEmail ? 'super_admin' : (existing?.role || 'user');
 
     const userProfile = {
-      id: `user-${Date.now()}`,
+      id: existing?.id || `user-${Date.now()}`,
       email: trimmedEmail,
-      full_name: isSuperAdminEmail ? 'Himanshu Khandhedia' : (trimmedEmail.split('@')[0] || 'Community Member'),
+      full_name: isSuperAdminEmail ? 'Himanshu Khandhedia' : (existing?.full_name || trimmedEmail.split('@')[0]),
       phone: '+91 98250 12345',
       role: roleAssigned,
       family_id: 'fam-101',
@@ -62,7 +99,17 @@ export const AuthProvider = ({ children }) => {
 
   const register = (formData) => {
     const trimmedEmail = formData.email.trim().toLowerCase();
-    const isSuperAdminEmail = trimmedEmail === 'him.chemist@gmail.com';
+    const isSuperAdminEmail = trimmedEmail === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase();
+
+    const newUser = {
+      id: `user-${Date.now()}`,
+      email: trimmedEmail,
+      full_name: formData.full_name,
+      role: isSuperAdminEmail ? 'super_admin' : 'user',
+      family_name: formData.family_name,
+    };
+
+    setRegisteredUsers(prev => [newUser, ...prev]);
 
     const newRequest = {
       id: `reg-${Date.now()}`,
@@ -81,9 +128,31 @@ export const AuthProvider = ({ children }) => {
 
     setRegistrationRequests(prev => [newRequest, ...prev]);
 
-    // If super admin email registers, grant access immediately
     if (isSuperAdminEmail) {
       login(formData.email, formData.password);
+    }
+  };
+
+  // ==========================================
+  // USER ROLE MANAGEMENT & SECURITY CONSTRAINTS
+  // ==========================================
+  const updateUserRole = (userId, newRole) => {
+    setRegisteredUsers(prev => prev.map(u => {
+      if (u.id === userId) {
+        // Enforce Root Super Admin immutable protection
+        if (u.email.toLowerCase() === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase()) {
+          return u;
+        }
+        return { ...u, role: newRole };
+      }
+      return u;
+    }));
+
+    // If updating currently logged in user
+    if (currentUser.id === userId && currentUser.email.toLowerCase() !== INITIAL_SUPER_ADMIN_EMAIL.toLowerCase()) {
+      setCurrentUser(prev => ({ ...prev, role: newRole }));
+      setMaxRole(newRole);
+      setCurrentRole(newRole);
     }
   };
 
@@ -118,7 +187,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   const switchRole = (newRole) => {
-    // Only allow switching to authorized roles
     const authorized = getAuthorizedRoles().some(r => r.role === newRole);
     if (authorized) {
       setCurrentRole(newRole);
@@ -129,11 +197,26 @@ export const AuthProvider = ({ children }) => {
   // REGISTRATION APPROVAL (Admin)
   // ==========================================
   const approveRegistration = (id) => {
-    setRegistrationRequests(prev => prev.map(r =>
-      r.id === id
-        ? { ...r, status: 'approved', reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() }
-        : r
-    ));
+    setRegistrationRequests(prev => prev.map(r => {
+      if (r.id === id) {
+        // Add to registered users roster as user
+        const existing = registeredUsers.find(u => u.email.toLowerCase() === r.email.toLowerCase());
+        if (!existing) {
+          setRegisteredUsers(uPrev => [
+            {
+              id: `user-${Date.now()}`,
+              email: r.email,
+              full_name: r.full_name,
+              role: 'user',
+              family_name: r.family_name,
+            },
+            ...uPrev,
+          ]);
+        }
+        return { ...r, status: 'approved', reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() };
+      }
+      return r;
+    }));
   };
 
   const rejectRegistration = (id, reason) => {
@@ -273,6 +356,8 @@ export const AuthProvider = ({ children }) => {
     currentRole,
     authorizedRoles: getAuthorizedRoles(),
     switchRole,
+    registeredUsers,
+    updateUserRole,
     // Family & Data
     family,
     familyMembers,
