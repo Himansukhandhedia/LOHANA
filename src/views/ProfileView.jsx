@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/common/RoleBadge';
 import { DeclarationModal } from '../components/common/DeclarationModal';
-import { validateFamilyMemberForm, calculateAge } from '../lib/validators';
+import { validateFamilyMemberForm, calculateAge, EDUCATION_OPTIONS, RELATION_OPTIONS } from '../lib/validators';
 import { Home, Users, Plus, Award, GraduationCap, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, MapPin, Trophy, Shield, AlertCircle } from 'lucide-react';
 
 export const ProfileView = () => {
@@ -18,11 +18,12 @@ export const ProfileView = () => {
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('Male');
   const [bloodGroup, setBloodGroup] = useState('');
-  const [relation, setRelation] = useState('Son');
+  const [relation, setRelation] = useState(RELATION_OPTIONS[2]); // Default Son
   const [maritalStatus, setMaritalStatus] = useState('single');
   const [occupation, setOccupation] = useState('');
   const [workplace, setWorkplace] = useState('');
-  const [education, setEducation] = useState('');
+  const [education, setEducation] = useState(EDUCATION_OPTIONS[2]);
+  const [customEducation, setCustomEducation] = useState('');
   const [achievements, setAchievements] = useState('');
   const [rewards, setRewards] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
@@ -30,8 +31,8 @@ export const ProfileView = () => {
   const openAddModal = () => {
     setEditingMember(null);
     setFullName(''); setDateOfBirth(''); setAge(''); setGender('Male');
-    setBloodGroup(''); setRelation('Son'); setMaritalStatus('single');
-    setOccupation(''); setWorkplace(''); setEducation('');
+    setBloodGroup(''); setRelation(RELATION_OPTIONS[2]); setMaritalStatus('single');
+    setOccupation(''); setWorkplace(''); setEducation(EDUCATION_OPTIONS[2]); setCustomEducation('');
     setAchievements(''); setRewards(''); setMobileNumber('');
     setErrors({});
     setShowMemberModal(true);
@@ -48,7 +49,13 @@ export const ProfileView = () => {
     setMaritalStatus(mem.marital_status || 'single');
     setOccupation(mem.occupation || '');
     setWorkplace(mem.workplace || '');
-    setEducation(mem.education || '');
+    if (EDUCATION_OPTIONS.includes(mem.education)) {
+      setEducation(mem.education);
+      setCustomEducation('');
+    } else {
+      setEducation('Other');
+      setCustomEducation(mem.education || '');
+    }
     setAchievements(mem.achievements || '');
     setRewards(mem.rewards || '');
     setMobileNumber(mem.mobile_number || '');
@@ -65,6 +72,8 @@ export const ProfileView = () => {
   const handleFormSubmit = (e) => {
     e.preventDefault();
 
+    const finalEducation = education === 'Other' ? customEducation : education;
+
     const memberData = {
       full_name: fullName,
       date_of_birth: dateOfBirth,
@@ -75,7 +84,7 @@ export const ProfileView = () => {
       marital_status: maritalStatus,
       occupation,
       workplace,
-      education,
+      education: finalEducation,
       achievements,
       rewards,
       mobile_number: mobileNumber,
@@ -105,8 +114,6 @@ export const ProfileView = () => {
       
       {/* Household Header */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl border border-slate-800 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-72 h-72 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none -mt-20 -mr-20" />
-        
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-4">
             <img
@@ -126,11 +133,6 @@ export const ProfileView = () => {
               <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
                 <Home className="w-3.5 h-3.5" /> {family?.address} ({family?.area_zone})
               </p>
-              {family?.native_place && (
-                <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" /> Native: {family.native_place}
-                </p>
-              )}
             </div>
           </div>
 
@@ -139,7 +141,7 @@ export const ProfileView = () => {
               onClick={() => setShowDeclaration(true)}
               className="flex-1 sm:flex-none bg-slate-700 hover:bg-slate-600 text-white px-3 py-2.5 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 transition border border-slate-600"
             >
-              <Shield className="w-3.5 h-3.5" /> Declaration
+              <Shield className="w-3.5 h-3.5" /> Privacy Policy
             </button>
             <button
               onClick={openAddModal}
@@ -161,7 +163,7 @@ export const ProfileView = () => {
         </div>
         <button
           onClick={() => setActiveTab('awards')}
-          className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-left hover:border-amber-300 dark:hover:border-amber-700 transition"
+          className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-left hover:border-amber-300 transition"
         >
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
             <Award className="w-3.5 h-3.5 text-amber-500" /> Awards
@@ -176,10 +178,10 @@ export const ProfileView = () => {
         </div>
       </div>
 
-      {/* Family Members Grid */}
+      {/* Family Roster */}
       <section className="space-y-3">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 px-1">
-          <Users className="w-4 h-4 text-indigo-500" /> Family Roster ({familyMembers.length})
+          <Users className="w-4 h-4 text-indigo-500" /> Family Household Roster ({familyMembers.length})
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -202,11 +204,11 @@ export const ProfileView = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                  <button onClick={() => openEditModal(member)} className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition" title="Edit">
+                  <button onClick={() => openEditModal(member)} className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
                     <Edit className="w-4 h-4" />
                   </button>
                   {member.relation !== 'Self (Head)' && (
-                    <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Delete">
+                    <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
@@ -241,7 +243,7 @@ export const ProfileView = () => {
                 {member.mobile_number && (
                   <div className="flex items-start gap-2">
                     <Phone className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                    <a href={`tel:${member.mobile_number}`} className="text-emerald-600 hover:underline font-medium">{member.mobile_number}</a>
+                    <a href={`tel:${member.mobile_number}`} className="text-emerald-600 font-semibold hover:underline">{member.mobile_number}</a>
                   </div>
                 )}
                 {member.achievements && (
@@ -250,26 +252,20 @@ export const ProfileView = () => {
                     <span>{member.achievements}</span>
                   </div>
                 )}
-                {memberAwardsCount(member.id) > 0 && (
-                  <div className="flex items-start gap-2">
-                    <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-                    <span className="text-amber-600 dark:text-amber-400 font-semibold">{memberAwardsCount(member.id)} Community Award{memberAwardsCount(member.id) > 1 ? 's' : ''}</span>
-                  </div>
-                )}
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ADD/EDIT MODAL — Enhanced */}
+      {/* ADD/EDIT MODAL */}
       {showMemberModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
             <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700 shrink-0">
               <h3 className="font-extrabold text-slate-900 dark:text-white text-lg flex items-center gap-2">
                 <Users className="w-5 h-5 text-indigo-500" />
-                {editingMember ? 'Edit Family Member' : 'Add New Member'}
+                {editingMember ? 'Edit Member Details' : 'Add New Family Member'}
               </h3>
               <button onClick={() => setShowMemberModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700">
                 <X className="w-5 h-5" />
@@ -277,7 +273,6 @@ export const ProfileView = () => {
             </div>
 
             <form onSubmit={handleFormSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
-              {/* Name */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
                 <input type="text" required placeholder="e.g. Aarav Shah" value={fullName} onChange={e => { setFullName(e.target.value); setErrors(p => ({...p, full_name: null})); }}
@@ -294,9 +289,8 @@ export const ProfileView = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Age *</label>
-                  <input type="number" required min="0" placeholder="e.g. 17" value={age} onChange={e => { setAge(e.target.value); setErrors(p => ({...p, age: null})); }}
+                  <input type="number" required min="0" placeholder="17" value={age} onChange={e => { setAge(e.target.value); setErrors(p => ({...p, age: null})); }}
                     className={`w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.age ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
-                  {errors.age && <p className="text-xs text-rose-500 mt-1"><AlertCircle className="w-3 h-3 inline" /> {errors.age}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Gender</label>
@@ -309,20 +303,15 @@ export const ProfileView = () => {
                 </div>
               </div>
 
-              {/* Relation + Marital Status + Blood Group */}
+              {/* Relation Dropdown + Marital + Blood */}
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Relation *</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Relationship *</label>
                   <select value={relation} onChange={e => setRelation(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="Self (Head)">Self (Head)</option>
-                    <option value="Spouse">Spouse</option>
-                    <option value="Son">Son</option>
-                    <option value="Daughter">Daughter</option>
-                    <option value="Parent">Parent</option>
-                    <option value="Sibling">Sibling</option>
-                    <option value="Grandchild">Grandchild</option>
-                    <option value="Other">Other</option>
+                    {RELATION_OPTIONS.map(r => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
                   </select>
                 </div>
                 <div>
@@ -345,39 +334,50 @@ export const ProfileView = () => {
                 </div>
               </div>
 
+              {/* Education Dropdown */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Education Level</label>
+                <select value={education} onChange={e => setEducation(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  {EDUCATION_OPTIONS.map(edu => (
+                    <option key={edu} value={edu}>{edu}</option>
+                  ))}
+                </select>
+              </div>
+
+              {education === 'Other' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Enter Specific Education</label>
+                  <input type="text" placeholder="e.g. Specialized Degree" value={customEducation} onChange={e => setCustomEducation(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              )}
+
               {/* Occupation + Workplace */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Occupation</label>
-                  <input type="text" placeholder="e.g. Chartered Accountant" value={occupation} onChange={e => setOccupation(e.target.value)}
+                  <input type="text" placeholder="e.g. Software Engineer" value={occupation} onChange={e => setOccupation(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workplace</label>
-                  <input type="text" placeholder="e.g. Shah & Associates" value={workplace} onChange={e => setWorkplace(e.target.value)}
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workplace / Business</label>
+                  <input type="text" placeholder="e.g. Tech Corp" value={workplace} onChange={e => setWorkplace(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
-              </div>
-
-              {/* Education */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Education</label>
-                <input type="text" placeholder="e.g. Grade 12 Science / B.Com / FCA" value={education} onChange={e => setEducation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               {/* Mobile */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mobile Number</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Personal Mobile Number</label>
                 <input type="tel" placeholder="+91 98200 12345" value={mobileNumber} onChange={e => { setMobileNumber(e.target.value); setErrors(p => ({...p, mobile_number: null})); }}
-                  className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.mobile_number ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
-                {errors.mobile_number && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.mobile_number}</p>}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
-              {/* Achievements + Rewards */}
+              {/* Achievements */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Achievements</label>
-                <textarea rows={2} placeholder="Academic marks, sports victories..." value={achievements} onChange={e => setAchievements(e.target.value)}
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Key Achievements</label>
+                <textarea rows={2} placeholder="Academic, sports, or career achievements..." value={achievements} onChange={e => setAchievements(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 

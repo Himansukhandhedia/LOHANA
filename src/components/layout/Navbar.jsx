@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { RoleBadge } from '../common/RoleBadge';
-import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck } from 'lucide-react';
+import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet } from 'lucide-react';
 
 export const Navbar = () => {
   const { currentUser, currentRole, notifications, logout, setActiveTab, registrationRequests } = useAuth();
@@ -13,7 +13,6 @@ export const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 transition-colors">
-      {/* Gradient Accent Line */}
       <div className="h-0.5 bg-gradient-to-r from-indigo-600 via-violet-500 to-indigo-600" />
 
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -24,11 +23,9 @@ export const Navbar = () => {
             L
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-extrabold text-slate-900 dark:text-white text-base leading-tight tracking-tight">
-                Lohana Community
-              </h1>
-            </div>
+            <h1 className="font-extrabold text-slate-900 dark:text-white text-base leading-tight tracking-tight">
+              Lohana Community
+            </h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
               Broadcast & Management Hub
             </p>
@@ -41,15 +38,22 @@ export const Navbar = () => {
             <RoleBadge role={currentRole} />
           </div>
 
-          {/* Admin Registration Badge */}
-          {['super_admin', 'admin'].includes(currentRole) && pendingRegistrations > 0 && (
-            <button
-              onClick={() => setActiveTab('admin-approvals')}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-bold hover:bg-amber-500/20 transition"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {pendingRegistrations} Pending
-            </button>
+          {/* Quick Admin Buttons */}
+          {['super_admin', 'admin'].includes(currentRole) && (
+            <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                onClick={() => setActiveTab('admin-dashboard')}
+                className="px-2.5 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-xs font-bold hover:bg-indigo-500/20 transition flex items-center gap-1"
+              >
+                <BarChart3 className="w-3.5 h-3.5" /> Dashboard
+              </button>
+              <button
+                onClick={() => setActiveTab('admin-reports')}
+                className="px-2.5 py-1.5 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-bold hover:bg-teal-500/20 transition flex items-center gap-1"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" /> Reports & Excel
+              </button>
+            </div>
           )}
 
           {/* Notifications */}
@@ -104,23 +108,40 @@ export const Navbar = () => {
                   <p className="font-bold text-sm text-slate-900 dark:text-white">{currentUser.full_name}</p>
                   <p className="text-xs text-slate-500 truncate">{currentUser.email}</p>
                 </div>
+                
                 <button
                   onClick={() => { setActiveTab('profile'); setShowUserMenu(false); }}
                   className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
                 >
                   <UserCog className="w-4 h-4 text-indigo-500" /> Household Profile
                 </button>
+
                 {['super_admin', 'admin'].includes(currentRole) && (
-                  <button
-                    onClick={() => { setActiveTab('admin-approvals'); setShowUserMenu(false); }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-amber-500" /> Registration Approvals
-                    {pendingRegistrations > 0 && (
-                      <span className="ml-auto bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{pendingRegistrations}</span>
-                    )}
-                  </button>
+                  <>
+                    <button
+                      onClick={() => { setActiveTab('admin-dashboard'); setShowUserMenu(false); }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
+                    >
+                      <BarChart3 className="w-4 h-4 text-indigo-500" /> Analytics Dashboard
+                    </button>
+                    <button
+                      onClick={() => { setActiveTab('admin-reports'); setShowUserMenu(false); }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
+                    >
+                      <FileSpreadsheet className="w-4 h-4 text-teal-500" /> Reports & Excel Export
+                    </button>
+                    <button
+                      onClick={() => { setActiveTab('admin-approvals'); setShowUserMenu(false); }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-amber-500" /> Registration Approvals
+                      {pendingRegistrations > 0 && (
+                        <span className="ml-auto bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{pendingRegistrations}</span>
+                      )}
+                    </button>
+                  </>
                 )}
+
                 <div className="border-t border-slate-100 dark:border-slate-700 pt-1 mt-1">
                   <button
                     onClick={() => { logout(); setShowUserMenu(false); }}

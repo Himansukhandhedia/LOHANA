@@ -1,0 +1,367 @@
+import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { exportToExcel } from '../lib/exportToExcel';
+import { FileSpreadsheet, Download, Calendar, Users, Award, BookOpen, ShieldAlert, CheckCircle2, Filter, Search, Printer } from 'lucide-react';
+
+export const AdminReportsView = () => {
+  const { familyMembers, family, events, rsvps, awardsHistory, directory, registrationRequests, currentRole } = useAuth();
+  const [selectedEventId, setSelectedEventId] = useState(events[0]?.id || '');
+  const [activeReportTab, setActiveReportTab] = useState('rsvps'); // 'rsvps' | 'families' | 'awards' | 'directory'
+
+  if (!['super_admin', 'admin'].includes(currentRole)) {
+    return (
+      <div className="text-center py-16">
+        <ShieldAlert className="w-12 h-12 mx-auto text-slate-400 mb-3" />
+        <h3 className="font-bold text-slate-600 dark:text-slate-300">Access Restricted</h3>
+        <p className="text-sm text-slate-500 mt-1">Only administrators can access the Reporting and Export Suite.</p>
+      </div>
+    );
+  }
+
+  // Selected Event Details & RSVPs
+  const currentEvent = events.find(e => e.id === selectedEventId) || events[0];
+  const eventRsvps = rsvps.filter(r => r.event_id === currentEvent?.id);
+
+  // 1. Export Family Roster to Excel
+  const exportFamiliesReport = () => {
+    const reportData = familyMembers.map(m => ({
+      Full_Name: m.full_name,
+      Relation_To_Head: m.relation,
+      Age: m.age,
+      Date_of_Birth: m.date_of_birth || '',
+      Gender: m.gender || '',
+      Blood_Group: m.blood_group || '',
+      Marital_Status: m.marital_status || '',
+      Occupation: m.occupation || '',
+      Workplace: m.workplace || '',
+      Education: m.education || '',
+      Mobile_Number: m.mobile_number || '',
+      Family_Household: family.family_name,
+      Area_Zone: family.area_zone || '',
+      Address: family.address || '',
+    }));
+    exportToExcel(reportData, `Lohana_Family_Master_Roster`);
+  };
+
+  // 2. Export Event RSVPs to Excel
+  const exportEventRsvpReport = () => {
+    if (!currentEvent) return;
+
+    const reportData = eventRsvps.map(r => {
+      const attendeeNames = (r.attendee_member_ids || [])
+        .map(id => familyMembers.find(m => m.id === id)?.full_name)
+        .filter(Boolean)
+        .join('; ');
+
+      return {
+        Event_Title: currentEvent.title,
+        Event_Date: currentEvent.event_date,
+        Family_Household: family.family_name,
+        Submitted_By_Phone: family.contact_phone || '',
+        Attending_Headcount: r.attending_count,
+        Attendee_Names: attendeeNames || 'All Family Members',
+        Dietary_Preference: r.response_data?.dietary_preference || '—',
+        Student_Child_Name: r.response_data?.child_name || '—',
+        Exam_Result: r.response_data?.exam_result || '—',
+        Award_Category: r.response_data?.award_category || '—',
+        Comments: r.response_data?.comments || '—',
+        Submitted_At: r.created_at,
+      };
+    });
+
+    exportToExcel(reportData.length ? reportData : [{ Status: 'No RSVPs yet' }], `RSVP_Report_${currentEvent.title.replace(/\s+/g, '_')}`);
+  };
+
+  // 3. Export Academic Awards Ledger to Excel
+  const exportAwardsReport = () => {
+    const reportData = awardsHistory.map(a => {
+      const member = familyMembers.find(m => m.id === a.family_member_id);
+      return {
+        Award_Title: a.award_title,
+        Category: a.category,
+        Recipient_Name: member?.full_name || '—',
+        Recipient_Age: member?.age || '—',
+        Education: member?.education || '—',
+        Awarded_By: a.awarded_by,
+        Award_Date: a.award_date || '',
+        Description: a.description || '',
+        Family_Household: family.family_name,
+      };
+    });
+    exportToExcel(reportData, `Lohana_Community_Awards_Ledger`);
+  };
+
+  // 4. Export Community Directory to Excel
+  const exportDirectoryReport = () => {
+    const reportData = directory.map(d => ({
+      Title: d.title,
+      Category: d.category,
+      Contact_Number: d.contact_number || '—',
+      Link_URL: d.link_url || '—',
+      Description: d.description || '—',
+      Is_Emergency: d.is_emergency ? 'Yes' : 'No',
+    }));
+    exportToExcel(reportData, `Lohana_Community_Directory`);
+  };
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-200">
+      
+      {/* Header */}
+      <div className="bg-gradient-to-r from-teal-900 via-indigo-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
+        <div>
+          <span className="bg-teal-500/30 text-teal-200 border border-teal-400/30 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md">
+            Data Export & Audit Center
+          </span>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 flex items-center gap-2">
+            <FileSpreadsheet className="w-6 h-6 text-teal-400" /> Admin Reports & Excel Exporter
+          </h2>
+          <p className="text-xs sm:text-sm text-teal-200 mt-1">
+            Generate and download 1-click Excel spreadsheets for RSVPs, registrations, and community statistics.
+          </p>
+        </div>
+      </div>
+
+      {/* Report Selector Tabs */}
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2 overflow-x-auto no-scrollbar">
+        {[
+          { id: 'rsvps', label: 'Event RSVPs & Attendance', icon: Calendar },
+          { id: 'families', label: 'Household Master Roster', icon: Users },
+          { id: 'awards', label: 'Academic & Community Awards', icon: Award },
+          { id: 'directory', label: 'Community Directory', icon: BookOpen },
+        ].map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveReportTab(tab.id)}
+            className={`px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition flex items-center gap-2 border ${
+              activeReportTab === tab.id
+                ? 'bg-teal-600 text-white border-teal-600 shadow-md shadow-teal-600/20'
+                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <tab.icon className="w-4 h-4" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* REPORT VIEW 1: EVENT RSVPS */}
+      {activeReportTab === 'rsvps' && (
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">
+                  Select Event to View & Export
+                </label>
+                <select
+                  value={selectedEventId}
+                  onChange={e => setSelectedEventId(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-teal-500 min-w-[280px]"
+                >
+                  {events.map(e => (
+                    <option key={e.id} value={e.id}>{e.title}</option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                onClick={exportEventRsvpReport}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition active:scale-95 border border-emerald-400/30"
+              >
+                <Download className="w-4 h-4" /> Export RSVP Data to Excel (.csv)
+              </button>
+            </div>
+
+            {currentEvent && (
+              <div className="p-4 bg-teal-50 dark:bg-teal-950/30 rounded-2xl border border-teal-100 dark:border-teal-800/40 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <span className="text-slate-400">Form Type: </span>
+                  <strong className="text-teal-700 dark:text-teal-300 block capitalize">{currentEvent.form_type.replace('_', ' ')}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Total Families: </span>
+                  <strong className="text-teal-700 dark:text-teal-300 block">{currentEvent.total_rsvps || 0} Submitted</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Total Headcount: </span>
+                  <strong className="text-teal-700 dark:text-teal-300 block">{currentEvent.total_headcount || 0} Confirmed</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Event Date: </span>
+                  <strong className="text-teal-700 dark:text-teal-300 block">{new Date(currentEvent.event_date).toLocaleDateString()}</strong>
+                </div>
+              </div>
+            )}
+
+            {/* Table Preview */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
+                    <th className="p-3 rounded-l-xl">Household</th>
+                    <th className="p-3">Headcount</th>
+                    <th className="p-3">Attending Members</th>
+                    <th className="p-3">Details / Exam Score</th>
+                    <th className="p-3 rounded-r-xl">Submitted</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                  {eventRsvps.map(r => (
+                    <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                      <td className="p-3 font-bold text-slate-900 dark:text-white">{family.family_name}</td>
+                      <td className="p-3 font-extrabold text-indigo-600 dark:text-indigo-400">{r.attending_count} Persons</td>
+                      <td className="p-3 text-slate-600 dark:text-slate-300">
+                        {(r.attendee_member_ids || [])
+                          .map(id => familyMembers.find(m => m.id === id)?.full_name)
+                          .filter(Boolean)
+                          .join(', ') || 'Entire Family'}
+                      </td>
+                      <td className="p-3 text-slate-600 dark:text-slate-300">
+                        {r.response_data?.dietary_preference || r.response_data?.exam_result || '—'}
+                      </td>
+                      <td className="p-3 text-slate-400">{new Date(r.created_at).toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {eventRsvps.length === 0 && (
+                <p className="text-center py-6 text-slate-400 text-xs font-semibold">No RSVP submissions recorded yet for this event.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* REPORT VIEW 2: HOUSEHOLD ROSTER */}
+      {activeReportTab === 'families' && (
+        <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
+            <div>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Household Master Roster Export</h3>
+              <p className="text-xs text-slate-500">Includes all registered family members, ages, occupations, education, and mobile numbers.</p>
+            </div>
+            <button
+              onClick={exportFamiliesReport}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition border border-emerald-400/30"
+            >
+              <Download className="w-4 h-4" /> Export All Members to Excel (.csv)
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
+                  <th className="p-3 rounded-l-xl">Name</th>
+                  <th className="p-3">Relation</th>
+                  <th className="p-3">Age</th>
+                  <th className="p-3">Occupation</th>
+                  <th className="p-3">Education</th>
+                  <th className="p-3 rounded-r-xl">Mobile</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                {familyMembers.map(m => (
+                  <tr key={m.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                    <td className="p-3 font-bold text-slate-900 dark:text-white">{m.full_name}</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{m.relation}</td>
+                    <td className="p-3 font-semibold">{m.age} yrs</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{m.occupation || '—'}</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{m.education || '—'}</td>
+                    <td className="p-3 text-emerald-600 font-semibold">{m.mobile_number || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* REPORT VIEW 3: AWARDS LEDGER */}
+      {activeReportTab === 'awards' && (
+        <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
+            <div>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Academic & Community Awards Ledger</h3>
+              <p className="text-xs text-slate-500">Complete record of merit scholars, sports champions, and honor awardees.</p>
+            </div>
+            <button
+              onClick={exportAwardsReport}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition border border-emerald-400/30"
+            >
+              <Download className="w-4 h-4" /> Export Awards to Excel (.csv)
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
+                  <th className="p-3 rounded-l-xl">Award Title</th>
+                  <th className="p-3">Category</th>
+                  <th className="p-3">Recipient</th>
+                  <th className="p-3">Awarded By</th>
+                  <th className="p-3 rounded-r-xl">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                {awardsHistory.map(a => (
+                  <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                    <td className="p-3 font-bold text-amber-600 dark:text-amber-400">{a.award_title}</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{a.category}</td>
+                    <td className="p-3 font-semibold">{familyMembers.find(m => m.id === a.family_member_id)?.full_name || '—'}</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{a.awarded_by}</td>
+                    <td className="p-3 text-slate-400">{a.award_date || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* REPORT VIEW 4: DIRECTORY */}
+      {activeReportTab === 'directory' && (
+        <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
+            <div>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Community Directory Export</h3>
+              <p className="text-xs text-slate-500">Emergency hotlines, committee contact numbers, and official portal links.</p>
+            </div>
+            <button
+              onClick={exportDirectoryReport}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition border border-emerald-400/30"
+            >
+              <Download className="w-4 h-4" /> Export Directory to Excel (.csv)
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
+                  <th className="p-3 rounded-l-xl">Title</th>
+                  <th className="p-3">Category</th>
+                  <th className="p-3">Contact Phone</th>
+                  <th className="p-3 rounded-r-xl">Emergency</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                {directory.map(d => (
+                  <tr key={d.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                    <td className="p-3 font-bold text-slate-900 dark:text-white">{d.title}</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300 capitalize">{d.category}</td>
+                    <td className="p-3 font-semibold text-emerald-600">{d.contact_number || '—'}</td>
+                    <td className="p-3">{d.is_emergency ? '🚨 Emergency' : 'Standard'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+};

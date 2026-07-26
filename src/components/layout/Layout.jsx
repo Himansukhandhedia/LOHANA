@@ -9,15 +9,14 @@ import { DirectoryView } from '../../views/DirectoryView';
 import { ProfileView } from '../../views/ProfileView';
 import { AwardsHistoryView } from '../../views/AwardsHistoryView';
 import { AdminApprovalView } from '../../views/AdminApprovalView';
+import { AdminDashboardView } from '../../views/AdminDashboardView';
+import { AdminReportsView } from '../../views/AdminReportsView';
 import { LoginView } from '../../views/LoginView';
 import { RegisterView } from '../../views/RegisterView';
 
 export const Layout = () => {
   const { isAuthenticated, authScreen, setAuthScreen, login, register, activeTab } = useAuth();
 
-  // ==========================================
-  // UNAUTHENTICATED — Show Login or Register
-  // ==========================================
   if (!isAuthenticated) {
     if (authScreen === 'register') {
       return (
@@ -35,9 +34,6 @@ export const Layout = () => {
     );
   }
 
-  // ==========================================
-  // AUTHENTICATED — Full Application
-  // ==========================================
   const renderActiveView = () => {
     switch (activeTab) {
       case 'home':
@@ -52,6 +48,10 @@ export const Layout = () => {
         return <AwardsHistoryView />;
       case 'admin-approvals':
         return <AdminApprovalView />;
+      case 'admin-dashboard':
+        return <AdminDashboardView />;
+      case 'admin-reports':
+        return <AdminReportsView />;
       default:
         return <HomeView />;
     }

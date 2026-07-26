@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { validateEmail, validatePhone, validatePassword, validateConfirmPassword, validateRequired } from '../lib/validators';
+import { validateEmail, validatePhone, validatePassword, validateConfirmPassword, validateRequired, COMMUNITY_SURNAMES, AREA_ZONES } from '../lib/validators';
 import { DeclarationModal } from '../components/common/DeclarationModal';
 import { UserPlus, ArrowLeft, ArrowRight, Check, AlertCircle, Eye, EyeOff, Shield, Home, User, FileText, CheckCircle2, Clock, Sparkles } from 'lucide-react';
 
-const STEPS = ['Account', 'Family Details', 'Declaration', 'Review & Submit'];
+const STEPS = ['Account', 'Household Info', 'Data Privacy', 'Review & Submit'];
 
-// Top-level InputField component to prevent remounting and focus loss on keystroke
+// Top-level InputField component
 const InputField = ({ label, field, type = 'text', placeholder, required = true, isPassword = false, value, onChange, error, showPw, togglePw }) => {
   return (
     <div>
@@ -45,7 +45,7 @@ const InputField = ({ label, field, type = 'text', placeholder, required = true,
 
 export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [showDeclaration, setShowDeclaration] = useState(false);
+  const [showDeclarationModal, setShowDeclarationModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -59,16 +59,28 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     phone: '',
     password: '',
     confirm_password: '',
+    surname: 'Khandhedia',
+    custom_surname: '',
     family_name: '',
     address: '',
     house_no: '',
-    area_zone: '',
+    area_zone: 'North Zone',
     declaration_accepted: false,
     declaration_accepted_at: null,
   });
 
   const update = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+      const nextData = { ...prev, [field]: value };
+      // Auto-generate Household Identifier if surname or full_name changes
+      if (field === 'surname' || field === 'custom_surname' || field === 'full_name') {
+        const activeSurname = nextData.surname === 'Other' ? nextData.custom_surname : nextData.surname;
+        if (nextData.full_name && activeSurname) {
+          nextData.family_name = `${nextData.full_name} (${activeSurname} Household)`;
+        }
+      }
+      return nextData;
+    });
     setErrors(prev => ({ ...prev, [field]: null }));
   };
 
@@ -89,13 +101,13 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     }
 
     if (step === 1) {
-      const famErr = validateRequired(formData.family_name, 'Family name');
+      const famErr = validateRequired(formData.family_name, 'Household identifier');
       if (famErr) newErrors.family_name = famErr;
     }
 
     if (step === 2) {
       if (!formData.declaration_accepted) {
-        newErrors.declaration = 'You must accept the confidentiality declaration';
+        newErrors.declaration = 'You must accept the confidentiality statement to proceed';
       }
     }
 
@@ -111,10 +123,9 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
 
   const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 0));
 
-  const handleDeclarationAccept = () => {
-    update('declaration_accepted', true);
-    update('declaration_accepted_at', new Date().toISOString());
-    setShowDeclaration(false);
+  const toggleInlineDeclaration = (accepted) => {
+    update('declaration_accepted', accepted);
+    update('declaration_accepted_at', accepted ? new Date().toISOString() : null);
     setErrors(prev => ({ ...prev, declaration: null }));
   };
 
@@ -128,7 +139,6 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     }, 1200);
   };
 
-  // Submitted — Pending Approval Screen
   if (isSubmitted) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
@@ -146,11 +156,11 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
               <span className="text-white font-semibold">{formData.full_name}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">Email</span>
-              <span className="text-white font-semibold">{formData.email}</span>
+              <span className="text-slate-500">Surname</span>
+              <span className="text-white font-semibold">{formData.surname === 'Other' ? formData.custom_surname : formData.surname}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">Family</span>
+              <span className="text-slate-500">Household</span>
               <span className="text-white font-semibold">{formData.family_name}</span>
             </div>
             <div className="flex justify-between text-xs">
@@ -227,10 +237,10 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <User className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Account Details</h2>
+                <h2 className="text-lg font-extrabold text-white">Account & Contact</h2>
               </div>
               <InputField
-                label="Full Name"
+                label="Full Name (Family Head)"
                 field="full_name"
                 placeholder="e.g. Rajesh Shah"
                 value={formData.full_name}
@@ -280,21 +290,50 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             </div>
           )}
 
-          {/* Step 1: Family Details */}
+          {/* Step 1: Household Info & Surname Dropdown */}
           {currentStep === 1 && (
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <Home className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Family & Household</h2>
+                <h2 className="text-lg font-extrabold text-white">Surname & Household</h2>
               </div>
+
+              {/* Surname Dropdown */}
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                  Community Surname *
+                </label>
+                <select
+                  value={formData.surname}
+                  onChange={e => update('surname', e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                >
+                  {COMMUNITY_SURNAMES.map(s => (
+                    <option key={s} value={s} className="bg-slate-900 text-white">{s}</option>
+                  ))}
+                </select>
+              </div>
+
+              {formData.surname === 'Other' && (
+                <InputField
+                  label="Enter Other Surname"
+                  field="custom_surname"
+                  placeholder="e.g. Custom Surname"
+                  value={formData.custom_surname}
+                  onChange={update}
+                />
+              )}
+
+              {/* Household Identifier */}
               <InputField
-                label="Family Name / Surname"
+                label="Household Identifier"
                 field="family_name"
-                placeholder="e.g. Shah Household"
+                placeholder="e.g. Rajesh Shah Household"
                 value={formData.family_name}
                 onChange={update}
                 error={errors.family_name}
               />
+
               <div className="grid grid-cols-2 gap-3">
                 <InputField
                   label="House / Flat No."
@@ -303,65 +342,78 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                   required={false}
                   value={formData.house_no}
                   onChange={update}
-                  error={errors.house_no}
                 />
-                <InputField
-                  label="Area / Zone"
-                  field="area_zone"
-                  placeholder="e.g. North Zone"
-                  required={false}
-                  value={formData.area_zone}
-                  onChange={update}
-                  error={errors.area_zone}
-                />
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Area / Locality Zone
+                  </label>
+                  <select
+                    value={formData.area_zone}
+                    onChange={e => update('area_zone', e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  >
+                    {AREA_ZONES.map(z => (
+                      <option key={z} value={z} className="bg-slate-900 text-white">{z}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
+
               <InputField
-                label="Full Address"
+                label="Full Residential Address"
                 field="address"
                 placeholder="402, Royal Residency, MG Road"
                 required={false}
                 value={formData.address}
                 onChange={update}
-                error={errors.address}
               />
             </div>
           )}
 
-          {/* Step 2: Declaration */}
+          {/* Step 2: Streamlined 1-Click Declaration */}
           {currentStep === 2 && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <FileText className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Legal Declaration</h2>
+                <h2 className="text-lg font-extrabold text-white">Data Privacy Consent</h2>
               </div>
 
-              <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-4 text-xs text-amber-300/80 leading-relaxed">
-                <p className="font-semibold text-amber-300 mb-1 flex items-center gap-1">
-                  <Shield className="w-3.5 h-3.5" /> Mandatory Confidentiality Declaration
-                </p>
-                As per community regulations and data protection laws, you are required to read and accept the Confidentiality & Data Use Declaration before your registration can be processed. This ensures all personal data is used strictly for community welfare purposes.
-              </div>
-
-              {formData.declaration_accepted ? (
-                <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-emerald-500/20">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 rounded-2xl bg-indigo-500/20 text-indigo-400 shrink-0">
+                    <Shield className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-emerald-300">Declaration Accepted</p>
-                    <p className="text-xs text-emerald-400/70">
-                      Accepted on {new Date(formData.declaration_accepted_at).toLocaleString()}
+                    <h3 className="font-extrabold text-white text-sm">Community Data Privacy Commitment</h3>
+                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      Your information is collected solely for Lohana Community management, welfare schemes, and directory communication. It is kept strictly confidential and will never be shared externally.
                     </p>
                   </div>
                 </div>
-              ) : (
-                <button
-                  onClick={() => setShowDeclaration(true)}
-                  className="w-full py-4 rounded-2xl border-2 border-dashed border-indigo-500/30 hover:border-indigo-500/60 bg-indigo-500/5 text-indigo-300 font-bold text-sm flex items-center justify-center gap-2 transition hover:bg-indigo-500/10"
-                >
-                  <Shield className="w-5 h-5" /> Open & Read Declaration
-                </button>
-              )}
+
+                {/* Simplified 1-Click Checkbox */}
+                <label className="flex items-start gap-3 p-3.5 rounded-xl bg-indigo-600/10 border border-indigo-500/30 hover:border-indigo-500/60 cursor-pointer transition">
+                  <input
+                    type="checkbox"
+                    checked={formData.declaration_accepted}
+                    onChange={e => toggleInlineDeclaration(e.target.checked)}
+                    className="mt-0.5 w-5 h-5 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
+                  />
+                  <span className="text-xs text-slate-200 font-semibold leading-snug">
+                    I agree that all family information provided by me is accurate and strictly for Lohana Community welfare & management purposes.
+                  </span>
+                </label>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowDeclarationModal(true)}
+                    className="text-xs text-indigo-400 hover:text-indigo-300 font-bold underline transition flex items-center gap-1"
+                  >
+                    Read Full Terms & Policy Document
+                  </button>
+                </div>
+              </div>
 
               {errors.declaration && (
                 <p className="text-xs text-rose-400 flex items-center gap-1">
@@ -380,19 +432,18 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
               </div>
 
               <p className="text-xs text-slate-400">
-                Please review your details before submitting. Your registration will be reviewed by an administrator.
+                Please review your details before submitting to administration.
               </p>
 
               <div className="space-y-2 bg-white/5 rounded-2xl border border-white/10 p-4">
                 {[
-                  ['Full Name', formData.full_name],
+                  ['Family Head', formData.full_name],
                   ['Email', formData.email],
                   ['Mobile', formData.phone],
-                  ['Family Name', formData.family_name],
-                  ['Address', formData.address || '—'],
-                  ['House No.', formData.house_no || '—'],
-                  ['Area/Zone', formData.area_zone || '—'],
-                  ['Declaration', formData.declaration_accepted ? '✅ Accepted' : '❌ Not Accepted'],
+                  ['Surname', formData.surname === 'Other' ? formData.custom_surname : formData.surname],
+                  ['Household Name', formData.family_name],
+                  ['Locality Zone', formData.area_zone],
+                  ['Privacy Consent', formData.declaration_accepted ? '✅ Agreed' : '❌ Pending Consent'],
                 ].map(([label, value]) => (
                   <div key={label} className="flex justify-between text-xs py-1.5 border-b border-white/5 last:border-0">
                     <span className="text-slate-500 font-medium">{label}</span>
@@ -451,11 +502,11 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
         </p>
       </div>
 
-      {/* Declaration Modal */}
+      {/* Declaration Modal (Optional Detail View) */}
       <DeclarationModal
-        isOpen={showDeclaration}
-        onClose={() => setShowDeclaration(false)}
-        onAccept={handleDeclarationAccept}
+        isOpen={showDeclarationModal}
+        onClose={() => setShowDeclarationModal(false)}
+        readOnly
       />
     </div>
   );

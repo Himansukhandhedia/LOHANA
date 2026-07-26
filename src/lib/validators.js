@@ -1,6 +1,64 @@
 // ============================================================
-// Form Validators — Structured error handling for all forms
+// Form Validators & Standardized Dropdown Options
 // ============================================================
+
+export const COMMUNITY_SURNAMES = [
+  'Khandhedia',
+  'Shah',
+  'Patel',
+  'Mehta',
+  'Thakkar',
+  'Unadkat',
+  'Ghelani',
+  'Majithia',
+  'Ruparel',
+  'Karia',
+  'Pujara',
+  'Popat',
+  'Somaiya',
+  'Vora',
+  'Joshi',
+  'Other',
+];
+
+export const EDUCATION_OPTIONS = [
+  'Primary School (Grade 1-5)',
+  'Secondary School (Grade 6-10)',
+  'Higher Secondary (Grade 11-12)',
+  'Graduate (B.Com / B.Sc / B.Tech / B.A. / BBA)',
+  'Post Graduate (M.Com / M.Sc / M.Tech / MBA / M.A.)',
+  'Professional (CA / CS / ICWA / LL.B / MBBS / MD)',
+  'Doctorate (Ph.D.)',
+  'Diploma / Vocational Training',
+  'Other',
+];
+
+export const RELATION_OPTIONS = [
+  'Self (Head)',
+  'Spouse',
+  'Son',
+  'Daughter',
+  'Father',
+  'Mother',
+  'Brother',
+  'Sister',
+  'Daughter-in-Law',
+  'Son-in-Law',
+  'Grandson',
+  'Granddaughter',
+  'Grandfather',
+  'Grandmother',
+  'Other',
+];
+
+export const AREA_ZONES = [
+  'North Zone',
+  'South Zone',
+  'East Zone',
+  'West Zone',
+  'Central Zone',
+  'Outstation / Overseas',
+];
 
 /**
  * Validate email format (simplified RFC 5322)
@@ -25,7 +83,6 @@ export const validatePhone = (phone) => {
 
 /**
  * Validate password strength
- * Min 8 chars, at least 1 uppercase, 1 number, 1 special character
  */
 export const validatePassword = (password) => {
   if (!password) return 'Password is required';
@@ -65,10 +122,10 @@ export const validateAge = (age) => {
 };
 
 /**
- * Validate date of birth (not in future, reasonable range)
+ * Validate date of birth
  */
 export const validateDOB = (dob) => {
-  if (!dob) return null; // DOB is optional, age is primary
+  if (!dob) return null;
   const date = new Date(dob);
   if (isNaN(date.getTime())) return 'Please enter a valid date';
   if (date > new Date()) return 'Date of birth cannot be in the future';
@@ -94,7 +151,7 @@ export const calculateAge = (dob) => {
 };
 
 /**
- * Validate a complete registration form and return all errors
+ * Validate a complete registration form
  */
 export const validateRegistrationForm = (formData) => {
   const errors = {};
@@ -108,17 +165,17 @@ export const validateRegistrationForm = (formData) => {
   const nameErr = validateRequired(formData.full_name, 'Full name');
   if (nameErr) errors.full_name = nameErr;
 
-  const passwordErr = validatePassword(formData.password);
-  if (passwordErr) errors.password = passwordErr;
+  const passErr = validatePassword(formData.password);
+  if (passErr) errors.password = passErr;
 
   const confirmErr = validateConfirmPassword(formData.password, formData.confirm_password);
   if (confirmErr) errors.confirm_password = confirmErr;
 
-  const familyNameErr = validateRequired(formData.family_name, 'Family name');
+  const familyNameErr = validateRequired(formData.family_name, 'Household identifier');
   if (familyNameErr) errors.family_name = familyNameErr;
 
   if (!formData.declaration_accepted) {
-    errors.declaration = 'You must accept the confidentiality declaration to proceed';
+    errors.declaration = 'You must accept the data privacy statement';
   }
 
   return {
@@ -128,7 +185,7 @@ export const validateRegistrationForm = (formData) => {
 };
 
 /**
- * Validate a family member form and return all errors
+ * Validate family member form
  */
 export const validateFamilyMemberForm = (data) => {
   const errors = {};
@@ -159,7 +216,7 @@ export const validateFamilyMemberForm = (data) => {
 };
 
 /**
- * Validate an award form
+ * Validate award form
  */
 export const validateAwardForm = (data) => {
   const errors = {};
