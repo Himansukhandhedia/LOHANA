@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { validateEmail, validatePassword } from '../lib/validators';
-import { Eye, EyeOff, LogIn, UserPlus, Sparkles, Shield, AlertCircle } from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { Eye, EyeOff, LogIn, UserPlus, Sparkles, Shield, AlertCircle, KeyRound, CheckCircle2, X, ArrowLeft, Mail } from 'lucide-react';
 
 export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const [email, setEmail] = useState('');
@@ -8,6 +9,13 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+
+  // Forgot Password State
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetError, setResetError] = useState(null);
+  const [resetSuccess, setResetSuccess] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -31,6 +39,40 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
       onLogin(email, password);
       setIsLoading(false);
     }, 800);
+  };
+
+  const handleForgotPasswordSubmit = async (e) => {
+    e.preventDefault();
+    const emailErr = validateEmail(resetEmail);
+    if (emailErr) {
+      setResetError(emailErr);
+      return;
+    }
+
+    setResetError(null);
+    setIsResetting(true);
+
+    try {
+      if (isSupabaseConfigured) {
+        await supabase.auth.resetPasswordForEmail(resetEmail, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+      }
+      setTimeout(() => {
+        setIsResetting(false);
+        setResetSuccess(true);
+      }, 1000);
+    } catch (err) {
+      setIsResetting(false);
+      setResetError(err.message || 'Failed to send password reset email');
+    }
+  };
+
+  const openForgotModal = () => {
+    setResetEmail(email || '');
+    setResetError(null);
+    setResetSuccess(false);
+    setShowForgotModal(true);
   };
 
   return (
@@ -130,7 +172,11 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
 
             {/* Forgot Password */}
             <div className="flex justify-end">
-              <button type="button" className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold transition">
+              <button
+                type="button"
+                onClick={openForgotModal}
+                className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold transition"
+              >
                 Forgot Password?
               </button>
             </div>
@@ -170,6 +216,103 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           © 2026 Lohana Community Management Platform. All rights reserved.
         </p>
       </div>
+
+      {/* FORGOT PASSWORD RESET MODAL */}
+      {showForgotModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700">
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-indigo-500" /> Reset Password
+              </h3>
+              <button
+                onClick={() => setShowForgotModal(false)}
+                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6">
+              {!resetSuccess ? (
+                <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Enter your registered email address below. We will send a secure password reset link to your email inbox.
+                  </p>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Email Address *
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        type="email"
+                        required
+                        placeholder="your.email@example.com"
+                        value={resetEmail}
+                        onChange={e => { setResetEmail(e.target.value); setResetError(null); }}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                          resetError ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'
+                        }`}
+                      />
+                    </div>
+                    {resetError && (
+                      <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3" /> {resetError}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotModal(false)}
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isResetting}
+                      className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 flex items-center gap-1.5 transition disabled:opacity-70"
+                    >
+                      {isResetting ? (
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      ) : (
+                        'Send Reset Link'
+                      )}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                /* Success Message Screen */
+                <div className="text-center py-4 space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-10 h-10" />
+                  </div>
+                  <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
+                    Password Reset Email Sent!
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    We have sent a secure password reset link to <strong className="text-indigo-600 dark:text-indigo-400">{resetEmail}</strong>. Please check your inbox and follow the link to set your new password.
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    If you don't receive an email within a few minutes, check your spam folder or contact the community helpline.
+                  </p>
+                  <button
+                    onClick={() => setShowForgotModal(false)}
+                    className="w-full py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition"
+                  >
+                    Back to Login
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };
