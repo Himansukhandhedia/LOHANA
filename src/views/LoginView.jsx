@@ -85,6 +85,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           <img
             src={JALARAM_BAPA_IMAGE_URL}
             alt="Pujya Sant Jalaram Bapa"
+            onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
             className="w-24 h-24 rounded-3xl object-cover ring-4 ring-amber-500/40 shadow-2xl mx-auto mb-4 bg-amber-50"
           />
           <h1 className="text-2xl font-black text-white tracking-tight uppercase">

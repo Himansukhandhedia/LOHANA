@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="sunburst" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Outer Rounded Card -->
+  <rect width="200" height="200" rx="32" fill="url(#bgGrad)" />
+
+  <!-- Aura Glow Rings -->
+  <circle cx="100" cy="90" r="70" fill="url(#sunburst)"/>
+  <circle cx="100" cy="85" r="50" fill="url(#auraGrad)" stroke="#f59e0b" stroke-width="2"/>
+
+  <!-- Tilak & Garland Motif -->
+  <!-- Sant Crown / Cap Curve -->
+  <path d="M 70,60 Q 100,35 130,60 C 135,75 130,85 100,85 C 70,85 65,75 70,60 Z" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  
+  <!-- Sacred Tilak -->
+  <path d="M 96,48 Q 100,42 104,48 L 104,65 Q 100,70 96,65 Z" fill="#dc2626"/>
+  <circle cx="100" cy="68" r="2.5" fill="#eab308"/>
+
+  <!-- Peaceful Saint Figure Silhouette -->
+  <!-- Face -->
+  <ellipse cx="100" cy="90" rx="22" ry="26" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+  <!-- Smile -->
+  <path d="M 90,102 Q 100,108 110,102" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+  <!-- Eyes Gentle -->
+  <path d="M 86,85 Q 91,82 96,86" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 104,86 Q 109,82 114,85" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- White Robe / Angavastram -->
+  <path d="M 50,155 C 50,120 70,112 100,112 C 130,112 150,120 150,155 L 160,175 C 130,185 70,185 40,175 Z" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+
+  <!-- Rudraksha Mala Garland -->
+  <path d="M 72,120 C 80,148 120,148 128,120" fill="none" stroke="#78350f" stroke-width="3" stroke-dasharray="4,3" stroke-linecap="round"/>
+
+  <!-- Banner Ribbon at Bottom -->
+  <rect x="20" y="152" width="160" height="34" rx="10" fill="#7c2d12" stroke="#fef3c7" stroke-width="1.5"/>
+  <text x="100" y="174" text-anchor="middle" fill="#fef3c7" font-family="'Outfit', 'Inter', system-ui, sans-serif" font-weight="900" font-size="14" letter-spacing="1">JAI JALARAM</text>
+</svg>

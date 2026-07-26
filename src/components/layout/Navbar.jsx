@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../../lib/supabase';
+import { COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL, DEFAULT_AVATAR_URL } from '../../lib/supabase';
 import { RoleBadge } from '../common/RoleBadge';
 import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet, Users } from 'lucide-react';
 
@@ -23,6 +23,7 @@ export const Navbar = () => {
           <img
             src={JALARAM_BAPA_IMAGE_URL}
             alt="Pujya Sant Jalaram Bapa"
+            onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
             className="w-11 h-11 rounded-xl object-cover ring-2 ring-amber-500/40 shadow-md bg-amber-50"
           />
           <div>
@@ -99,8 +100,9 @@ export const Navbar = () => {
               className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700 ml-1"
             >
               <img
-                src={currentUser.avatar_url || JALARAM_BAPA_IMAGE_URL}
+                src={currentUser.avatar_url || DEFAULT_AVATAR_URL}
                 alt={currentUser.full_name}
+                onError={e => { e.target.onerror = null; e.target.src = DEFAULT_AVATAR_URL; }}
                 className="w-9 h-9 rounded-full object-cover ring-2 ring-amber-500/40 hover:ring-amber-500 transition"
               />
             </button>

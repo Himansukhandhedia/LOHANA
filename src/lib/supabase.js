@@ -11,8 +11,10 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const COMMUNITY_NAME = "LOHANA SAMAJ ANKLESHWAR";
 
-// High quality Pujya Sant Jalaram Bapa image URL for lobby & brand avatar
-export const JALARAM_BAPA_IMAGE_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Jalaram_Bapa.jpg/640px-Jalaram_Bapa.jpg';
+// Reliable self-contained local SVG logo for Pujya Sant Jalaram Bapa
+export const JALARAM_BAPA_IMAGE_URL = '/images/jalaram_bapa.svg';
+export const DEFAULT_AVATAR_URL = '/images/default_avatar.svg';
+export const DEFAULT_BANNER_URL = '/images/event_banner.svg';
 
 export const DECLARATION_TEXT = `
 CONFIDENTIALITY & DATA USE DECLARATION — LOHANA SAMAJ ANKLESHWAR
@@ -66,6 +68,7 @@ export const INITIAL_MOCK_DATA = {
       achievements: 'Super Admin, Community Executive President',
       rewards: 'Lohana Ratna Award 2024',
       mobile_number: '+91 98250 12345',
+      photo_url: DEFAULT_AVATAR_URL,
     },
     {
       id: 'mem-002',
@@ -82,6 +85,7 @@ export const INITIAL_MOCK_DATA = {
       achievements: 'Women Cell Organizer',
       rewards: 'Community Service Excellence Medal',
       mobile_number: '+91 98250 54321',
+      photo_url: DEFAULT_AVATAR_URL,
     },
     {
       id: 'mem-003',
@@ -97,6 +101,7 @@ export const INITIAL_MOCK_DATA = {
       education: 'Higher Secondary (Grade 11-12)',
       achievements: '97.2% in Grade 10 Board Exams, Science Quiz Winner',
       rewards: 'Merit Scholar Award 2025',
+      photo_url: DEFAULT_AVATAR_URL,
     },
   ],
   awardsHistory: [
@@ -142,7 +147,7 @@ export const INITIAL_MOCK_DATA = {
       title: '🌟 LOHANA SAMAJ ANKLESHWAR — Annual Mahotsav 2026 Announced!',
       content: 'We are thrilled to announce our grand Annual Community Mahotsav & Cultural Gathering in Ankleshwar. Jai Jalaram!',
       category: 'announcement',
-      image_url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&auto=format&fit=crop&q=80',
+      image_url: DEFAULT_BANNER_URL,
       is_pinned: true,
       author_name: 'LOHANA SAMAJ ANKLESHWAR Executive Board',
       created_at: '2026-07-25T10:30:00Z',

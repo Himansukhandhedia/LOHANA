@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <defs>
+    <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="50%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#831843"/>
+    </linearGradient>
+    <radialGradient id="bannerSun" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#312e81" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="400" rx="24" fill="url(#bannerGrad)"/>
+  <circle cx="400" cy="160" r="220" fill="url(#bannerSun)"/>
+
+  <!-- Decorative Festival Diya Lamps & Garlands -->
+  <g fill="#f59e0b" opacity="0.8">
+    <circle cx="150" cy="80" r="6"/>
+    <circle cx="650" cy="80" r="6"/>
+    <circle cx="250" cy="60" r="4"/>
+    <circle cx="550" cy="60" r="4"/>
+  </g>
+
+  <!-- Title Text -->
+  <text x="400" y="190" text-anchor="middle" fill="#ffffff" font-family="'Outfit', 'Inter', system-ui, sans-serif" font-weight="900" font-size="32" letter-spacing="2">LOHANA SAMAJ ANKLESHWAR</text>
+  <text x="400" y="235" text-anchor="middle" fill="#fde68a" font-family="'Inter', system-ui, sans-serif" font-weight="700" font-size="18" letter-spacing="1">COMMUNITY MAHOTSAV &amp; WELFARE PORTAL</text>
+</svg>
