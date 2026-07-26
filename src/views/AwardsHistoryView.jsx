@@ -1,0 +1,333 @@
+import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { Award, Trophy, Sparkles, GraduationCap, Dumbbell, Palette, HeartHandshake, Briefcase, Plus, Filter, Calendar, X, AlertCircle } from 'lucide-react';
+import { validateAwardForm } from '../lib/validators';
+
+export const AwardsHistoryView = () => {
+  const { awardsHistory, familyMembers, family, currentRole, addAward } = useAuth();
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedMember, setSelectedMember] = useState('all');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  // Add Award Form
+  const [awardTitle, setAwardTitle] = useState('');
+  const [category, setCategory] = useState('Academic');
+  const [awardedBy, setAwardedBy] = useState('');
+  const [awardDate, setAwardDate] = useState('');
+  const [description, setDescription] = useState('');
+  const [memberId, setMemberId] = useState(familyMembers[0]?.id || '');
+
+  const canManageAwards = ['super_admin', 'admin'].includes(currentRole) || true; // Family heads can add their own awards
+
+  const categories = [
+    { id: 'all', label: 'All Awards', icon: Trophy },
+    { id: 'Academic', label: 'Academic', icon: GraduationCap },
+    { id: 'Sports', label: 'Sports', icon: Dumbbell },
+    { id: 'Cultural', label: 'Cultural', icon: Palette },
+    { id: 'Service', label: 'Service', icon: HeartHandshake },
+    { id: 'Professional', label: 'Professional', icon: Briefcase },
+  ];
+
+  const getCategoryIcon = (cat) => {
+    switch (cat) {
+      case 'Academic': return <GraduationCap className="w-4 h-4" />;
+      case 'Sports': return <Dumbbell className="w-4 h-4" />;
+      case 'Cultural': return <Palette className="w-4 h-4" />;
+      case 'Service': return <HeartHandshake className="w-4 h-4" />;
+      case 'Professional': return <Briefcase className="w-4 h-4" />;
+      default: return <Award className="w-4 h-4" />;
+    }
+  };
+
+  const getCategoryColor = (cat) => {
+    switch (cat) {
+      case 'Academic': return 'bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400';
+      case 'Sports': return 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400';
+      case 'Cultural': return 'bg-violet-500/10 text-violet-600 border-violet-500/20 dark:text-violet-400';
+      case 'Service': return 'bg-rose-500/10 text-rose-600 border-rose-500/20 dark:text-rose-400';
+      case 'Professional': return 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400';
+      default: return 'bg-slate-500/10 text-slate-600 border-slate-500/20 dark:text-slate-400';
+    }
+  };
+
+  const filteredAwards = awardsHistory
+    .filter(a => selectedCategory === 'all' || a.category === selectedCategory)
+    .filter(a => selectedMember === 'all' || a.family_member_id === selectedMember)
+    .sort((a, b) => new Date(b.award_date || b.created_at) - new Date(a.award_date || a.created_at));
+
+  const getMemberName = (memId) => familyMembers.find(m => m.id === memId)?.full_name || 'Unknown';
+
+  const handleAddSubmit = (e) => {
+    e.preventDefault();
+
+    const { isValid, errors: validationErrors } = validateAwardForm({
+      award_title: awardTitle,
+      category,
+      awarded_by: awardedBy,
+    });
+
+    if (!isValid) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    addAward({
+      family_member_id: memberId,
+      family_id: family.id,
+      award_title: awardTitle,
+      category,
+      awarded_by: awardedBy,
+      award_date: awardDate || new Date().toISOString().split('T')[0],
+      description,
+    });
+
+    setAwardTitle('');
+    setAwardedBy('');
+    setDescription('');
+    setAwardDate('');
+    setErrors({});
+    setShowAddModal(false);
+  };
+
+  return (
+    <div className="space-y-5 animate-in fade-in duration-200">
+      
+      {/* Top Banner */}
+      <div className="bg-gradient-to-r from-amber-900 via-orange-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
+        <div>
+          <span className="bg-amber-500/30 text-amber-200 border border-amber-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
+            Community Recognition Ledger
+          </span>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+            Awards & Rewards History
+          </h2>
+          <p className="text-xs sm:text-sm text-amber-200 mt-1">
+            Chronological record of community awards, achievements, and honors for your household.
+          </p>
+        </div>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-1.5 shrink-0 transition hover:scale-105 active:scale-95 border border-amber-400/30"
+        >
+          <Plus className="w-4 h-4" />
+          <span className="hidden sm:inline">Add Award</span>
+        </button>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        {/* Category Chips */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1">
+          {categories.map(cat => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 border ${
+                selectedCategory === cat.id
+                  ? 'bg-amber-600 text-white border-amber-600 shadow-md shadow-amber-600/20'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+              }`}
+            >
+              <cat.icon className="w-3.5 h-3.5" />
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Member Filter */}
+        <select
+          value={selectedMember}
+          onChange={e => setSelectedMember(e.target.value)}
+          className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 min-w-[160px]"
+        >
+          <option value="all">All Members</option>
+          {familyMembers.map(m => (
+            <option key={m.id} value={m.id}>{m.full_name}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Awards Timeline */}
+      <div className="space-y-4">
+        {filteredAwards.map((award, index) => (
+          <div
+            key={award.id}
+            className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition relative overflow-hidden"
+          >
+            {/* Gold Accent */}
+            <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-amber-500 to-orange-500 rounded-l-3xl" />
+
+            <div className="pl-3">
+              <div className="flex items-start justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border flex items-center gap-1 ${getCategoryColor(award.category)}`}>
+                      {getCategoryIcon(award.category)} {award.category}
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                      <Calendar className="w-3 h-3" />
+                      {award.award_date ? new Date(award.award_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+                    </span>
+                  </div>
+
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
+                    {award.award_title}
+                  </h3>
+
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {award.description}
+                  </p>
+
+                  <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1">
+                    <span>
+                      <strong className="text-slate-700 dark:text-slate-200">Recipient: </strong>
+                      {getMemberName(award.family_member_id)}
+                    </span>
+                    <span>
+                      <strong className="text-slate-700 dark:text-slate-200">Awarded by: </strong>
+                      {award.awarded_by}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/30 dark:to-amber-800/20">
+                  <Trophy className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {filteredAwards.length === 0 && (
+          <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
+            <Trophy className="w-10 h-10 mx-auto text-slate-400 mb-2" />
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">No awards found for this selection.</p>
+          </div>
+        )}
+      </div>
+
+      {/* Add Award Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700">
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-lg flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-amber-500" /> Add Community Award
+              </h3>
+              <button
+                onClick={() => { setShowAddModal(false); setErrors({}); }}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddSubmit} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Family Member *
+                </label>
+                <select
+                  value={memberId}
+                  onChange={e => setMemberId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  {familyMembers.map(m => (
+                    <option key={m.id} value={m.id}>{m.full_name} ({m.relation})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Award Title *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Youth Merit Award 2025"
+                  value={awardTitle}
+                  onChange={e => { setAwardTitle(e.target.value); setErrors(prev => ({ ...prev, award_title: null })); }}
+                  className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                    errors.award_title ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'
+                  }`}
+                />
+                {errors.award_title && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.award_title}</p>}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category *</label>
+                  <select
+                    value={category}
+                    onChange={e => setCategory(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  >
+                    <option value="Academic">Academic</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Cultural">Cultural</option>
+                    <option value="Service">Community Service</option>
+                    <option value="Professional">Professional</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Award Date</label>
+                  <input
+                    type="date"
+                    value={awardDate}
+                    onChange={e => setAwardDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Awarded By *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Community Executive Board"
+                  value={awardedBy}
+                  onChange={e => { setAwardedBy(e.target.value); setErrors(prev => ({ ...prev, awarded_by: null })); }}
+                  className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                    errors.awarded_by ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'
+                  }`}
+                />
+                {errors.awarded_by && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.awarded_by}</p>}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  placeholder="Describe the achievement..."
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddModal(false); setErrors({}); }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-600/20"
+                >
+                  Save Award
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

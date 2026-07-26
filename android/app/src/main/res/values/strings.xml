@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lohana Community</string>
+    <string name="title_activity_main">Lohana Community</string>
+    <string name="package_name">org.lohanacommunity.app</string>
+    <string name="custom_url_scheme">org.lohanacommunity.app</string>
+</resources>

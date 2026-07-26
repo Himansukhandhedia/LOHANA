@@ -1,0 +1,20 @@
+{
+  "appId": "org.lohanacommunity.app",
+  "appName": "Lohana Community",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#0f172a",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#4f46e5"
+    }
+  }
+}
