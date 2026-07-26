@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { validateEmail, validatePassword } from '../lib/validators';
+import React, { useState, useEffect } from 'react';
+import { validateEmail } from '../lib/validators';
 import { supabase, isSupabaseConfigured, COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
-import { Eye, EyeOff, LogIn, UserPlus, Sparkles, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail } from 'lucide-react';
+import { Eye, EyeOff, LogIn, UserPlus, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail, CheckSquare, Square } from 'lucide-react';
 
 export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -16,6 +17,19 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const [resetError, setResetError] = useState(null);
   const [resetSuccess, setResetSuccess] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+
+  // Load Remembered Credentials on Mount
+  useEffect(() => {
+    const savedEmail = localStorage.getItem('lohana_remember_email');
+    const savedPassword = localStorage.getItem('lohana_remember_password');
+    if (savedEmail) {
+      setEmail(savedEmail);
+      setRememberMe(true);
+    }
+    if (savedPassword) {
+      setPassword(savedPassword);
+    }
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -29,6 +43,15 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
+    }
+
+    // Save or Clear Remember Me credentials in localStorage
+    if (rememberMe) {
+      localStorage.setItem('lohana_remember_email', email.trim());
+      localStorage.setItem('lohana_remember_password', password);
+    } else {
+      localStorage.removeItem('lohana_remember_email');
+      localStorage.removeItem('lohana_remember_password');
     }
 
     setErrors({});
@@ -82,12 +105,15 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
       <div className="w-full max-w-md relative z-10">
         {/* Logo & Brand */}
         <div className="text-center mb-8">
-          <img
-            src={JALARAM_BAPA_IMAGE_URL}
-            alt="Pujya Sant Jalaram Bapa"
-            onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
-            className="w-24 h-24 rounded-3xl object-cover ring-4 ring-amber-500/40 shadow-2xl mx-auto mb-4 bg-amber-50"
-          />
+          <div className="w-28 h-28 mx-auto mb-4 bg-white/90 p-1.5 rounded-3xl ring-4 ring-amber-500/50 shadow-2xl flex items-center justify-center overflow-hidden">
+            <img
+              src={JALARAM_BAPA_IMAGE_URL}
+              alt="Pujya Sant Jalaram Bapa"
+              onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
+              className="w-full h-full object-contain rounded-2xl"
+              style={{ imageRendering: '-webkit-optimize-contrast' }}
+            />
+          </div>
           <h1 className="text-2xl font-black text-white tracking-tight uppercase">
             {COMMUNITY_NAME}
           </h1>
@@ -170,12 +196,27 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
               )}
             </div>
 
-            {/* Forgot Password */}
-            <div className="flex justify-end">
+            {/* Remember Me Checkbox & Forgot Password */}
+            <div className="flex items-center justify-between text-xs pt-1">
+              <label className="flex items-center gap-2 cursor-pointer text-slate-300 select-none">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={e => setRememberMe(e.target.checked)}
+                  className="sr-only"
+                />
+                {rememberMe ? (
+                  <CheckSquare className="w-4 h-4 text-indigo-400 shrink-0" />
+                ) : (
+                  <Square className="w-4 h-4 text-slate-500 shrink-0" />
+                )}
+                <span className="font-semibold">Remember Email & Password</span>
+              </label>
+
               <button
                 type="button"
                 onClick={openForgotModal}
-                className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold transition"
+                className="text-indigo-400 hover:text-indigo-300 font-semibold transition"
               >
                 Forgot Password?
               </button>
@@ -185,7 +226,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-70"
+              className="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-70 mt-2"
             >
               {isLoading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

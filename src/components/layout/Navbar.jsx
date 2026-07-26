@@ -47,12 +47,15 @@ export const Navbar = () => {
         {/* Left: Jalaram Bapa Logo & LOHANA SAMAJ ANKLESHWAR Brand */}
         <div className="flex items-center gap-3">
           <div className="relative group cursor-pointer" onClick={() => setShowLogoModal(true)} title="Click to Upload / Change Logo Photograph">
-            <img
-              src={logoImage}
-              alt="Pujya Sant Jalaram Bapa"
-              onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
-              className="w-11 h-11 rounded-xl object-cover ring-2 ring-amber-500/40 shadow-md bg-amber-50 transition group-hover:opacity-80"
-            />
+            <div className="w-12 h-12 bg-white/90 p-1 rounded-xl ring-2 ring-amber-500/50 shadow-md flex items-center justify-center overflow-hidden transition group-hover:opacity-80">
+              <img
+                src={logoImage}
+                alt="Pujya Sant Jalaram Bapa"
+                onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
+                className="w-full h-full object-contain rounded-lg"
+                style={{ imageRendering: '-webkit-optimize-contrast' }}
+              />
+            </div>
             <div className="absolute inset-0 bg-slate-950/40 rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
               <Camera className="w-4 h-4 text-white" />
             </div>
