@@ -10,6 +10,9 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authScreen, setAuthScreen] = useState('login');
 
+  // Custom Logo Image State
+  const [logoImage, setLogoImage] = useState(JALARAM_BAPA_IMAGE_URL);
+
   // Active Logged In User State
   const [currentUser, setCurrentUser] = useState(INITIAL_MOCK_DATA.profile);
   const [maxRole, setMaxRole] = useState(INITIAL_MOCK_DATA.profile.role);
@@ -62,6 +65,11 @@ export const AuthProvider = ({ children }) => {
     { id: 2, text: '📋 New Community Poll: Vote for Annual Picnic Destination', unread: true },
   ]);
 
+  // Logo Updater
+  const updateLogoImage = (newImageUrl) => {
+    setLogoImage(newImageUrl);
+  };
+
   // ==========================================
   // AUTHENTICATION FUNCTIONS
   // ==========================================
@@ -69,7 +77,6 @@ export const AuthProvider = ({ children }) => {
     const trimmedEmail = email.trim().toLowerCase();
     const isSuperAdminEmail = trimmedEmail === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase();
     
-    // Find registered user or create new profile
     const existing = registeredUsers.find(u => u.email.toLowerCase() === trimmedEmail);
     const roleAssigned = isSuperAdminEmail ? 'super_admin' : (existing?.role || 'user');
 
@@ -80,7 +87,7 @@ export const AuthProvider = ({ children }) => {
       phone: '+91 98250 12345',
       role: roleAssigned,
       family_id: 'fam-101',
-      avatar_url: JALARAM_BAPA_IMAGE_URL,
+      avatar_url: logoImage,
       registration_status: 'approved',
       is_approved: true,
       declaration_accepted_at: new Date().toISOString(),
@@ -139,7 +146,6 @@ export const AuthProvider = ({ children }) => {
   const updateUserRole = (userId, newRole) => {
     setRegisteredUsers(prev => prev.map(u => {
       if (u.id === userId) {
-        // Enforce Root Super Admin immutable protection
         if (u.email.toLowerCase() === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase()) {
           return u;
         }
@@ -148,7 +154,6 @@ export const AuthProvider = ({ children }) => {
       return u;
     }));
 
-    // If updating currently logged in user
     if (currentUser.id === userId && currentUser.email.toLowerCase() !== INITIAL_SUPER_ADMIN_EMAIL.toLowerCase()) {
       setCurrentUser(prev => ({ ...prev, role: newRole }));
       setMaxRole(newRole);
@@ -199,7 +204,6 @@ export const AuthProvider = ({ children }) => {
   const approveRegistration = (id) => {
     setRegistrationRequests(prev => prev.map(r => {
       if (r.id === id) {
-        // Add to registered users roster as user
         const existing = registeredUsers.find(u => u.email.toLowerCase() === r.email.toLowerCase());
         if (!existing) {
           setRegisteredUsers(uPrev => [
@@ -350,6 +354,9 @@ export const AuthProvider = ({ children }) => {
     logout,
     register,
     isSupabaseConfigured,
+    // Custom Logo
+    logoImage,
+    updateLogoImage,
     // User & Roles
     currentUser,
     maxRole,
