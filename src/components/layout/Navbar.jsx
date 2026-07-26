@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../../lib/supabase';
 import { RoleBadge } from '../common/RoleBadge';
 import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet } from 'lucide-react';
 
@@ -12,22 +13,24 @@ export const Navbar = () => {
   const pendingRegistrations = registrationRequests.filter(r => r.status === 'pending').length;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 transition-colors">
-      <div className="h-0.5 bg-gradient-to-r from-indigo-600 via-violet-500 to-indigo-600" />
+    <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 transition-colors shadow-sm">
+      <div className="h-1 bg-gradient-to-r from-amber-500 via-indigo-600 to-amber-500" />
 
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
         
-        {/* Left: Logo & Brand */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 font-bold text-lg">
-            L
-          </div>
+        {/* Left: Jalaram Bapa Logo & LOHANA SAMAJ ANKLESHWAR Brand */}
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
+          <img
+            src={JALARAM_BAPA_IMAGE_URL}
+            alt="Pujya Sant Jalaram Bapa"
+            className="w-11 h-11 rounded-xl object-cover ring-2 ring-amber-500/40 shadow-md bg-amber-50"
+          />
           <div>
-            <h1 className="font-extrabold text-slate-900 dark:text-white text-base leading-tight tracking-tight">
-              Lohana Community
+            <h1 className="font-black text-slate-900 dark:text-white text-base tracking-tight leading-none uppercase">
+              {COMMUNITY_NAME}
             </h1>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-              Broadcast & Management Hub
+            <p className="text-[10px] text-amber-600 dark:text-amber-400 font-bold tracking-wider mt-1">
+              Jai Jalaram • Management & Welfare Portal
             </p>
           </div>
         </div>
@@ -96,9 +99,9 @@ export const Navbar = () => {
               className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700 ml-1"
             >
               <img
-                src={currentUser.avatar_url}
+                src={currentUser.avatar_url || JALARAM_BAPA_IMAGE_URL}
                 alt={currentUser.full_name}
-                className="w-9 h-9 rounded-full object-cover ring-2 ring-indigo-500/30 hover:ring-indigo-500/60 transition"
+                className="w-9 h-9 rounded-full object-cover ring-2 ring-amber-500/40 hover:ring-amber-500 transition"
               />
             </button>
 

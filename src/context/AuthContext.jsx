@@ -1,15 +1,19 @@
 import React, { createContext, useContext, useState } from 'react';
-import { INITIAL_MOCK_DATA, isSupabaseConfigured } from '../lib/supabase';
+import { INITIAL_MOCK_DATA, isSupabaseConfigured, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   // Auth State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [authScreen, setAuthScreen] = useState('login'); // 'login' | 'register'
+  const [authScreen, setAuthScreen] = useState('login');
 
-  // Application State
+  // Active Logged In User State
   const [currentUser, setCurrentUser] = useState(INITIAL_MOCK_DATA.profile);
+  const [maxRole, setMaxRole] = useState(INITIAL_MOCK_DATA.profile.role); // Highest assigned role
+  const [currentRole, setCurrentRole] = useState(INITIAL_MOCK_DATA.profile.role); // Active viewing role
+
+  // Application Data State
   const [family, setFamily] = useState(INITIAL_MOCK_DATA.family);
   const [familyMembers, setFamilyMembers] = useState(INITIAL_MOCK_DATA.familyMembers);
   const [broadcasts, setBroadcasts] = useState(INITIAL_MOCK_DATA.broadcasts);
@@ -18,21 +22,37 @@ export const AuthProvider = ({ children }) => {
   const [directory, setDirectory] = useState(INITIAL_MOCK_DATA.directory);
   const [awardsHistory, setAwardsHistory] = useState(INITIAL_MOCK_DATA.awardsHistory);
   const [registrationRequests, setRegistrationRequests] = useState(INITIAL_MOCK_DATA.registrationRequests);
-  const [currentRole, setCurrentRole] = useState(INITIAL_MOCK_DATA.profile.role);
   const [activeTab, setActiveTab] = useState('home');
   const [notifications, setNotifications] = useState([
-    { id: 1, text: 'New Event: Annual Community Dinner RSVP is open', unread: true },
-    { id: 2, text: 'Broadcast: Merit Awards 2026 application published', unread: true },
-    { id: 3, text: '2 pending registration requests require your review', unread: true },
+    { id: 1, text: '🌟 LOHANA SAMAJ ANKLESHWAR: Mahotsav 2026 RSVP open', unread: true },
+    { id: 2, text: '📋 New Community Poll: Vote for Annual Picnic Destination', unread: true },
   ]);
 
   // ==========================================
-  // AUTH FUNCTIONS
+  // AUTHENTICATION FUNCTIONS
   // ==========================================
   const login = (email, password) => {
-    // Mock login — accepts any credentials for demo
+    const trimmedEmail = email.trim().toLowerCase();
+    const isSuperAdminEmail = trimmedEmail === 'him.chemist@gmail.com';
+    const roleAssigned = isSuperAdminEmail ? 'super_admin' : 'user';
+
+    const userProfile = {
+      id: `user-${Date.now()}`,
+      email: trimmedEmail,
+      full_name: isSuperAdminEmail ? 'Himanshu Khandhedia' : (trimmedEmail.split('@')[0] || 'Community Member'),
+      phone: '+91 98250 12345',
+      role: roleAssigned,
+      family_id: 'fam-101',
+      avatar_url: JALARAM_BAPA_IMAGE_URL,
+      registration_status: 'approved',
+      is_approved: true,
+      declaration_accepted_at: new Date().toISOString(),
+    };
+
+    setCurrentUser(userProfile);
+    setMaxRole(roleAssigned);
+    setCurrentRole(roleAssigned);
     setIsAuthenticated(true);
-    setCurrentUser(INITIAL_MOCK_DATA.profile);
   };
 
   const logout = () => {
@@ -41,33 +61,68 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = (formData) => {
-    // Add to registration requests queue (pending admin approval)
+    const trimmedEmail = formData.email.trim().toLowerCase();
+    const isSuperAdminEmail = trimmedEmail === 'him.chemist@gmail.com';
+
     const newRequest = {
       id: `reg-${Date.now()}`,
-      email: formData.email,
+      email: trimmedEmail,
       full_name: formData.full_name,
       phone: formData.phone,
       family_name: formData.family_name,
       address: formData.address,
       house_no: formData.house_no,
       area_zone: formData.area_zone,
-      status: 'pending',
+      status: isSuperAdminEmail ? 'approved' : 'pending',
       declaration_accepted: formData.declaration_accepted,
       declaration_accepted_at: formData.declaration_accepted_at,
-      reviewed_by: null,
-      reviewed_at: null,
-      rejection_reason: null,
       created_at: new Date().toISOString(),
     };
+
     setRegistrationRequests(prev => [newRequest, ...prev]);
+
+    // If super admin email registers, grant access immediately
+    if (isSuperAdminEmail) {
+      login(formData.email, formData.password);
+    }
   };
 
   // ==========================================
-  // ROLE SWITCHING (Demo)
+  // AUTHORIZED ROLE SWITCHING
   // ==========================================
+  const getAuthorizedRoles = () => {
+    switch (maxRole) {
+      case 'super_admin':
+        return [
+          { role: 'super_admin', label: 'Super Admin' },
+          { role: 'admin', label: 'Admin' },
+          { role: 'content_manager', label: 'Content Manager' },
+          { role: 'user', label: 'Family Head (User)' },
+        ];
+      case 'admin':
+        return [
+          { role: 'admin', label: 'Admin' },
+          { role: 'content_manager', label: 'Content Manager' },
+          { role: 'user', label: 'Family Head (User)' },
+        ];
+      case 'content_manager':
+        return [
+          { role: 'content_manager', label: 'Content Manager' },
+          { role: 'user', label: 'Family Head (User)' },
+        ];
+      default:
+        return [
+          { role: 'user', label: 'Family Head (User)' },
+        ];
+    }
+  };
+
   const switchRole = (newRole) => {
-    setCurrentRole(newRole);
-    setCurrentUser(prev => ({ ...prev, role: newRole }));
+    // Only allow switching to authorized roles
+    const authorized = getAuthorizedRoles().some(r => r.role === newRole);
+    if (authorized) {
+      setCurrentRole(newRole);
+    }
   };
 
   // ==========================================
@@ -203,9 +258,6 @@ export const AuthProvider = ({ children }) => {
     setDirectory(prev => prev.filter(d => d.id !== id));
   };
 
-  // ==========================================
-  // CONTEXT VALUE
-  // ==========================================
   const value = {
     // Auth
     isAuthenticated,
@@ -215,14 +267,17 @@ export const AuthProvider = ({ children }) => {
     logout,
     register,
     isSupabaseConfigured,
-    // User & Family
+    // User & Roles
     currentUser,
+    maxRole,
+    currentRole,
+    authorizedRoles: getAuthorizedRoles(),
+    switchRole,
+    // Family & Data
     family,
     familyMembers,
-    currentRole,
     activeTab,
     notifications,
-    switchRole,
     setActiveTab,
     // CRUD
     addFamilyMember,

@@ -3,15 +3,20 @@ import { useAuth } from '../../context/AuthContext';
 import { Settings, Shield, UserCheck, Sparkles, X } from 'lucide-react';
 
 export const RoleSwitcher = () => {
-  const { currentRole, switchRole } = useAuth();
+  const { currentRole, authorizedRoles, switchRole } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
 
-  const roles = [
-    { key: 'super_admin', label: 'Super Admin', desc: 'Full system control & role manager' },
-    { key: 'admin', label: 'Admin', desc: 'Create events, broadcasts & view RSVP analytics' },
-    { key: 'content_manager', label: 'Content Manager', desc: 'Post news gallery & update directory' },
-    { key: 'user', label: 'User (Family Head)', desc: 'Manage family members & submit RSVPs' },
-  ];
+  // If user only has 1 role (regular Family Head), hide the floating role switcher
+  if (!authorizedRoles || authorizedRoles.length <= 1) {
+    return null;
+  }
+
+  const roleDescriptions = {
+    super_admin: 'Full system control & user role manager',
+    admin: 'Create events, broadcasts & view RSVP analytics',
+    content_manager: 'Post news gallery & update directory',
+    user: 'Family Head view & submit RSVPs',
+  };
 
   return (
     <div className="fixed bottom-20 right-4 z-50">
@@ -20,7 +25,7 @@ export const RoleSwitcher = () => {
           <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
             <div className="flex items-center gap-2 text-indigo-400 font-bold text-sm">
               <Sparkles className="w-4 h-4" />
-              <span>Demo Role Simulator</span>
+              <span>Role Perspective Switcher</span>
             </div>
             <button
               onClick={() => setIsOpen(false)}
@@ -31,28 +36,28 @@ export const RoleSwitcher = () => {
           </div>
 
           <p className="text-xs text-slate-400 mb-3">
-            Select a role to test different application permissions and features:
+            Select a role perspective to view or manage the platform:
           </p>
 
           <div className="space-y-2">
-            {roles.map(r => (
+            {authorizedRoles.map(r => (
               <button
-                key={r.key}
+                key={r.role}
                 onClick={() => {
-                  switchRole(r.key);
+                  switchRole(r.role);
                   setIsOpen(false);
                 }}
                 className={`w-full text-left p-2.5 rounded-xl transition flex flex-col gap-0.5 border ${
-                  currentRole === r.key
+                  currentRole === r.role
                     ? 'bg-indigo-600/20 border-indigo-500 text-white'
                     : 'bg-slate-800/60 border-slate-700/60 text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span>{r.label}</span>
-                  {currentRole === r.key && <UserCheck className="w-3.5 h-3.5 text-indigo-400" />}
+                  {currentRole === r.role && <UserCheck className="w-3.5 h-3.5 text-indigo-400" />}
                 </div>
-                <span className="text-[11px] text-slate-400 font-normal">{r.desc}</span>
+                <span className="text-[11px] text-slate-400 font-normal">{roleDescriptions[r.role]}</span>
               </button>
             ))}
           </div>

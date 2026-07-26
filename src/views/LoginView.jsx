@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { validateEmail, validatePassword } from '../lib/validators';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { Eye, EyeOff, LogIn, UserPlus, Sparkles, Shield, AlertCircle, KeyRound, CheckCircle2, X, ArrowLeft, Mail } from 'lucide-react';
+import { supabase, isSupabaseConfigured, COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
+import { Eye, EyeOff, LogIn, UserPlus, Sparkles, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail } from 'lucide-react';
 
 export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const [email, setEmail] = useState('');
@@ -34,7 +34,6 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
     setErrors({});
     setIsLoading(true);
     
-    // Mock login — in production this calls supabase.auth.signInWithPassword
     setTimeout(() => {
       onLogin(email, password);
       setIsLoading(false);
@@ -77,26 +76,26 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Ambient Glow Background */}
       <div className="absolute top-1/4 -left-32 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gradient-radial from-indigo-600/5 to-transparent rounded-full pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo & Brand */}
         <div className="text-center mb-8">
-          <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-2xl shadow-indigo-600/30 font-black text-3xl mx-auto mb-5 ring-4 ring-indigo-500/20">
-            L
-          </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">
-            Lohana Community
+          <img
+            src={JALARAM_BAPA_IMAGE_URL}
+            alt="Pujya Sant Jalaram Bapa"
+            className="w-24 h-24 rounded-3xl object-cover ring-4 ring-amber-500/40 shadow-2xl mx-auto mb-4 bg-amber-50"
+          />
+          <h1 className="text-2xl font-black text-white tracking-tight uppercase">
+            {COMMUNITY_NAME}
           </h1>
-          <p className="text-sm text-indigo-300/70 mt-2 font-medium">
-            Closed Broadcast & Management Platform
+          <p className="text-xs text-amber-400/90 mt-1 font-extrabold tracking-wider">
+            JAI JALARAM • MANAGEMENT & WELFARE PORTAL
           </p>
           <div className="flex items-center justify-center gap-2 mt-3">
             <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Shield className="w-3 h-3" /> SECURE & VERIFIED
+              <Shield className="w-3 h-3" /> VERIFIED COMMUNITY PORTAL
             </span>
           </div>
         </div>
@@ -105,10 +104,10 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
         <div className="bg-white/5 backdrop-blur-2xl rounded-3xl border border-white/10 shadow-2xl p-7">
           <div className="mb-6">
             <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
-              <LogIn className="w-5 h-5 text-indigo-400" /> Sign In
+              <LogIn className="w-5 h-5 text-indigo-400" /> Member Sign In
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Enter your registered credentials to access the community platform
+              Enter your registered email address to access your household portal
             </p>
           </div>
 
@@ -121,7 +120,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
               <input
                 type="email"
                 autoComplete="email"
-                placeholder="your.email@example.com"
+                placeholder="e.g. him.chemist@gmail.com"
                 value={email}
                 onChange={e => { setEmail(e.target.value); setErrors(prev => ({ ...prev, email: null })); }}
                 className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition ${
@@ -206,14 +205,14 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
               onClick={onSwitchToRegister}
               className="mt-2 text-sm font-bold text-indigo-400 hover:text-indigo-300 flex items-center justify-center gap-1.5 transition mx-auto"
             >
-              <UserPlus className="w-4 h-4" /> Register New Account
+              <UserPlus className="w-4 h-4" /> Register Household Account
             </button>
           </div>
         </div>
 
         {/* Footer */}
         <p className="text-center text-[11px] text-slate-600 mt-6">
-          © 2026 Lohana Community Management Platform. All rights reserved.
+          © 2026 {COMMUNITY_NAME}. All rights reserved.
         </p>
       </div>
 
@@ -237,7 +236,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
               {!resetSuccess ? (
                 <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Enter your registered email address below. We will send a secure password reset link to your email inbox.
+                    Enter your registered email address below. We will send password reset instructions to your email inbox.
                   </p>
 
                   <div>
@@ -286,19 +285,15 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                   </div>
                 </form>
               ) : (
-                /* Success Message Screen */
                 <div className="text-center py-4 space-y-4">
                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-10 h-10" />
                   </div>
                   <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
-                    Password Reset Email Sent!
+                    Password Reset Link Sent!
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    We have sent a secure password reset link to <strong className="text-indigo-600 dark:text-indigo-400">{resetEmail}</strong>. Please check your inbox and follow the link to set your new password.
-                  </p>
-                  <p className="text-[11px] text-slate-400">
-                    If you don't receive an email within a few minutes, check your spam folder or contact the community helpline.
+                    We have sent a secure password reset link to <strong className="text-indigo-600 dark:text-indigo-400">{resetEmail}</strong>.
                   </p>
                   <button
                     onClick={() => setShowForgotModal(false)}
