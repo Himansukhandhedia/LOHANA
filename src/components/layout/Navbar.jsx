@@ -44,7 +44,7 @@ export const Navbar = () => {
 
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
         
-        {/* Left: Jalaram Bapa Logo & LOHANA SAMAJ ANKLESHWAR Brand */}
+        {/* Left: Jalaram Bapa Logo & community brand */}
         <div className="flex items-center gap-3">
           <div className="relative group cursor-pointer" onClick={() => setShowLogoModal(true)} title="Click to Upload / Change Logo Photograph">
             <div className="w-12 h-12 bg-white/90 p-1 rounded-xl ring-2 ring-amber-500/50 shadow-md flex items-center justify-center overflow-hidden transition group-hover:opacity-80">

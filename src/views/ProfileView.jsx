@@ -1,93 +1,170 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/common/RoleBadge';
 import { DeclarationModal } from '../components/common/DeclarationModal';
-import { validateFamilyMemberForm, calculateAge, EDUCATION_OPTIONS, RELATION_OPTIONS } from '../lib/validators';
-import { Home, Users, Plus, Award, GraduationCap, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, MapPin, Trophy, Shield, AlertCircle } from 'lucide-react';
+import {
+  validateFamilyMemberForm,
+  calculateAge,
+  degreesForLevel,
+  specializationsForDegree,
+  formatEducation,
+  EDUCATION_LEVELS,
+  OCCUPATION_CATEGORIES,
+  RELATION_OPTIONS,
+} from '../lib/validators';
+import { DEFAULT_AVATAR_URL } from '../lib/supabase';
+import { Home, Users, Plus, Award, GraduationCap, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock } from 'lucide-react';
+
+const EMPTY_FORM = {
+  full_name: '',
+  date_of_birth: '',
+  age: '',
+  gender: 'Male',
+  blood_group: '',
+  relation: RELATION_OPTIONS[2], // Son
+  marital_status: 'single',
+  occupation_category: '',
+  occupation: '',
+  workplace: '',
+  education_level: '',
+  education_degree: '',
+  education_specialization: '',
+  education_other: '',
+  achievements: '',
+  rewards: '',
+  mobile_number: '',
+  email: '',
+  wants_own_login: false,
+  photo_path: '',
+  photo_preview: '',
+};
 
 export const ProfileView = () => {
-  const { currentUser, family, familyMembers, awardsHistory, currentRole, addFamilyMember, updateFamilyMember, deleteFamilyMember, setActiveTab } = useAuth();
+  const {
+    currentUser, family, familyMembers, awardsHistory, currentRole, isHouseholdHead,
+    addFamilyMember, updateFamilyMember, deleteFamilyMember, uploadMemberPhoto, setActiveTab,
+  } = useAuth();
   const [showMemberModal, setShowMemberModal] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [showDeclaration, setShowDeclaration] = useState(false);
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const photoInputRef = useRef(null);
 
-  // Enhanced Form State
-  const [fullName, setFullName] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
-  const [age, setAge] = useState('');
-  const [gender, setGender] = useState('Male');
-  const [bloodGroup, setBloodGroup] = useState('');
-  const [relation, setRelation] = useState(RELATION_OPTIONS[2]); // Default Son
-  const [maritalStatus, setMaritalStatus] = useState('single');
-  const [occupation, setOccupation] = useState('');
-  const [workplace, setWorkplace] = useState('');
-  const [education, setEducation] = useState(EDUCATION_OPTIONS[2]);
-  const [customEducation, setCustomEducation] = useState('');
-  const [achievements, setAchievements] = useState('');
-  const [rewards, setRewards] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
+  const [form, setForm] = useState(EMPTY_FORM);
+
+  // A member with their own login may edit only their own entry.
+  const canEditMember = (member) => isHouseholdHead || member.user_id === currentUser?.id;
+
+  const set = (field, value) => {
+    setForm(prev => ({ ...prev, [field]: value }));
+    setErrors(prev => ({ ...prev, [field]: null }));
+  };
 
   const openAddModal = () => {
     setEditingMember(null);
-    setFullName(''); setDateOfBirth(''); setAge(''); setGender('Male');
-    setBloodGroup(''); setRelation(RELATION_OPTIONS[2]); setMaritalStatus('single');
-    setOccupation(''); setWorkplace(''); setEducation(EDUCATION_OPTIONS[2]); setCustomEducation('');
-    setAchievements(''); setRewards(''); setMobileNumber('');
+    setForm(EMPTY_FORM);
     setErrors({});
     setShowMemberModal(true);
   };
 
   const openEditModal = (mem) => {
     setEditingMember(mem);
-    setFullName(mem.full_name);
-    setDateOfBirth(mem.date_of_birth || '');
-    setAge(mem.age || '');
-    setGender(mem.gender || 'Male');
-    setBloodGroup(mem.blood_group || '');
-    setRelation(mem.relation);
-    setMaritalStatus(mem.marital_status || 'single');
-    setOccupation(mem.occupation || '');
-    setWorkplace(mem.workplace || '');
-    if (EDUCATION_OPTIONS.includes(mem.education)) {
-      setEducation(mem.education);
-      setCustomEducation('');
-    } else {
-      setEducation('Other');
-      setCustomEducation(mem.education || '');
-    }
-    setAchievements(mem.achievements || '');
-    setRewards(mem.rewards || '');
-    setMobileNumber(mem.mobile_number || '');
+    setForm({
+      ...EMPTY_FORM,
+      full_name: mem.full_name || '',
+      date_of_birth: mem.date_of_birth || '',
+      age: mem.age ?? '',
+      gender: mem.gender || 'Male',
+      blood_group: mem.blood_group || '',
+      relation: mem.relation || RELATION_OPTIONS[2],
+      marital_status: mem.marital_status || 'single',
+      occupation_category: mem.occupation_category || '',
+      occupation: mem.occupation || '',
+      workplace: mem.workplace || '',
+      // Records written before education became structured kept a single
+      // string; show it in the free-text box rather than losing it.
+      education_level: mem.education_level || '',
+      education_degree: mem.education_degree || '',
+      education_specialization: mem.education_specialization || '',
+      education_other: mem.education_level ? '' : (mem.education || ''),
+      achievements: mem.achievements || '',
+      rewards: mem.rewards || '',
+      mobile_number: mem.mobile_number || '',
+      email: mem.email || '',
+      wants_own_login: Boolean(mem.email),
+      photo_path: mem.photo_path || '',
+      photo_preview: mem.photo_url || '',
+    });
     setErrors({});
     setShowMemberModal(true);
   };
 
   const handleDOBChange = (dob) => {
-    setDateOfBirth(dob);
     const calcAge = calculateAge(dob);
-    if (calcAge !== null) setAge(calcAge);
+    setForm(prev => ({ ...prev, date_of_birth: dob, age: calcAge ?? prev.age }));
   };
 
-  const handleFormSubmit = (e) => {
+  // Changing a level invalidates the degree beneath it, and likewise the
+  // specialisation — otherwise you can save "Graduate / M.Sc".
+  const handleLevelChange = (level) => {
+    setForm(prev => ({ ...prev, education_level: level, education_degree: '', education_specialization: '' }));
+  };
+
+  const handleDegreeChange = (degree) => {
+    setForm(prev => ({ ...prev, education_degree: degree, education_specialization: '' }));
+  };
+
+  const handlePhotoSelected = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = ''; // let the same file be re-picked after an error
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    setErrors(prev => ({ ...prev, photo: null }));
+    try {
+      const { path, previewUrl } = await uploadMemberPhoto(file);
+      setForm(prev => ({ ...prev, photo_path: path, photo_preview: previewUrl }));
+    } catch (err) {
+      setErrors(prev => ({ ...prev, photo: err.message }));
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
 
-    const finalEducation = education === 'Other' ? customEducation : education;
-
+    const wantsLogin = form.wants_own_login;
     const memberData = {
-      full_name: fullName,
-      date_of_birth: dateOfBirth,
-      age: parseInt(age) || 0,
-      gender,
-      blood_group: bloodGroup,
-      relation,
-      marital_status: maritalStatus,
-      occupation,
-      workplace,
-      education: finalEducation,
-      achievements,
-      rewards,
-      mobile_number: mobileNumber,
+      full_name: form.full_name,
+      date_of_birth: form.date_of_birth,
+      age: parseInt(form.age) || 0,
+      gender: form.gender,
+      blood_group: form.blood_group,
+      relation: form.relation,
+      marital_status: form.marital_status,
+      occupation_category: form.occupation_category,
+      occupation: form.occupation,
+      workplace: form.workplace,
+      education_level: form.education_level,
+      education_degree: form.education_degree,
+      education_specialization: form.education_specialization,
+      // The flattened string is what the directory, reports and exports read.
+      education: form.education_level
+        ? formatEducation({
+            level: form.education_level,
+            degree: form.education_degree,
+            specialization: form.education_specialization,
+          }) || form.education_other
+        : form.education_other,
+      achievements: form.achievements,
+      rewards: form.rewards,
+      mobile_number: form.mobile_number,
+      email: form.email,
+      photo_path: form.photo_path,
+      wants_own_login: wantsLogin,
     };
 
     const { isValid, errors: validationErrors } = validateFamilyMemberForm(memberData);
@@ -96,15 +173,30 @@ export const ProfileView = () => {
       return;
     }
 
-    if (editingMember) {
-      updateFamilyMember(editingMember.id, memberData);
-    } else {
-      addFamilyMember(memberData);
-    }
+    // Clearing the toggle withdraws the invitation.
+    if (!wantsLogin) memberData.email = '';
 
-    setShowMemberModal(false);
-    setErrors({});
+    setSaving(true);
+    const ok = editingMember
+      ? await updateFamilyMember(editingMember.id, memberData)
+      : await addFamilyMember(memberData);
+    setSaving(false);
+
+    if (ok) {
+      setShowMemberModal(false);
+      setErrors({});
+    }
   };
+
+  const degreeOptions = degreesForLevel(form.education_level);
+  const specializationOptions = specializationsForDegree(form.education_degree);
+
+  // The head is whoever the household points at — not necessarily the
+  // person looking at this page, now that members can sign in themselves.
+  const householdHeadName =
+    familyMembers.find(m => m.user_id && m.user_id === family?.head_user_id)?.full_name
+    || familyMembers.find(m => m.relation === 'Self (Head)')?.full_name
+    || (isHouseholdHead ? currentUser.full_name : '—');
 
   const memberAwardsCount = (memberId) =>
     awardsHistory.filter(a => a.family_member_id === memberId).length;
@@ -117,9 +209,10 @@ export const ProfileView = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-4">
             <img
-              src={currentUser.avatar_url}
+              src={currentUser.avatar_url || DEFAULT_AVATAR_URL}
               alt={currentUser.full_name}
               className="w-16 h-16 rounded-2xl object-cover ring-4 ring-indigo-500/30 shadow-lg"
+              onError={e => { e.currentTarget.src = DEFAULT_AVATAR_URL; }}
             />
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -128,10 +221,13 @@ export const ProfileView = () => {
               </div>
               <p className="text-xs text-slate-300 mt-1 font-medium flex items-center gap-1.5">
                 <UserCheck className="w-3.5 h-3.5 text-indigo-400" />
-                Head: <strong className="text-white">{currentUser.full_name}</strong>
+                Head: <strong className="text-white">{householdHeadName}</strong>
+                {!isHouseholdHead && <span className="text-slate-400">• you are {currentUser.full_name}</span>}
               </p>
               <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
-                <Home className="w-3.5 h-3.5" /> {family?.address} ({family?.area_zone})
+                <Home className="w-3.5 h-3.5" />
+                <span className="truncate">{family?.address || 'No address on file'}</span>
+                {family?.area_zone && <span className="text-slate-500 shrink-0">• {family.area_zone}</span>}
               </p>
             </div>
           </div>
@@ -143,12 +239,14 @@ export const ProfileView = () => {
             >
               <Shield className="w-3.5 h-3.5" /> Privacy Policy
             </button>
-            <button
-              onClick={openAddModal}
-              className="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20 active:scale-95 transition border border-indigo-400/30"
-            >
-              <Plus className="w-4 h-4" /> Add Member
-            </button>
+            {isHouseholdHead && (
+              <button
+                onClick={openAddModal}
+                className="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20 active:scale-95 transition border border-indigo-400/30"
+              >
+                <Plus className="w-4 h-4" /> Add Member
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -190,27 +288,52 @@ export const ProfileView = () => {
               key={member.id}
               className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition group"
             >
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <h4 className="font-extrabold text-slate-900 dark:text-white text-base">{member.full_name}</h4>
-                  <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span className="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-indigo-500/20">{member.relation}</span>
-                    <span className="text-xs text-slate-400">{member.age} yrs • {member.gender || '—'}</span>
-                    {member.blood_group && (
-                      <span className="bg-rose-500/10 text-rose-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-500/20 flex items-center gap-0.5">
-                        <Droplets className="w-3 h-3" /> {member.blood_group}
-                      </span>
-                    )}
+              <div className="flex items-start justify-between mb-3 gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <img
+                    src={member.photo_url || DEFAULT_AVATAR_URL}
+                    alt=""
+                    className="w-12 h-12 rounded-2xl object-cover bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0"
+                    onError={e => { e.currentTarget.src = DEFAULT_AVATAR_URL; }}
+                  />
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-slate-900 dark:text-white text-base truncate">{member.full_name}</h4>
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      <span className="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-indigo-500/20">{member.relation}</span>
+                      <span className="text-xs text-slate-400">{member.age} yrs • {member.gender || '—'}</span>
+                      {member.blood_group && (
+                        <span className="bg-rose-500/10 text-rose-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-500/20 flex items-center gap-0.5">
+                          <Droplets className="w-3 h-3" /> {member.blood_group}
+                        </span>
+                      )}
+                      {member.user_id ? (
+                        <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-0.5" title="This member has their own login">
+                          <KeyRound className="w-3 h-3" /> Has login
+                        </span>
+                      ) : member.email ? (
+                        <span className="bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/20 flex items-center gap-0.5" title="Invited — they can register with this email to sign in">
+                          <Mail className="w-3 h-3" /> Invited
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                  <button onClick={() => openEditModal(member)} className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
-                    <Edit className="w-4 h-4" />
-                  </button>
-                  {member.relation !== 'Self (Head)' && (
-                    <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
+                  {canEditMember(member) ? (
+                    <>
+                      <button onClick={() => openEditModal(member)} className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      {isHouseholdHead && member.relation !== 'Self (Head)' && (
+                        <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <span className="p-1.5 text-slate-300 dark:text-slate-600" title="Only the household head can edit this entry">
+                      <Lock className="w-4 h-4" />
+                    </span>
                   )}
                 </div>
               </div>
@@ -273,9 +396,57 @@ export const ProfileView = () => {
             </div>
 
             <form onSubmit={handleFormSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
+              {/* Photograph */}
+              <div className="flex items-center gap-4">
+                <div className="relative shrink-0">
+                  <img
+                    src={form.photo_preview || DEFAULT_AVATAR_URL}
+                    alt=""
+                    className="w-20 h-20 rounded-2xl object-cover bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                    onError={e => { e.currentTarget.src = DEFAULT_AVATAR_URL; }}
+                  />
+                  {uploadingPhoto && (
+                    <div className="absolute inset-0 rounded-2xl bg-slate-900/60 flex items-center justify-center">
+                      <Loader2 className="w-5 h-5 text-white animate-spin" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Photograph</label>
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/heic"
+                    onChange={handlePhotoSelected}
+                    className="hidden"
+                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      disabled={uploadingPhoto}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition disabled:opacity-50"
+                    >
+                      <Camera className="w-3.5 h-3.5" /> {form.photo_path ? 'Replace' : 'Upload'}
+                    </button>
+                    {form.photo_path && (
+                      <button
+                        type="button"
+                        onClick={() => setForm(prev => ({ ...prev, photo_path: '', photo_preview: '' }))}
+                        className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-1.5">JPG, PNG, WEBP or HEIC. Up to 5 MB. Visible only to approved members.</p>
+                  {errors.photo && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.photo}</p>}
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
-                <input type="text" required placeholder="e.g. Aarav Shah" value={fullName} onChange={e => { setFullName(e.target.value); setErrors(p => ({...p, full_name: null})); }}
+                <input type="text" required placeholder="e.g. Aarav Shah" value={form.full_name} onChange={e => set('full_name', e.target.value)}
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.full_name ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
                 {errors.full_name && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.full_name}</p>}
               </div>
@@ -284,17 +455,17 @@ export const ProfileView = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Date of Birth</label>
-                  <input type="date" value={dateOfBirth} onChange={e => handleDOBChange(e.target.value)}
+                  <input type="date" value={form.date_of_birth} onChange={e => handleDOBChange(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Age *</label>
-                  <input type="number" required min="0" placeholder="17" value={age} onChange={e => { setAge(e.target.value); setErrors(p => ({...p, age: null})); }}
+                  <input type="number" required min="0" placeholder="17" value={form.age} onChange={e => set('age', e.target.value)}
                     className={`w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.age ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Gender</label>
-                  <select value={gender} onChange={e => setGender(e.target.value)}
+                  <select value={form.gender} onChange={e => set('gender', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -307,7 +478,7 @@ export const ProfileView = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Relationship *</label>
-                  <select value={relation} onChange={e => setRelation(e.target.value)}
+                  <select value={form.relation} onChange={e => set('relation', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     {RELATION_OPTIONS.map(r => (
                       <option key={r} value={r}>{r}</option>
@@ -316,7 +487,7 @@ export const ProfileView = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Marital Status</label>
-                  <select value={maritalStatus} onChange={e => setMaritalStatus(e.target.value)}
+                  <select value={form.marital_status} onChange={e => set('marital_status', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="single">Single</option>
                     <option value="married">Married</option>
@@ -326,7 +497,7 @@ export const ProfileView = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Blood Group</label>
-                  <select value={bloodGroup} onChange={e => setBloodGroup(e.target.value)}
+                  <select value={form.blood_group} onChange={e => set('blood_group', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="">Select...</option>
                     {['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(bg => <option key={bg} value={bg}>{bg}</option>)}
@@ -334,56 +505,147 @@ export const ProfileView = () => {
                 </div>
               </div>
 
-              {/* Education Dropdown */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Education Level</label>
-                <select value={education} onChange={e => setEducation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  {EDUCATION_OPTIONS.map(edu => (
-                    <option key={edu} value={edu}>{edu}</option>
-                  ))}
-                </select>
-              </div>
+              {/* Education — level narrows the degree, degree narrows the subject */}
+              <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                <legend className="px-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <GraduationCap className="w-3.5 h-3.5 text-blue-500" /> Educational Qualification
+                </legend>
 
-              {education === 'Other' && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Enter Specific Education</label>
-                  <input type="text" placeholder="e.g. Specialized Degree" value={customEducation} onChange={e => setCustomEducation(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Level</label>
+                  <select value={form.education_level} onChange={e => handleLevelChange(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Select level...</option>
+                    {EDUCATION_LEVELS.map(level => (
+                      <option key={level} value={level}>{level}</option>
+                    ))}
+                  </select>
                 </div>
-              )}
 
-              {/* Occupation + Workplace */}
+                {degreeOptions.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {form.education_level === 'Higher Secondary (Grade 11-12)' ? 'Stream' : 'Degree'}
+                    </label>
+                    <select value={form.education_degree} onChange={e => handleDegreeChange(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="">Select...</option>
+                      {degreeOptions.map(degree => (
+                        <option key={degree} value={degree}>{degree}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {specializationOptions.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Specialisation Subject</label>
+                    <select value={form.education_specialization} onChange={e => set('education_specialization', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="">Select subject...</option>
+                      {specializationOptions.map(subject => (
+                        <option key={subject} value={subject}>{subject}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {(form.education_level === 'Other'
+                  || form.education_degree === 'Other'
+                  || form.education_specialization === 'Other'
+                  || (!form.education_level && form.education_other)) && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Please specify</label>
+                    <input type="text" placeholder="e.g. M.Sc Analytical Chemistry, Gujarat University" value={form.education_other} onChange={e => set('education_other', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                )}
+              </fieldset>
+
+              {/* Occupation */}
+              <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                <legend className="px-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <Briefcase className="w-3.5 h-3.5 text-indigo-500" /> Occupation
+                </legend>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                  <select value={form.occupation_category} onChange={e => set('occupation_category', e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Select category...</option>
+                    {OCCUPATION_CATEGORIES.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Designation / Role</label>
+                    <input type="text" placeholder="e.g. Production Chemist" value={form.occupation} onChange={e => set('occupation', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workplace / Business</label>
+                    <input type="text" placeholder="e.g. GIDC Estate, Ankleshwar" value={form.workplace} onChange={e => set('workplace', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+              </fieldset>
+
+              {/* Contact — both optional */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Occupation</label>
-                  <input type="text" placeholder="e.g. Software Engineer" value={occupation} onChange={e => setOccupation(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Mobile Number <span className="font-normal text-slate-400">(optional)</span>
+                  </label>
+                  <input type="tel" placeholder="+91 98200 12345" value={form.mobile_number} onChange={e => set('mobile_number', e.target.value)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.mobile_number ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
+                  {errors.mobile_number && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.mobile_number}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workplace / Business</label>
-                  <input type="text" placeholder="e.g. Tech Corp" value={workplace} onChange={e => setWorkplace(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Email Address <span className="font-normal text-slate-400">(optional)</span>
+                  </label>
+                  <input type="email" placeholder="member@example.com" value={form.email} onChange={e => set('email', e.target.value)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.email ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
+                  {errors.email && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.email}</p>}
                 </div>
               </div>
 
-              {/* Mobile */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Personal Mobile Number</label>
-                <input type="tel" placeholder="+91 98200 12345" value={mobileNumber} onChange={e => { setMobileNumber(e.target.value); setErrors(p => ({...p, mobile_number: null})); }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              {/* Own login */}
+              <div className={`rounded-2xl border p-4 transition ${form.wants_own_login ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/60 dark:bg-indigo-950/20' : 'border-slate-200 dark:border-slate-700'}`}>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.wants_own_login}
+                    onChange={e => set('wants_own_login', e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded accent-indigo-600 shrink-0"
+                  />
+                  <span>
+                    <span className="block text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                      <KeyRound className="w-3.5 h-3.5 text-indigo-500" /> Let this member sign in on their own
+                    </span>
+                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                      {editingMember?.user_id
+                        ? 'This member has already set up their login and can sign in with the email above.'
+                        : 'They register on the login screen using the email address above and choose their own password — nobody else sets it for them. They join this household automatically, and can view community news, events and the directory, but only the household head can edit the family roster.'}
+                    </span>
+                  </span>
+                </label>
               </div>
 
               {/* Achievements */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Key Achievements</label>
-                <textarea rows={2} placeholder="Academic, sports, or career achievements..." value={achievements} onChange={e => setAchievements(e.target.value)}
+                <textarea rows={2} placeholder="Academic, sports, or career achievements..." value={form.achievements} onChange={e => set('achievements', e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
                 <button type="button" onClick={() => setShowMemberModal(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Cancel</button>
-                <button type="submit" className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20">
+                <button type="submit" disabled={saving || uploadingPhoto} className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 disabled:opacity-60 flex items-center gap-1.5">
+                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {editingMember ? 'Save Changes' : 'Add Member'}
                 </button>
               </div>

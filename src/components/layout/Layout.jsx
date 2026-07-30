@@ -2,6 +2,8 @@ import React from 'react';
 import { Navbar } from './Navbar';
 import { BottomNav } from './BottomNav';
 import { RoleSwitcher } from '../common/RoleSwitcher';
+import { Toast } from '../common/Toast';
+import { AccountStatusScreen } from '../common/AccountStatusScreen';
 import { useAuth } from '../../context/AuthContext';
 import { HomeView } from '../../views/HomeView';
 import { EventsView } from '../../views/EventsView';
@@ -14,25 +16,71 @@ import { AdminReportsView } from '../../views/AdminReportsView';
 import { AdminUserManagementView } from '../../views/AdminUserManagementView';
 import { LoginView } from '../../views/LoginView';
 import { RegisterView } from '../../views/RegisterView';
+import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+
+const FullScreenMessage = ({ icon: Icon, title, children, spin = false }) => (
+  <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
+    <div className="text-center max-w-md">
+      <Icon className={`w-10 h-10 mx-auto mb-4 text-indigo-400 ${spin ? 'animate-spin' : ''}`} />
+      <h1 className="text-lg font-bold mb-2">{title}</h1>
+      <div className="text-sm text-slate-400 leading-relaxed">{children}</div>
+    </div>
+  </div>
+);
 
 export const Layout = () => {
-  const { isAuthenticated, authScreen, setAuthScreen, login, register, activeTab } = useAuth();
+  const {
+    isAuthenticated,
+    accountStatus,
+    authScreen,
+    setAuthScreen,
+    login,
+    register,
+    activeTab,
+    isSupabaseConfigured,
+    loading,
+    error,
+    refresh,
+    toast,
+    dismissToast,
+  } = useAuth();
 
-  if (!isAuthenticated) {
-    if (authScreen === 'register') {
-      return (
-        <RegisterView
-          onRegister={register}
-          onSwitchToLogin={() => setAuthScreen('login')}
-        />
-      );
-    }
+  // A missing .env is the most common first-run failure; say so plainly
+  // instead of rendering a login form that can never succeed.
+  if (!isSupabaseConfigured) {
     return (
-      <LoginView
-        onLogin={login}
-        onSwitchToRegister={() => setAuthScreen('register')}
-      />
+      <FullScreenMessage icon={AlertTriangle} title="Backend not configured">
+        <p className="mb-3">
+          <code className="text-indigo-300">VITE_SUPABASE_URL</code> and{' '}
+          <code className="text-indigo-300">VITE_SUPABASE_ANON_KEY</code> are missing.
+        </p>
+        <p>
+          Copy <code className="text-indigo-300">.env.example</code> to{' '}
+          <code className="text-indigo-300">.env</code>, add your Supabase project credentials, and
+          restart the dev server. See the README for the full setup steps.
+        </p>
+      </FullScreenMessage>
     );
+  }
+
+  if (accountStatus === 'loading') {
+    return (
+      <FullScreenMessage icon={Loader2} title="Signing you in…" spin>
+        Restoring your session.
+      </FullScreenMessage>
+    );
+  }
+
+  if (accountStatus === 'anonymous') {
+    if (authScreen === 'register') {
+      return <RegisterView onRegister={register} onSwitchToLogin={() => setAuthScreen('login')} />;
+    }
+    return <LoginView onLogin={login} onSwitchToRegister={() => setAuthScreen('register')} />;
+  }
+
+  // Signed in, but not yet a member of the community.
+  if (!isAuthenticated) {
+    return <AccountStatusScreen status={accountStatus} />;
   }
 
   const renderActiveView = () => {
@@ -63,11 +111,34 @@ export const Layout = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-24">
       <Navbar />
+
+      {loading && (
+        <div className="h-0.5 bg-indigo-500/20 overflow-hidden">
+          <div className="h-full w-1/3 bg-indigo-500 animate-[loading_1.2s_ease-in-out_infinite]" />
+        </div>
+      )}
+
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 pt-4">
-        {renderActiveView()}
+        {error ? (
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-center">
+            <AlertTriangle className="w-8 h-8 mx-auto text-rose-500 mb-2" />
+            <p className="font-bold text-rose-700 dark:text-rose-300 mb-1">Could not load community data</p>
+            <p className="text-sm text-rose-600 dark:text-rose-400 mb-4">{error}</p>
+            <button
+              onClick={refresh}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition"
+            >
+              <RefreshCw className="w-4 h-4" /> Try again
+            </button>
+          </div>
+        ) : (
+          renderActiveView()
+        )}
       </main>
+
       <RoleSwitcher />
       <BottomNav />
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 };

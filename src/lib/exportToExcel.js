@@ -8,14 +8,23 @@ export const exportToExcel = (data, fileName = 'export') => {
     return;
   }
 
-  // Extract column headers
-  const headers = Object.keys(data[0]);
+  // Union of every row's keys — rows are not guaranteed to be uniform once
+  // the data comes from the database rather than a fixed mock.
+  const headers = [...new Set(data.flatMap(row => Object.keys(row)))];
 
-  // Escape CSV fields
+  // Escape CSV fields.
+  //
+  // Member-supplied text ends up in these files, so a cell beginning with
+  // = + - @ (or tab / CR, which Excel strips before parsing) is neutralised
+  // with a leading apostrophe. Otherwise Excel treats it as a formula and a
+  // name like "=cmd|'/c calc'!A1" executes when an admin opens the export.
   const escapeField = (val) => {
     if (val === null || val === undefined) return '""';
-    const stringified = String(val).replace(/"/g, '""');
-    return `"${stringified}"`;
+    let stringified = String(val);
+    if (/^[=+\-@\t\r]/.test(stringified)) {
+      stringified = `'${stringified}`;
+    }
+    return `"${stringified.replace(/"/g, '""')}"`;
   };
 
   // Build CSV content

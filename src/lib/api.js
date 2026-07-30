@@ -1,0 +1,458 @@
+/**
+ * Data access layer.
+ *
+ * Every Supabase call in the app lives here. Views and context talk to
+ * these functions, never to the client directly, so query shape and error
+ * handling stay in one place.
+ *
+ * All functions throw on failure with a message fit for display.
+ */
+import { supabase } from './supabase';
+
+const unwrap = async (query, action) => {
+  const { data, error } = await query;
+  if (error) throw new Error(friendlyMessage(error, action));
+  return data;
+};
+
+const friendlyMessage = (error, action) => {
+  const raw = error?.message || 'Unknown error';
+
+  // Postgres "insufficient privilege" — RLS or a grant rejected the write.
+  if (error?.code === '42501' || /row-level security/i.test(raw)) {
+    return `You do not have permission to ${action}.`;
+  }
+  if (error?.code === '23505') {
+    return `That entry already exists (${action}).`;
+  }
+  if (/failed to fetch|networkerror/i.test(raw)) {
+    return `Could not reach the server. Check your connection and try again.`;
+  }
+  return `Could not ${action}: ${raw}`;
+};
+
+// ==========================================
+// AUTH
+// ==========================================
+export const auth = {
+  async getSession() {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw new Error(friendlyMessage(error, 'restore your session'));
+    return data.session;
+  },
+
+  onAuthStateChange(callback) {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(session));
+    return () => data.subscription.unsubscribe();
+  },
+
+  async signIn(email, password) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error) {
+      if (/invalid login credentials/i.test(error.message)) {
+        throw new Error('Incorrect email or password.');
+      }
+      if (/email not confirmed/i.test(error.message)) {
+        throw new Error('Please confirm your email address first — check your inbox.');
+      }
+      throw new Error(friendlyMessage(error, 'sign in'));
+    }
+    return data.session;
+  },
+
+  /**
+   * Creates the auth user. The database trigger `handle_new_user` then
+   * creates the profile and the pending registration request from this
+   * metadata — the client never writes those tables itself.
+   */
+  async signUp(formData) {
+    const { data, error } = await supabase.auth.signUp({
+      email: formData.email.trim().toLowerCase(),
+      password: formData.password,
+      options: {
+        data: {
+          full_name: formData.full_name,
+          phone: formData.phone,
+          family_name: formData.family_name,
+          address: formData.address,
+          house_no: formData.house_no,
+          area_zone: formData.area_zone,
+          declaration_accepted: Boolean(formData.declaration_accepted),
+          declaration_accepted_at: formData.declaration_accepted_at,
+        },
+      },
+    });
+    if (error) {
+      if (/already registered|already exists/i.test(error.message)) {
+        throw new Error('An account with this email already exists. Try signing in instead.');
+      }
+      throw new Error(friendlyMessage(error, 'create your account'));
+    }
+    // No session means the project requires email confirmation.
+    return { user: data.user, needsEmailConfirmation: !data.session };
+  },
+
+  async signOut() {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error(friendlyMessage(error, 'sign out'));
+  },
+
+  async resetPassword(email) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) throw new Error(friendlyMessage(error, 'send the reset email'));
+  },
+
+  async updatePassword(newPassword) {
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw new Error(friendlyMessage(error, 'update your password'));
+  },
+};
+
+// ==========================================
+// PROFILE & HOUSEHOLD
+// ==========================================
+export const getProfile = (userId) =>
+  unwrap(
+    supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+    'load your profile'
+  );
+
+export const updateProfile = (userId, fields) =>
+  unwrap(
+    supabase.from('profiles').update(fields).eq('id', userId).select().single(),
+    'update your profile'
+  );
+
+export const getFamily = (familyId) =>
+  unwrap(
+    supabase.from('families').select('*').eq('id', familyId).maybeSingle(),
+    'load your household'
+  );
+
+export const updateFamily = (familyId, fields) =>
+  unwrap(
+    supabase.from('families').update(fields).eq('id', familyId).select().single(),
+    'update household details'
+  );
+
+export const listFamilies = () =>
+  unwrap(
+    supabase.from('families').select('*').order('family_name'),
+    'load households'
+  );
+
+// ==========================================
+// FAMILY MEMBERS
+// ==========================================
+/**
+ * Empty form fields arrive as '' but the columns are typed (DATE, INT, and
+ * CHECK-constrained enums like blood_group). '' fails those; NULL does not.
+ */
+const nullifyEmpty = (record) =>
+  Object.fromEntries(
+    Object.entries(record).map(([key, value]) => [key, value === '' ? null : value])
+  );
+
+/**
+ * Strips the form-only fields the member modal carries around and
+ * normalises the email, which the invite lookup matches case-insensitively.
+ */
+const MEMBER_FORM_ONLY_FIELDS = ['wants_own_login', 'photo_preview_url'];
+
+const cleanMemberRecord = (member) => {
+  const record = nullifyEmpty(member);
+  MEMBER_FORM_ONLY_FIELDS.forEach(field => delete record[field]);
+  if (record.email) record.email = String(record.email).trim().toLowerCase();
+  return record;
+};
+
+export const MEMBER_PHOTO_BUCKET = 'member-photos';
+const PHOTO_URL_TTL_SECONDS = 60 * 60; // matches a typical session of use
+
+/**
+ * Photographs live in a private bucket, so a stored `photo_path` has to be
+ * exchanged for a short-lived signed URL before it can be rendered. Done in
+ * one batch call per list, and written onto `photo_url` so components stay
+ * unaware of the difference between an uploaded photo and an external one.
+ */
+const withSignedPhotos = async (members) => {
+  const paths = [...new Set((members || []).map(m => m.photo_path).filter(Boolean))];
+  if (!paths.length) return members || [];
+
+  const { data, error } = await supabase.storage
+    .from(MEMBER_PHOTO_BUCKET)
+    .createSignedUrls(paths, PHOTO_URL_TTL_SECONDS);
+
+  // A failure here must not take the roster down with it — the UI falls
+  // back to the default avatar.
+  if (error) return members;
+
+  const urlByPath = new Map(
+    (data || []).filter(entry => entry.signedUrl).map(entry => [entry.path, entry.signedUrl])
+  );
+
+  return members.map(m =>
+    m.photo_path && urlByPath.has(m.photo_path)
+      ? { ...m, photo_url: urlByPath.get(m.photo_path) }
+      : m
+  );
+};
+
+export const listFamilyMembers = async (familyId) =>
+  withSignedPhotos(
+    await unwrap(
+      supabase
+        .from('family_members')
+        .select('*')
+        .eq('family_id', familyId)
+        .order('created_at'),
+      'load family members'
+    )
+  );
+
+export const listAllFamilyMembers = async () =>
+  withSignedPhotos(
+    await unwrap(
+      supabase.from('family_members').select('*').order('full_name'),
+      'load community members'
+    )
+  );
+
+/**
+ * Uploads a photograph into the household's folder. The path prefix is not
+ * cosmetic — the storage policies key on it to decide who may write here.
+ */
+export const uploadMemberPhoto = async (file, familyId) => {
+  if (!familyId) throw new Error('Your household has not been set up yet.');
+  if (!file.type?.startsWith('image/')) {
+    throw new Error('Please choose an image file (JPG, PNG, WEBP or HEIC).');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('That photograph is larger than 5 MB. Please choose a smaller one.');
+  }
+
+  const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `${familyId}/${crypto.randomUUID()}.${extension}`;
+
+  const { error } = await supabase.storage
+    .from(MEMBER_PHOTO_BUCKET)
+    .upload(path, file, { cacheControl: '3600', upsert: false });
+
+  if (error) throw new Error(friendlyMessage(error, 'upload this photograph'));
+
+  const { data, error: signError } = await supabase.storage
+    .from(MEMBER_PHOTO_BUCKET)
+    .createSignedUrl(path, PHOTO_URL_TTL_SECONDS);
+
+  if (signError) throw new Error(friendlyMessage(signError, 'display this photograph'));
+
+  return { path, previewUrl: data.signedUrl };
+};
+
+export const deleteMemberPhoto = async (path) => {
+  if (!path) return;
+  const { error } = await supabase.storage.from(MEMBER_PHOTO_BUCKET).remove([path]);
+  if (error) throw new Error(friendlyMessage(error, 'remove this photograph'));
+};
+
+export const createFamilyMember = (familyId, member) =>
+  unwrap(
+    supabase
+      .from('family_members')
+      .insert({ ...cleanMemberRecord(member), family_id: familyId })
+      .select()
+      .single(),
+    'add this family member'
+  );
+
+export const updateFamilyMember = (id, fields) =>
+  unwrap(
+    supabase.from('family_members').update(cleanMemberRecord(fields)).eq('id', id).select().single(),
+    'update this family member'
+  );
+
+export const deleteFamilyMember = (id) =>
+  unwrap(
+    supabase.from('family_members').delete().eq('id', id),
+    'remove this family member'
+  );
+
+// ==========================================
+// AWARDS
+// ==========================================
+export const listAwards = () =>
+  unwrap(
+    supabase.from('awards_history').select('*').order('award_date', { ascending: false }),
+    'load awards'
+  );
+
+export const createAward = (award) =>
+  unwrap(
+    supabase.from('awards_history').insert(nullifyEmpty(award)).select().single(),
+    'record this award'
+  );
+
+export const deleteAward = (id) =>
+  unwrap(
+    supabase.from('awards_history').delete().eq('id', id),
+    'delete this award'
+  );
+
+// ==========================================
+// BROADCASTS
+// ==========================================
+export const listBroadcasts = () =>
+  unwrap(
+    supabase
+      .from('broadcasts')
+      .select('*')
+      .order('is_pinned', { ascending: false })
+      .order('created_at', { ascending: false }),
+    'load announcements'
+  );
+
+export const createBroadcast = (broadcast, author) =>
+  unwrap(
+    supabase
+      .from('broadcasts')
+      .insert({ ...broadcast, author_id: author.id, author_name: author.full_name })
+      .select()
+      .single(),
+    'post this announcement'
+  );
+
+export const deleteBroadcast = (id) =>
+  unwrap(
+    supabase.from('broadcasts').delete().eq('id', id),
+    'delete this announcement'
+  );
+
+// ==========================================
+// EVENTS
+// ==========================================
+/**
+ * Events carry `total_rsvps` / `total_headcount` from the `event_stats`
+ * view. The view is fetched separately and merged: it has no foreign key,
+ * so PostgREST cannot embed it.
+ */
+export const listEvents = async () => {
+  const [events, stats] = await Promise.all([
+    unwrap(
+      supabase.from('events').select('*').order('event_date', { ascending: true }),
+      'load events'
+    ),
+    unwrap(supabase.from('event_stats').select('*'), 'load event totals'),
+  ]);
+
+  const statsById = new Map((stats || []).map((s) => [s.event_id, s]));
+  return (events || []).map((event) => ({
+    ...event,
+    total_rsvps: statsById.get(event.id)?.total_rsvps ?? 0,
+    total_headcount: statsById.get(event.id)?.total_headcount ?? 0,
+  }));
+};
+
+export const createEvent = (event, createdBy) =>
+  unwrap(
+    supabase
+      .from('events')
+      .insert({ ...event, created_by: createdBy })
+      .select()
+      .single(),
+    'create this event'
+  );
+
+export const deleteEvent = (id) =>
+  unwrap(
+    supabase.from('events').delete().eq('id', id),
+    'delete this event'
+  );
+
+// ==========================================
+// RSVPS
+// ==========================================
+/** RLS scopes this: members see their own household, admins see everything. */
+export const listRsvps = () =>
+  unwrap(
+    supabase.from('rsvps').select('*').order('created_at', { ascending: false }),
+    'load RSVPs'
+  );
+
+/** One RSVP per household per event — upsert on that unique pair. */
+export const upsertRsvp = (rsvp) =>
+  unwrap(
+    supabase
+      .from('rsvps')
+      .upsert(rsvp, { onConflict: 'event_id,family_id' })
+      .select()
+      .single(),
+    'submit your RSVP'
+  );
+
+// ==========================================
+// COMMUNITY DIRECTORY
+// ==========================================
+export const listDirectory = () =>
+  unwrap(
+    supabase
+      .from('community_directory')
+      .select('*')
+      .order('is_emergency', { ascending: false })
+      .order('title'),
+    'load the directory'
+  );
+
+export const createDirectoryItem = (item) =>
+  unwrap(
+    supabase.from('community_directory').insert(item).select().single(),
+    'add this directory entry'
+  );
+
+export const deleteDirectoryItem = (id) =>
+  unwrap(
+    supabase.from('community_directory').delete().eq('id', id),
+    'delete this directory entry'
+  );
+
+// ==========================================
+// MEMBER ADMINISTRATION
+// ==========================================
+export const listProfiles = () =>
+  unwrap(
+    supabase.from('profiles').select('*').order('full_name'),
+    'load community members'
+  );
+
+export const listRegistrationRequests = () =>
+  unwrap(
+    supabase
+      .from('registration_requests')
+      .select('*')
+      .order('created_at', { ascending: false }),
+    'load registration requests'
+  );
+
+/** Server-side RPC: creates the household, links the profile, marks approved. */
+export const approveRegistration = (requestId) =>
+  unwrap(
+    supabase.rpc('approve_registration', { request_id: requestId }),
+    'approve this registration'
+  );
+
+export const rejectRegistration = (requestId, reason) =>
+  unwrap(
+    supabase.rpc('reject_registration', { request_id: requestId, reason: reason || null }),
+    'reject this registration'
+  );
+
+/** Server-side RPC: enforces who may grant which role. */
+export const setUserRole = (userId, role) =>
+  unwrap(
+    supabase.rpc('set_user_role', { target_user_id: userId, new_role: role }),
+    'change this member’s role'
+  );

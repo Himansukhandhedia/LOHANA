@@ -4,7 +4,7 @@ import { Award, Trophy, Sparkles, GraduationCap, Dumbbell, Palette, HeartHandsha
 import { validateAwardForm } from '../lib/validators';
 
 export const AwardsHistoryView = () => {
-  const { awardsHistory, familyMembers, family, currentRole, addAward } = useAuth();
+  const { awardsHistory, familyMembers, family, currentRole, isHouseholdHead, addAward } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedMember, setSelectedMember] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -18,7 +18,9 @@ export const AwardsHistoryView = () => {
   const [description, setDescription] = useState('');
   const [memberId, setMemberId] = useState(familyMembers[0]?.id || '');
 
-  const canManageAwards = ['super_admin', 'admin'].includes(currentRole) || true; // Family heads can add their own awards
+  // Awards are a household record: the head keeps it, admins may curate any
+  // household's. Enforced by RLS too — this only hides a button that would fail.
+  const canManageAwards = isHouseholdHead || ['super_admin', 'admin'].includes(currentRole);
 
   const categories = [
     { id: 'all', label: 'All Awards', icon: Trophy },
@@ -74,7 +76,7 @@ export const AwardsHistoryView = () => {
 
     addAward({
       family_member_id: memberId,
-      family_id: family.id,
+      family_id: family?.id,
       award_title: awardTitle,
       category,
       awarded_by: awardedBy,
@@ -106,13 +108,15 @@ export const AwardsHistoryView = () => {
             Chronological record of community awards, achievements, and honors for your household.
           </p>
         </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-1.5 shrink-0 transition hover:scale-105 active:scale-95 border border-amber-400/30"
-        >
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">Add Award</span>
-        </button>
+        {canManageAwards && (
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-1.5 shrink-0 transition hover:scale-105 active:scale-95 border border-amber-400/30"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">Add Award</span>
+          </button>
+        )}
       </div>
 
       {/* Filters */}

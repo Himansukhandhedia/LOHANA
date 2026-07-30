@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { validateEmail } from '../lib/validators';
-import { supabase, isSupabaseConfigured, COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
+import { COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
+import { auth } from '../lib/api';
 import { Eye, EyeOff, LogIn, UserPlus, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail, CheckSquare, Square } from 'lucide-react';
 
 export const LoginView = ({ onLogin, onSwitchToRegister }) => {
@@ -18,20 +19,19 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const [resetSuccess, setResetSuccess] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
 
-  // Load Remembered Credentials on Mount
+  // Remember the email address only. A password belongs in the browser's
+  // credential manager, never in localStorage where any script can read it.
   useEffect(() => {
     const savedEmail = localStorage.getItem('lohana_remember_email');
-    const savedPassword = localStorage.getItem('lohana_remember_password');
     if (savedEmail) {
       setEmail(savedEmail);
       setRememberMe(true);
     }
-    if (savedPassword) {
-      setPassword(savedPassword);
-    }
+    // Clear credentials written by earlier versions of this app.
+    localStorage.removeItem('lohana_remember_password');
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = {};
 
@@ -45,22 +45,23 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
       return;
     }
 
-    // Save or Clear Remember Me credentials in localStorage
     if (rememberMe) {
       localStorage.setItem('lohana_remember_email', email.trim());
-      localStorage.setItem('lohana_remember_password', password);
     } else {
       localStorage.removeItem('lohana_remember_email');
-      localStorage.removeItem('lohana_remember_password');
     }
 
     setErrors({});
     setIsLoading(true);
-    
-    setTimeout(() => {
-      onLogin(email, password);
+
+    try {
+      await onLogin(email, password);
+      // On success the auth listener swaps this screen out; no state update
+      // here, the component is about to unmount.
+    } catch (err) {
+      setErrors({ form: err.message || 'Sign in failed. Please try again.' });
       setIsLoading(false);
-    }, 800);
+    }
   };
 
   const handleForgotPasswordSubmit = async (e) => {
@@ -75,18 +76,12 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
     setIsResetting(true);
 
     try {
-      if (isSupabaseConfigured) {
-        await supabase.auth.resetPasswordForEmail(resetEmail, {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-      }
-      setTimeout(() => {
-        setIsResetting(false);
-        setResetSuccess(true);
-      }, 1000);
+      await auth.resetPassword(resetEmail);
+      setResetSuccess(true);
     } catch (err) {
-      setIsResetting(false);
       setResetError(err.message || 'Failed to send password reset email');
+    } finally {
+      setIsResetting(false);
     }
   };
 
@@ -139,6 +134,17 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Sign-in failure (wrong password, unconfirmed email, network) */}
+            {errors.form && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-rose-300 font-semibold leading-snug">{errors.form}</p>
+              </div>
+            )}
+
             {/* Email */}
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
@@ -210,7 +216,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                 ) : (
                   <Square className="w-4 h-4 text-slate-500 shrink-0" />
                 )}
-                <span className="font-semibold">Remember Email & Password</span>
+                <span className="font-semibold">Remember my email</span>
               </label>
 
               <button

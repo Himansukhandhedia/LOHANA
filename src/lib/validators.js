@@ -21,6 +21,7 @@ export const COMMUNITY_SURNAMES = [
   'Other',
 ];
 
+// Kept for reading records written before education became structured.
 export const EDUCATION_OPTIONS = [
   'Primary School (Grade 1-5)',
   'Secondary School (Grade 6-10)',
@@ -30,6 +31,247 @@ export const EDUCATION_OPTIONS = [
   'Professional (CA / CS / ICWA / LL.B / MBBS / MD)',
   'Doctorate (Ph.D.)',
   'Diploma / Vocational Training',
+  'Other',
+];
+
+// ============================================================
+// EDUCATION — three cascading levels:
+//   level (schooling stage) -> degree -> specialisation
+//
+// Levels below Higher Secondary have no degree to choose, so the form
+// stops after level 1. Every list ends in 'Other', which reveals a free
+// text box — the taxonomy will never cover every case.
+// ============================================================
+export const EDUCATION_LEVELS = [
+  'Primary School (Grade 1-5)',
+  'Secondary School (Grade 6-10)',
+  'Higher Secondary (Grade 11-12)',
+  'Diploma / Vocational Training',
+  'Graduate',
+  'Post Graduate',
+  'Professional',
+  'Doctorate',
+  'Other',
+];
+
+export const EDUCATION_DEGREES = {
+  'Higher Secondary (Grade 11-12)': ['Science', 'Commerce', 'Arts', 'Other'],
+  'Diploma / Vocational Training': [
+    'Diploma in Engineering',
+    'ITI / Trade Certificate',
+    'Diploma in Pharmacy',
+    'Diploma in Computer Applications',
+    'Nursing / Paramedical',
+    'Other',
+  ],
+  Graduate: [
+    'B.Com',
+    'B.Sc',
+    'B.A.',
+    'B.E. / B.Tech',
+    'BBA',
+    'BCA',
+    'B.Pharm',
+    'B.Ed',
+    'LL.B',
+    'B.Arch',
+    'Other',
+  ],
+  'Post Graduate': [
+    'M.Com',
+    'M.Sc',
+    'M.A.',
+    'M.E. / M.Tech',
+    'MBA',
+    'MCA',
+    'M.Pharm',
+    'M.Ed',
+    'LL.M',
+    'M.Arch',
+    'Other',
+  ],
+  Professional: [
+    'CA (Chartered Accountant)',
+    'CS (Company Secretary)',
+    'CMA / ICWA',
+    'MBBS',
+    'MD / MS',
+    'BDS',
+    'MDS',
+    'BAMS / BHMS',
+    'B.V.Sc (Veterinary)',
+    'Other',
+  ],
+  Doctorate: ['Ph.D.', 'M.Phil', 'D.Sc', 'D.Litt', 'Other'],
+};
+
+const SCIENCE_SUBJECTS = [
+  'Chemistry',
+  'Physics',
+  'Mathematics',
+  'Biology',
+  'Biotechnology',
+  'Microbiology',
+  'Environmental Science',
+  'Information Technology / Computer Science',
+  'Statistics',
+  'Other',
+];
+
+const COMMERCE_SUBJECTS = [
+  'Accountancy',
+  'Banking & Insurance',
+  'Business Administration',
+  'Economics',
+  'Finance',
+  'Taxation',
+  'Cost Accounting',
+  'Other',
+];
+
+const ARTS_SUBJECTS = [
+  'English',
+  'Gujarati',
+  'Hindi',
+  'Sanskrit',
+  'Economics',
+  'History',
+  'Political Science',
+  'Psychology',
+  'Sociology',
+  'Geography',
+  'Other',
+];
+
+const ENGINEERING_BRANCHES = [
+  'Chemical Engineering',
+  'Mechanical Engineering',
+  'Civil Engineering',
+  'Computer Engineering',
+  'Information Technology',
+  'Electrical Engineering',
+  'Electronics & Communication',
+  'Instrumentation & Control',
+  'Environmental Engineering',
+  'Production / Industrial',
+  'Other',
+];
+
+const MANAGEMENT_STREAMS = [
+  'Finance',
+  'Marketing',
+  'Human Resources',
+  'Operations',
+  'Information Systems',
+  'International Business',
+  'Supply Chain',
+  'Other',
+];
+
+const MEDICAL_SPECIALITIES = [
+  'General Medicine',
+  'General Surgery',
+  'Paediatrics',
+  'Gynaecology & Obstetrics',
+  'Orthopaedics',
+  'Dermatology',
+  'Ophthalmology',
+  'ENT',
+  'Anaesthesiology',
+  'Radiology',
+  'Pathology',
+  'Psychiatry',
+  'Other',
+];
+
+const PHARMACY_SUBJECTS = [
+  'Pharmaceutics',
+  'Pharmaceutical Chemistry',
+  'Pharmacology',
+  'Pharmaceutical Analysis / Quality Assurance',
+  'Pharmacognosy',
+  'Regulatory Affairs',
+  'Other',
+];
+
+const LAW_SUBJECTS = [
+  'Corporate Law',
+  'Criminal Law',
+  'Civil Law',
+  'Constitutional Law',
+  'Taxation Law',
+  'Labour Law',
+  'Intellectual Property',
+  'Other',
+];
+
+export const EDUCATION_SPECIALIZATIONS = {
+  // Higher secondary streams
+  Science: SCIENCE_SUBJECTS,
+  Commerce: COMMERCE_SUBJECTS,
+  Arts: ARTS_SUBJECTS,
+  // Graduate
+  'B.Sc': SCIENCE_SUBJECTS,
+  'B.Com': COMMERCE_SUBJECTS,
+  'B.A.': ARTS_SUBJECTS,
+  'B.E. / B.Tech': ENGINEERING_BRANCHES,
+  BBA: MANAGEMENT_STREAMS,
+  BCA: ['Computer Applications', 'Software Development', 'Networking', 'Other'],
+  'B.Pharm': PHARMACY_SUBJECTS,
+  'B.Ed': ['Science', 'Mathematics', 'Commerce', 'Languages', 'Social Science', 'Other'],
+  'LL.B': LAW_SUBJECTS,
+  'B.Arch': ['Architecture', 'Urban Planning', 'Interior Design', 'Other'],
+  // Post graduate
+  'M.Sc': SCIENCE_SUBJECTS,
+  'M.Com': COMMERCE_SUBJECTS,
+  'M.A.': ARTS_SUBJECTS,
+  'M.E. / M.Tech': ENGINEERING_BRANCHES,
+  MBA: MANAGEMENT_STREAMS,
+  MCA: ['Computer Applications', 'Software Engineering', 'Data Science', 'Other'],
+  'M.Pharm': PHARMACY_SUBJECTS,
+  'M.Ed': ['Educational Administration', 'Curriculum Studies', 'Special Education', 'Other'],
+  'LL.M': LAW_SUBJECTS,
+  'M.Arch': ['Architecture', 'Urban Planning', 'Landscape Architecture', 'Other'],
+  // Professional
+  MBBS: MEDICAL_SPECIALITIES,
+  'MD / MS': MEDICAL_SPECIALITIES,
+  BDS: ['General Dentistry', 'Orthodontics', 'Oral Surgery', 'Periodontics', 'Other'],
+  MDS: ['Orthodontics', 'Oral Surgery', 'Periodontics', 'Prosthodontics', 'Endodontics', 'Other'],
+  'BAMS / BHMS': ['Ayurveda', 'Homeopathy', 'Panchakarma', 'Other'],
+  // Diploma
+  'Diploma in Engineering': ENGINEERING_BRANCHES,
+  'Diploma in Pharmacy': PHARMACY_SUBJECTS,
+  // Doctorate
+  'Ph.D.': [...new Set([...SCIENCE_SUBJECTS, ...COMMERCE_SUBJECTS, ...ARTS_SUBJECTS, ...ENGINEERING_BRANCHES])],
+  'M.Phil': [...new Set([...SCIENCE_SUBJECTS, ...COMMERCE_SUBJECTS, ...ARTS_SUBJECTS])],
+};
+
+/** Degrees available under a level, or [] when the level has none. */
+export const degreesForLevel = (level) => EDUCATION_DEGREES[level] || [];
+
+/** Specialisations available under a degree, or [] when it has none. */
+export const specializationsForDegree = (degree) => EDUCATION_SPECIALIZATIONS[degree] || [];
+
+/**
+ * Flatten the three levels into the single `education` string that the
+ * directory, reports and CSV exports display.
+ */
+export const formatEducation = ({ level, degree, specialization }) =>
+  [level, degree, specialization].filter(part => part && part !== 'Other').join(' — ');
+
+// ============================================================
+// OCCUPATION — category, then a free-text designation
+// ============================================================
+export const OCCUPATION_CATEGORIES = [
+  'Business / Self-Employed',
+  'Private Service (Salaried)',
+  'Government / Public Sector',
+  'Professional Practice',
+  'Agriculture',
+  'Student',
+  'Homemaker',
+  'Retired',
+  'Seeking Work',
   'Other',
 ];
 
@@ -59,6 +301,72 @@ export const AREA_ZONES = [
   'Central Zone',
   'Outstation / Overseas',
 ];
+
+// The samaj is based in Ankleshwar, so these are offered as defaults rather
+// than assumed — an outstation household simply overwrites them.
+export const DEFAULT_CITY = 'Ankleshwar';
+export const DEFAULT_DISTRICT = 'Bharuch';
+export const DEFAULT_STATE = 'Gujarat';
+
+/**
+ * Builds the single-line address the directory, reports and exports show.
+ * The parts are the source of truth; this is derived, never typed.
+ */
+export const composeAddress = (parts = {}) => {
+  const line = [
+    [parts.house_no, parts.building_name].filter(Boolean).join(', '),
+    parts.street_area,
+    parts.landmark,
+    parts.city,
+    parts.district && parts.district !== parts.city ? `${parts.district} District` : null,
+    parts.state,
+    parts.pincode,
+  ]
+    .map(segment => (segment || '').trim())
+    .filter(Boolean);
+
+  return line.join(', ');
+};
+
+/**
+ * Validate an Indian PIN code — six digits, never starting with zero.
+ */
+export const validatePincode = (pincode, { required = true } = {}) => {
+  const value = (pincode || '').trim();
+  if (!value) return required ? 'PIN code is required' : null;
+  if (!/^[1-9][0-9]{5}$/.test(value)) return 'Enter a valid 6-digit PIN code (e.g. 393001)';
+  return null;
+};
+
+/**
+ * Validate the postal address as a whole. Enough to actually reach the
+ * household: a house number, a street, a locality zone, a city and a PIN.
+ */
+export const validateAddress = (data) => {
+  const errors = {};
+
+  const houseErr = validateRequired(data.house_no, 'House / Flat number');
+  if (houseErr) errors.house_no = houseErr;
+
+  const streetErr = validateRequired(data.street_area, 'Street / Road / Locality');
+  if (streetErr) errors.street_area = streetErr;
+
+  const zoneErr = validateRequired(data.area_zone, 'Area zone');
+  if (zoneErr) errors.area_zone = 'Please select the area zone';
+
+  const cityErr = validateRequired(data.city, 'City / Town');
+  if (cityErr) errors.city = cityErr;
+
+  const stateErr = validateRequired(data.state, 'State');
+  if (stateErr) errors.state = stateErr;
+
+  // Overseas addresses have no Indian PIN code to give.
+  const isOverseas = /overseas/i.test(data.area_zone || '');
+  const pinErr = validatePincode(data.pincode, { required: !isOverseas });
+  if (pinErr) errors.pincode = pinErr;
+
+  return { isValid: Object.keys(errors).length === 0, errors };
+};
 
 /**
  * Validate email format (simplified RFC 5322)
@@ -204,9 +512,21 @@ export const validateFamilyMemberForm = (data) => {
     if (dobErr) errors.date_of_birth = dobErr;
   }
 
+  // Contact details are optional, but must be valid when supplied.
   if (data.mobile_number) {
     const mobileErr = validatePhone(data.mobile_number);
     if (mobileErr) errors.mobile_number = mobileErr;
+  }
+
+  if (data.email) {
+    const emailErr = validateEmail(data.email);
+    if (emailErr) errors.email = emailErr;
+  }
+
+  // Granting a member their own login is what makes the email address
+  // meaningful — without one there is nothing to register with.
+  if (data.wants_own_login && !data.email) {
+    errors.email = 'An email address is required for this member to sign in';
   }
 
   return {

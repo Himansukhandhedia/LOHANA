@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { BarChart3, Users, Home, Calendar, GraduationCap, MapPin, Heart, Droplets, PieChart, ShieldAlert, Award, FileSpreadsheet } from 'lucide-react';
 
 export const AdminDashboardView = () => {
-  const { familyMembers, family, broadcasts, events, rsvps, registrationRequests, currentRole, setActiveTab } = useAuth();
+  const { allFamilyMembers, allFamilies, broadcasts, events, rsvps, registrationRequests, currentRole, setActiveTab } = useAuth();
 
   if (!['super_admin', 'admin'].includes(currentRole)) {
     return (
@@ -15,27 +15,27 @@ export const AdminDashboardView = () => {
     );
   }
 
-  const totalMembers = familyMembers.length;
-  const totalFamilies = 1 + registrationRequests.filter(r => r.status === 'approved').length; // Current household + approved
+  const totalMembers = allFamilyMembers.length;
+  const totalFamilies = allFamilies.length;
   const totalHeadcountConfirmed = events.reduce((acc, e) => acc + (e.total_headcount || 0), 0);
   const pendingRequestsCount = registrationRequests.filter(r => r.status === 'pending').length;
 
   // 1. Age Group Demographics
   const ageGroups = {
-    'Children (0-12 yrs)': familyMembers.filter(m => m.age <= 12).length,
-    'Youth (13-25 yrs)': familyMembers.filter(m => m.age >= 13 && m.age <= 25).length,
-    'Adults (26-50 yrs)': familyMembers.filter(m => m.age >= 26 && m.age <= 50).length,
-    'Seniors (51+ yrs)': familyMembers.filter(m => m.age >= 51).length,
+    'Children (0-12 yrs)': allFamilyMembers.filter(m => m.age <= 12).length,
+    'Youth (13-25 yrs)': allFamilyMembers.filter(m => m.age >= 13 && m.age <= 25).length,
+    'Adults (26-50 yrs)': allFamilyMembers.filter(m => m.age >= 26 && m.age <= 50).length,
+    'Seniors (51+ yrs)': allFamilyMembers.filter(m => m.age >= 51).length,
   };
 
   // 2. Gender Ratio
   const genderCounts = {
-    Male: familyMembers.filter(m => m.gender === 'Male' || !m.gender).length,
-    Female: familyMembers.filter(m => m.gender === 'Female').length,
+    Male: allFamilyMembers.filter(m => m.gender === 'Male' || !m.gender).length,
+    Female: allFamilyMembers.filter(m => m.gender === 'Female').length,
   };
 
   // 3. Education Breakdown
-  const educationCounts = familyMembers.reduce((acc, m) => {
+  const educationCounts = allFamilyMembers.reduce((acc, m) => {
     const edu = m.education ? m.education.split('(')[0].trim() : 'Unspecified';
     acc[edu] = (acc[edu] || 0) + 1;
     return acc;
@@ -43,10 +43,10 @@ export const AdminDashboardView = () => {
 
   // 4. Marital Status Breakdown
   const maritalCounts = {
-    Single: familyMembers.filter(m => m.marital_status === 'single' || !m.marital_status).length,
-    Married: familyMembers.filter(m => m.marital_status === 'married').length,
-    Divorced: familyMembers.filter(m => m.marital_status === 'divorced').length,
-    Widowed: familyMembers.filter(m => m.marital_status === 'widowed').length,
+    Single: allFamilyMembers.filter(m => m.marital_status === 'single' || !m.marital_status).length,
+    Married: allFamilyMembers.filter(m => m.marital_status === 'married').length,
+    Divorced: allFamilyMembers.filter(m => m.marital_status === 'divorced').length,
+    Widowed: allFamilyMembers.filter(m => m.marital_status === 'widowed').length,
   };
 
   // 5. Locality / Area Breakdown

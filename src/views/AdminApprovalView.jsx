@@ -155,6 +155,7 @@ export const AdminApprovalView = () => {
                   <div><span className="text-slate-400 font-medium">Phone: </span>{req.phone}</div>
                   <div><span className="text-slate-400 font-medium">Family: </span>{req.family_name}</div>
                   <div><span className="text-slate-400 font-medium">Zone: </span>{req.area_zone || '—'}</div>
+                  <div><span className="text-slate-400 font-medium">City: </span>{req.city || '—'}{req.pincode ? ` — ${req.pincode}` : ''}</div>
                   <div className="col-span-2"><span className="text-slate-400 font-medium">Address: </span>{req.address || '—'}</div>
                 </div>
 

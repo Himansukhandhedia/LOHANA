@@ -6,7 +6,7 @@ import { ShieldCheck, ShieldAlert, UserCog, Search, Lock, AlertCircle, CheckCirc
 export const INITIAL_SUPER_ADMIN_EMAIL = 'him.chemist@gmail.com';
 
 export const AdminUserManagementView = () => {
-  const { currentRole, currentUser, registeredUsers, updateUserRole } = useAuth();
+  const { currentRole, currentUser, registeredUsers, updateUserRole, notify } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState(null);
 
@@ -27,30 +27,35 @@ export const AdminUserManagementView = () => {
     u.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleRoleChange = (targetUser, newRole) => {
+  // These checks mirror the rules enforced by the set_user_role() database
+  // function. They exist for immediate feedback only — the server decides.
+  const handleRoleChange = async (targetUser, newRole) => {
     const isRootSuperAdmin = targetUser.email.toLowerCase() === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase();
 
     // Protection Rule 1: Root Super Admin role cannot be changed by anyone
     if (isRootSuperAdmin) {
-      alert(`Security Notice: The role of Initial Root Super Admin (${INITIAL_SUPER_ADMIN_EMAIL}) is protected and cannot be altered.`);
+      notify(`The role of the founding Super Admin (${INITIAL_SUPER_ADMIN_EMAIL}) is permanent and cannot be altered.`);
       return;
     }
 
-    // Protection Rule 2: Admins cannot grant Super Admin role to anyone or themselves
-    if (!isSuperAdmin && newRole === 'super_admin') {
-      alert('Security Violation: Only Super Admins can assign the Super Admin role.');
+    // Protection Rule 2: Nobody edits their own role — this is what stops an
+    // admin from self-promoting, and stops the last super admin locking out.
+    if (targetUser.id === currentUser?.id) {
+      notify('You cannot change your own role. Ask another Super Admin.');
       return;
     }
 
-    // Protection Rule 3: Admins cannot alter Super Admin users
-    if (!isSuperAdmin && targetUser.role === 'super_admin') {
-      alert('Security Violation: Admins cannot modify a Super Admin user.');
+    // Protection Rule 3: Only Super Admins manage admin-level roles
+    if (!isSuperAdmin && (newRole === 'super_admin' || newRole === 'admin' || ['super_admin', 'admin'].includes(targetUser.role))) {
+      notify('Only a Super Admin may grant or revoke admin-level roles.');
       return;
     }
 
-    updateUserRole(targetUser.id, newRole);
-    setFeedbackMsg(`Updated ${targetUser.full_name}'s role to ${newRole.replace('_', ' ').toUpperCase()}`);
-    setTimeout(() => setFeedbackMsg(null), 3000);
+    const ok = await updateUserRole(targetUser.id, newRole);
+    if (ok) {
+      setFeedbackMsg(`Updated ${targetUser.full_name}'s role to ${newRole.replace('_', ' ').toUpperCase()}`);
+      setTimeout(() => setFeedbackMsg(null), 3000);
+    }
   };
 
   return (
@@ -86,7 +91,9 @@ export const AdminUserManagementView = () => {
         <ul className="list-disc pl-5 space-y-1 text-[11px] text-amber-800 dark:text-amber-300/80">
           <li><strong>Root Super Admin Protection</strong>: Initial Super Admin (<code>{INITIAL_SUPER_ADMIN_EMAIL}</code>) role is immutable and protected against demotion.</li>
           <li><strong>Super Admin Authority</strong>: Super Admins can promote any member to <em>Super Admin</em>, <em>Admin</em>, <em>Content Manager</em>, or <em>User</em>.</li>
-          <li><strong>Admin Constraint</strong>: Admins can assign <em>Admin</em>, <em>Content Manager</em>, or <em>User</em> roles, but <strong>cannot</strong> grant the <em>Super Admin</em> role to anyone.</li>
+          <li><strong>Admin Constraint</strong>: Admins can assign <em>Content Manager</em> or <em>User</em> roles only, and <strong>cannot</strong> grant or revoke admin-level roles.</li>
+          <li><strong>No Self-Editing</strong>: Nobody can change their own role — ask another Super Admin.</li>
+          <li className="text-amber-700 dark:text-amber-400/90">These rules are enforced by the database, not merely by this screen.</li>
         </ul>
       </div>
 

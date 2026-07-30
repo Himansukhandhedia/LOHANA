@@ -1,12 +1,23 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { exportToExcel } from '../lib/exportToExcel';
+import { COMMUNITY_FILE_PREFIX } from '../lib/supabase';
 import { FileSpreadsheet, Download, Calendar, Users, Award, BookOpen, ShieldAlert, Vote, CheckCircle2, Filter, Search } from 'lucide-react';
 
 export const AdminReportsView = () => {
-  const { familyMembers, family, events, rsvps, awardsHistory, directory, currentRole } = useAuth();
-  const [selectedEventId, setSelectedEventId] = useState(events[0]?.id || '');
+  // Reports span the whole community, so they read the admin-scoped
+  // datasets — not the signed-in admin's own household.
+  const { events, rsvps, directory, currentRole, allFamilies, allFamilyMembers, allAwards } = useAuth();
+  const [selectedEventId, setSelectedEventId] = useState('');
   const [activeReportTab, setActiveReportTab] = useState('rsvps'); // 'rsvps' | 'polls' | 'families' | 'awards' | 'directory'
+
+  const familyById = useMemo(() => new Map(allFamilies.map(f => [f.id, f])), [allFamilies]);
+  const memberById = useMemo(() => new Map(allFamilyMembers.map(m => [m.id, m])), [allFamilyMembers]);
+
+  const householdName = (familyId) => familyById.get(familyId)?.family_name || '—';
+  const householdPhone = (familyId) => familyById.get(familyId)?.contact_phone || '';
+  const attendeeNames = (ids) =>
+    (ids || []).map(id => memberById.get(id)?.full_name).filter(Boolean).join('; ');
 
   if (!['super_admin', 'admin'].includes(currentRole)) {
     return (
@@ -25,23 +36,40 @@ export const AdminReportsView = () => {
 
   // 1. Export Family Roster to Excel
   const exportFamiliesReport = () => {
-    const reportData = familyMembers.map(m => ({
-      Full_Name: m.full_name,
-      Relation_To_Head: m.relation,
-      Age: m.age,
-      Date_of_Birth: m.date_of_birth || '',
-      Gender: m.gender || '',
-      Blood_Group: m.blood_group || '',
-      Marital_Status: m.marital_status || '',
-      Occupation: m.occupation || '',
-      Workplace: m.workplace || '',
-      Education: m.education || '',
-      Mobile_Number: m.mobile_number || '',
-      Family_Household: family.family_name,
-      Area_Zone: family.area_zone || '',
-      Address: family.address || '',
-    }));
-    exportToExcel(reportData, `Lohana_Family_Master_Roster`);
+    const reportData = allFamilyMembers.map(m => {
+      const household = familyById.get(m.family_id);
+      return {
+        Full_Name: m.full_name,
+        Relation_To_Head: m.relation,
+        Age: m.age,
+        Date_of_Birth: m.date_of_birth || '',
+        Gender: m.gender || '',
+        Blood_Group: m.blood_group || '',
+        Marital_Status: m.marital_status || '',
+        Occupation_Category: m.occupation_category || '',
+        Occupation: m.occupation || '',
+        Workplace: m.workplace || '',
+        Education: m.education || '',
+        Education_Level: m.education_level || '',
+        Education_Degree: m.education_degree || '',
+        Education_Specialization: m.education_specialization || '',
+        Mobile_Number: m.mobile_number || '',
+        Email: m.email || '',
+        Has_Own_Login: m.user_id ? 'Yes' : 'No',
+        Family_Household: household?.family_name || '—',
+        Area_Zone: household?.area_zone || '',
+        House_No: household?.house_no || '',
+        Building_Society: household?.building_name || '',
+        Street_Locality: household?.street_area || '',
+        Landmark: household?.landmark || '',
+        City: household?.city || '',
+        District: household?.district || '',
+        State: household?.state || '',
+        PIN_Code: household?.pincode || '',
+        Full_Address: household?.address || '',
+      };
+    });
+    exportToExcel(reportData, `${COMMUNITY_FILE_PREFIX}_Family_Master_Roster`);
   };
 
   // 2. Export Event RSVPs to Excel
@@ -49,18 +77,13 @@ export const AdminReportsView = () => {
     if (!currentEvent) return;
 
     const reportData = eventRsvps.map(r => {
-      const attendeeNames = (r.attendee_member_ids || [])
-        .map(id => familyMembers.find(m => m.id === id)?.full_name)
-        .filter(Boolean)
-        .join('; ');
-
       return {
         Event_Title: currentEvent.title,
         Event_Date: currentEvent.event_date,
-        Family_Household: family.family_name,
-        Submitted_By_Phone: family.contact_phone || '',
+        Family_Household: householdName(r.family_id),
+        Submitted_By_Phone: householdPhone(r.family_id),
         Attending_Headcount: r.attending_count,
-        Attendee_Names: attendeeNames || 'All Family Members',
+        Attendee_Names: attendeeNames(r.attendee_member_ids) || 'All Family Members',
         Dietary_Preference: r.response_data?.dietary_preference || '—',
         Student_Child_Name: r.response_data?.child_name || '—',
         Exam_Result: r.response_data?.exam_result || '—',
@@ -85,7 +108,7 @@ export const AdminReportsView = () => {
       return {
         Poll_Title: parentEvt?.title || '—',
         Question: parentEvt?.form_config?.poll_question || '—',
-        Family_Household: family.family_name,
+        Family_Household: householdName(r.family_id),
         Voted_Option: r.response_data?.selected_poll_option || '—',
         Comments: r.response_data?.comments || '—',
         Voted_At: r.created_at,
@@ -97,8 +120,8 @@ export const AdminReportsView = () => {
 
   // 4. Export Academic Awards Ledger to Excel
   const exportAwardsReport = () => {
-    const reportData = awardsHistory.map(a => {
-      const member = familyMembers.find(m => m.id === a.family_member_id);
+    const reportData = allAwards.map(a => {
+      const member = memberById.get(a.family_member_id);
       return {
         Award_Title: a.award_title,
         Category: a.category,
@@ -108,10 +131,10 @@ export const AdminReportsView = () => {
         Awarded_By: a.awarded_by,
         Award_Date: a.award_date || '',
         Description: a.description || '',
-        Family_Household: family.family_name,
+        Family_Household: householdName(a.family_id),
       };
     });
-    exportToExcel(reportData, `Lohana_Community_Awards_Ledger`);
+    exportToExcel(reportData, `${COMMUNITY_FILE_PREFIX}_Awards_Ledger`);
   };
 
   // 5. Export Community Directory to Excel
@@ -124,7 +147,7 @@ export const AdminReportsView = () => {
       Description: d.description || '—',
       Is_Emergency: d.is_emergency ? 'Yes' : 'No',
     }));
-    exportToExcel(reportData, `Lohana_Community_Directory`);
+    exportToExcel(reportData, `${COMMUNITY_FILE_PREFIX}_Community_Directory`);
   };
 
   return (
@@ -232,13 +255,10 @@ export const AdminReportsView = () => {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {eventRsvps.map(r => (
                     <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-                      <td className="p-3 font-bold text-slate-900 dark:text-white">{family.family_name}</td>
+                      <td className="p-3 font-bold text-slate-900 dark:text-white">{householdName(r.family_id)}</td>
                       <td className="p-3 font-extrabold text-indigo-600 dark:text-indigo-400">{r.attending_count} Persons</td>
                       <td className="p-3 text-slate-600 dark:text-slate-300">
-                        {(r.attendee_member_ids || [])
-                          .map(id => familyMembers.find(m => m.id === id)?.full_name)
-                          .filter(Boolean)
-                          .join(', ') || 'Entire Family'}
+                        {attendeeNames(r.attendee_member_ids).split('; ').filter(Boolean).join(', ') || 'Entire Family'}
                       </td>
                       <td className="p-3 text-slate-600 dark:text-slate-300">
                         {r.response_data?.dietary_preference || r.response_data?.selected_poll_option || r.response_data?.exam_result || '—'}
@@ -329,6 +349,7 @@ export const AdminReportsView = () => {
               <thead>
                 <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
                   <th className="p-3 rounded-l-xl">Name</th>
+                  <th className="p-3">Household</th>
                   <th className="p-3">Relation</th>
                   <th className="p-3">Age</th>
                   <th className="p-3">Occupation</th>
@@ -337,9 +358,10 @@ export const AdminReportsView = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                {familyMembers.map(m => (
+                {allFamilyMembers.map(m => (
                   <tr key={m.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
                     <td className="p-3 font-bold text-slate-900 dark:text-white">{m.full_name}</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{householdName(m.family_id)}</td>
                     <td className="p-3 text-slate-600 dark:text-slate-300">{m.relation}</td>
                     <td className="p-3 font-semibold">{m.age} yrs</td>
                     <td className="p-3 text-slate-600 dark:text-slate-300">{m.occupation || '—'}</td>
@@ -376,16 +398,18 @@ export const AdminReportsView = () => {
                   <th className="p-3 rounded-l-xl">Award Title</th>
                   <th className="p-3">Category</th>
                   <th className="p-3">Recipient</th>
+                  <th className="p-3">Household</th>
                   <th className="p-3">Awarded By</th>
                   <th className="p-3 rounded-r-xl">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                {awardsHistory.map(a => (
+                {allAwards.map(a => (
                   <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
                     <td className="p-3 font-bold text-amber-600 dark:text-amber-400">{a.award_title}</td>
                     <td className="p-3 text-slate-600 dark:text-slate-300">{a.category}</td>
-                    <td className="p-3 font-semibold">{familyMembers.find(m => m.id === a.family_member_id)?.full_name || '—'}</td>
+                    <td className="p-3 font-semibold">{memberById.get(a.family_member_id)?.full_name || '—'}</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-300">{householdName(a.family_id)}</td>
                     <td className="p-3 text-slate-600 dark:text-slate-300">{a.awarded_by}</td>
                     <td className="p-3 text-slate-400">{a.award_date || '—'}</td>
                   </tr>

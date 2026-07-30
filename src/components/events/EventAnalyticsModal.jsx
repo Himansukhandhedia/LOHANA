@@ -4,24 +4,31 @@ import { exportToExcel } from '../../lib/exportToExcel';
 import { BarChart3, Users, Utensils, Calendar, Download, PieChart, CheckCircle2, Vote, X, Shield, Sparkles } from 'lucide-react';
 
 export const EventAnalyticsModal = ({ event, onClose }) => {
-  const { rsvps, familyMembers, family } = useAuth();
+  const { rsvps, familyMembers, family, allFamilyMembers, allFamilies } = useAuth();
 
   if (!event) return null;
+
+  // Admins hold community-wide datasets; a member sees only their own
+  // household, which is also all their RSVP rows can refer to.
+  const memberById = new Map(
+    (allFamilyMembers.length ? allFamilyMembers : familyMembers).map(m => [m.id, m])
+  );
+  const familyById = new Map(
+    (allFamilies.length ? allFamilies : family ? [family] : []).map(f => [f.id, f])
+  );
+  const householdName = (familyId) => familyById.get(familyId)?.family_name || '—';
 
   const eventRsvps = rsvps.filter(r => r.event_id === event.id);
   const totalFamilies = eventRsvps.length;
   const totalHeadcount = event.total_headcount || eventRsvps.reduce((acc, r) => acc + (r.attending_count || 1), 0);
 
-  // Compile list of all specific attending members across all RSVPs
-  const attendingMemberIds = eventRsvps.flatMap(r => r.attendee_member_ids || []);
-  const attendingMembersList = attendingMemberIds
-    .map(id => familyMembers.find(m => m.id === id))
+  // Compile list of all specific attending members across all RSVPs. Where an
+  // RSVP recorded no individual IDs it contributes headcount but no
+  // demographics — better an incomplete breakdown than an invented one.
+  const effectiveAttendees = eventRsvps
+    .flatMap(r => r.attendee_member_ids || [])
+    .map(id => memberById.get(id))
     .filter(Boolean);
-
-  // Fallback if individual IDs not recorded: use head member
-  const effectiveAttendees = attendingMembersList.length > 0
-    ? attendingMembersList
-    : familyMembers;
 
   // 1. Age Demographics
   const ageBrackets = {
@@ -57,7 +64,7 @@ export const EventAnalyticsModal = ({ event, onClose }) => {
     if (isPoll) {
       const pollExport = eventRsvps.map(r => ({
         Event_Title: event.title,
-        Family_Household: family.family_name,
+        Family_Household: householdName(r.family_id),
         Voted_Option: r.response_data?.selected_poll_option || '—',
         Comments: r.response_data?.comments || '—',
         Voted_At: r.created_at,
@@ -68,13 +75,13 @@ export const EventAnalyticsModal = ({ event, onClose }) => {
 
     const logisticsExport = eventRsvps.map(r => {
       const names = (r.attendee_member_ids || [])
-        .map(id => familyMembers.find(m => m.id === id)?.full_name)
+        .map(id => memberById.get(id)?.full_name)
         .filter(Boolean)
         .join('; ');
 
       return {
         Event_Title: event.title,
-        Family_Household: family.family_name,
+        Family_Household: householdName(r.family_id),
         Headcount: r.attending_count,
         Attending_Members: names || 'All Household Members',
         Dietary_Preference: r.response_data?.dietary_preference || 'Pure Vegetarian',

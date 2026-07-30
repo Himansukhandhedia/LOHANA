@@ -1,403 +1,568 @@
-import React, { createContext, useContext, useState } from 'react';
-import { INITIAL_MOCK_DATA, isSupabaseConfigured, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import * as api from '../lib/api';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const AuthContext = createContext();
 
 export const INITIAL_SUPER_ADMIN_EMAIL = 'him.chemist@gmail.com';
 
+const LOGO_STORAGE_KEY = 'lohana_logo_image';
+
+const EMPTY_DATA = {
+  family: null,
+  familyMembers: [],
+  awardsHistory: [],
+  broadcasts: [],
+  events: [],
+  rsvps: [],
+  directory: [],
+  registrationRequests: [],
+  registeredUsers: [],
+  allFamilies: [],
+  allFamilyMembers: [],
+  allAwards: [],
+};
+
+const ROLE_LABELS = {
+  super_admin: 'Super Admin',
+  admin: 'Admin',
+  content_manager: 'Content Manager',
+  user: 'Family Head (User)',
+};
+
+const ROLE_HIERARCHY = {
+  super_admin: ['super_admin', 'admin', 'content_manager', 'user'],
+  admin: ['admin', 'content_manager', 'user'],
+  content_manager: ['content_manager', 'user'],
+  user: ['user'],
+};
+
 export const AuthProvider = ({ children }) => {
-  // Auth State
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // ------------------------------------------
+  // SESSION & PROFILE
+  // ------------------------------------------
+  const [session, setSession] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [authScreen, setAuthScreen] = useState('login');
 
-  // Custom Logo Image State - Uses exact authentic Pujya Sant Jalaram Bapa photograph provided by user
-  const [logoImage, setLogoImage] = useState('/images/jalaram_bapa.png');
+  // The role the user is *viewing as*. Never exceeds their real role.
+  const [currentRole, setCurrentRole] = useState('user');
 
-  // Active Logged In User State
-  const [currentUser, setCurrentUser] = useState(INITIAL_MOCK_DATA.profile);
-  const [maxRole, setMaxRole] = useState(INITIAL_MOCK_DATA.profile.role);
-  const [currentRole, setCurrentRole] = useState(INITIAL_MOCK_DATA.profile.role);
+  // ------------------------------------------
+  // COMMUNITY DATA
+  // ------------------------------------------
+  const [data, setData] = useState(EMPTY_DATA);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [dataError, setDataError] = useState(null);
 
-  // Registered Users Roster with Roles
-  const [registeredUsers, setRegisteredUsers] = useState([
-    {
-      id: 'user-001',
-      email: 'him.chemist@gmail.com',
-      full_name: 'Himanshu Khandhedia',
-      role: 'super_admin',
-      family_name: 'Himanshu Khandhedia (Khandhedia Household)',
-    },
-    {
-      id: 'user-002',
-      email: 'patel.admin@lohanacommunity.org',
-      full_name: 'Suresh Patel',
-      role: 'admin',
-      family_name: 'Suresh Patel (Patel Household)',
-    },
-    {
-      id: 'user-003',
-      email: 'content.editor@lohanacommunity.org',
-      full_name: 'Ramesh Mehta',
-      role: 'content_manager',
-      family_name: 'Ramesh Mehta (Mehta Household)',
-    },
-    {
-      id: 'user-004',
-      email: 'family.head@lohanacommunity.org',
-      full_name: 'Rajesh Shah',
-      role: 'user',
-      family_name: 'Rajesh Shah (Shah Household)',
-    },
-  ]);
-
-  // Application Data State
-  const [family, setFamily] = useState(INITIAL_MOCK_DATA.family);
-  const [familyMembers, setFamilyMembers] = useState(INITIAL_MOCK_DATA.familyMembers);
-  const [broadcasts, setBroadcasts] = useState(INITIAL_MOCK_DATA.broadcasts);
-  const [events, setEvents] = useState(INITIAL_MOCK_DATA.events);
-  const [rsvps, setRsvps] = useState(INITIAL_MOCK_DATA.rsvps);
-  const [directory, setDirectory] = useState(INITIAL_MOCK_DATA.directory);
-  const [awardsHistory, setAwardsHistory] = useState(INITIAL_MOCK_DATA.awardsHistory);
-  const [registrationRequests, setRegistrationRequests] = useState(INITIAL_MOCK_DATA.registrationRequests);
+  // ------------------------------------------
+  // UI
+  // ------------------------------------------
   const [activeTab, setActiveTab] = useState('home');
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: '🌟 LOHANA SAMAJ ANKLESHWAR: Mahotsav 2026 RSVP open', unread: true },
-    { id: 2, text: '📋 New Community Poll: Vote for Annual Picnic Destination', unread: true },
-  ]);
+  const [toast, setToast] = useState(null);
+  const [reloadingProfile, setReloadingProfile] = useState(false);
+  const [logoImage, setLogoImage] = useState(
+    () => localStorage.getItem(LOGO_STORAGE_KEY) || '/images/jalaram_bapa.png'
+  );
 
-  // Logo Updater
-  const updateLogoImage = (newImageUrl) => {
-    setLogoImage(newImageUrl);
-  };
+  const maxRole = currentUser?.role || 'user';
+  const isApproved = Boolean(currentUser?.is_approved);
+  const isAuthenticated = Boolean(session && currentUser && isApproved);
+  const isHouseholdHead = Boolean(
+    currentUser?.id && data.family?.head_user_id === currentUser.id
+  );
 
-  // ==========================================
-  // AUTHENTICATION FUNCTIONS
-  // ==========================================
-  const login = (email, password) => {
-    const trimmedEmail = email.trim().toLowerCase();
-    const isSuperAdminEmail = trimmedEmail === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase();
-    
-    const existing = registeredUsers.find(u => u.email.toLowerCase() === trimmedEmail);
-    const roleAssigned = isSuperAdminEmail ? 'super_admin' : (existing?.role || 'user');
+  const accountStatus = useMemo(() => {
+    if (authLoading) return 'loading';
+    if (!session) return 'anonymous';
+    if (!currentUser) return 'provisioning';
+    if (currentUser.registration_status === 'rejected') return 'rejected';
+    if (!currentUser.is_approved) return 'pending';
+    return 'active';
+  }, [authLoading, session, currentUser]);
 
-    const userProfile = {
-      id: existing?.id || `user-${Date.now()}`,
-      email: trimmedEmail,
-      full_name: isSuperAdminEmail ? 'Himanshu Khandhedia' : (existing?.full_name || trimmedEmail.split('@')[0]),
-      phone: '+91 98250 12345',
-      role: roleAssigned,
-      family_id: 'fam-101',
-      avatar_url: logoImage,
-      registration_status: 'approved',
-      is_approved: true,
-      declaration_accepted_at: new Date().toISOString(),
+  const notify = useCallback((message, type = 'error') => {
+    setToast({ message, type, id: Date.now() });
+  }, []);
+
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), toast.type === 'error' ? 7000 : 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // ------------------------------------------
+  // SESSION BOOTSTRAP
+  // ------------------------------------------
+  const loadProfile = useCallback(async (userId) => {
+    try {
+      const profile = await api.getProfile(userId);
+      setCurrentUser(profile);
+      if (profile) setCurrentRole(profile.role);
+      return profile;
+    } catch (err) {
+      notify(err.message);
+      setCurrentUser(null);
+      return null;
+    }
+  }, [notify]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setAuthLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const bootstrap = async () => {
+      try {
+        const existing = await api.auth.getSession();
+        if (cancelled) return;
+        setSession(existing);
+        if (existing?.user) await loadProfile(existing.user.id);
+      } catch (err) {
+        if (!cancelled) notify(err.message);
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
     };
 
-    setCurrentUser(userProfile);
-    setMaxRole(roleAssigned);
-    setCurrentRole(roleAssigned);
-    setIsAuthenticated(true);
-  };
+    bootstrap();
 
-  const logout = () => {
-    setIsAuthenticated(false);
+    const unsubscribe = api.auth.onAuthStateChange(async (nextSession) => {
+      if (cancelled) return;
+      setSession(nextSession);
+      if (nextSession?.user) {
+        await loadProfile(nextSession.user.id);
+      } else {
+        setCurrentUser(null);
+        setData(EMPTY_DATA);
+        setActiveTab('home');
+      }
+      setAuthLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [loadProfile, notify]);
+
+  // ------------------------------------------
+  // DATA LOADING
+  // ------------------------------------------
+  const isAdmin = ['super_admin', 'admin'].includes(maxRole);
+
+  const refresh = useCallback(async () => {
+    if (!currentUser?.is_approved) return;
+
+    setDataLoading(true);
+    setDataError(null);
+    try {
+      const familyId = currentUser.family_id;
+
+      const [
+        family,
+        familyMembers,
+        allAwards,
+        broadcasts,
+        events,
+        rsvps,
+        directory,
+        registeredUsers,
+        registrationRequests,
+        allFamilies,
+        allFamilyMembers,
+      ] = await Promise.all([
+        familyId ? api.getFamily(familyId) : Promise.resolve(null),
+        familyId ? api.listFamilyMembers(familyId) : Promise.resolve([]),
+        api.listAwards(),
+        api.listBroadcasts(),
+        api.listEvents(),
+        api.listRsvps(),
+        api.listDirectory(),
+        api.listProfiles(),
+        // Only admins may read the approval queue; skip the request otherwise
+        // so a member's dashboard is not littered with permission errors.
+        isAdmin ? api.listRegistrationRequests() : Promise.resolve([]),
+        isAdmin ? api.listFamilies() : Promise.resolve([]),
+        isAdmin ? api.listAllFamilyMembers() : Promise.resolve([]),
+      ]);
+
+      setData({
+        family,
+        familyMembers: familyMembers || [],
+        // Members see their own household's awards; admins get the full set
+        // separately for reporting.
+        awardsHistory: (allAwards || []).filter((a) => !familyId || a.family_id === familyId),
+        allAwards: allAwards || [],
+        broadcasts: broadcasts || [],
+        events: events || [],
+        rsvps: rsvps || [],
+        directory: directory || [],
+        registeredUsers: registeredUsers || [],
+        registrationRequests: registrationRequests || [],
+        allFamilies: allFamilies || [],
+        allFamilyMembers: allFamilyMembers || [],
+      });
+    } catch (err) {
+      setDataError(err.message);
+    } finally {
+      setDataLoading(false);
+    }
+  }, [currentUser?.is_approved, currentUser?.family_id, isAdmin]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  // ------------------------------------------
+  // REALTIME
+  //
+  // Shared tables push changes to every signed-in member, so an admin
+  // posting an announcement appears on other devices without a reload.
+  // Requires Realtime replication to be enabled for these tables.
+  // ------------------------------------------
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+
+  useEffect(() => {
+    if (!isAuthenticated || !isSupabaseConfigured) return undefined;
+
+    let timer;
+    const scheduleRefresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => refreshRef.current(), 600);
+    };
+
+    const channel = supabase.channel('community-changes');
+    ['broadcasts', 'events', 'rsvps', 'community_directory', 'awards_history', 'registration_requests'].forEach(
+      (table) => {
+        channel.on('postgres_changes', { event: '*', schema: 'public', table }, scheduleRefresh);
+      }
+    );
+    channel.subscribe();
+
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [isAuthenticated]);
+
+  /**
+   * Runs a write, surfaces any failure as a toast, and refreshes on success.
+   * Returns true/false so callers can branch, but callers are free to ignore
+   * it — the error is already reported to the user either way.
+   */
+  const mutate = useCallback(
+    async (action, successMessage) => {
+      try {
+        await action();
+        await refreshRef.current();
+        if (successMessage) notify(successMessage, 'success');
+        return true;
+      } catch (err) {
+        notify(err.message);
+        return false;
+      }
+    },
+    [notify]
+  );
+
+  // ------------------------------------------
+  // AUTHENTICATION
+  // ------------------------------------------
+  const login = useCallback(async (email, password) => {
+    // Throws on bad credentials — LoginView catches and displays it.
+    await api.auth.signIn(email, password);
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await api.auth.signOut();
+    } catch (err) {
+      notify(err.message);
+    }
     setAuthScreen('login');
-  };
+  }, [notify]);
 
-  const register = (formData) => {
-    const trimmedEmail = formData.email.trim().toLowerCase();
-    const isSuperAdminEmail = trimmedEmail === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase();
+  const register = useCallback(async (formData) => {
+    // Throws on failure — RegisterView catches and displays it.
+    return api.auth.signUp(formData);
+  }, []);
 
-    const newUser = {
-      id: `user-${Date.now()}`,
-      email: trimmedEmail,
-      full_name: formData.full_name,
-      role: isSuperAdminEmail ? 'super_admin' : 'user',
-      family_name: formData.family_name,
-    };
+  /** Re-reads the profile — used by a pending member polling for approval. */
+  const reloadProfile = useCallback(async () => {
+    if (!session?.user) return;
+    setReloadingProfile(true);
+    await loadProfile(session.user.id);
+    setReloadingProfile(false);
+  }, [loadProfile, session?.user]);
 
-    setRegisteredUsers(prev => [newUser, ...prev]);
+  // ------------------------------------------
+  // ROLES
+  // ------------------------------------------
+  const authorizedRoles = useMemo(
+    () => (ROLE_HIERARCHY[maxRole] || ROLE_HIERARCHY.user).map((role) => ({ role, label: ROLE_LABELS[role] })),
+    [maxRole]
+  );
 
-    const newRequest = {
-      id: `reg-${Date.now()}`,
-      email: trimmedEmail,
-      full_name: formData.full_name,
-      phone: formData.phone,
-      family_name: formData.family_name,
-      address: formData.address,
-      house_no: formData.house_no,
-      area_zone: formData.area_zone,
-      status: isSuperAdminEmail ? 'approved' : 'pending',
-      declaration_accepted: formData.declaration_accepted,
-      declaration_accepted_at: formData.declaration_accepted_at,
-      created_at: new Date().toISOString(),
-    };
-
-    setRegistrationRequests(prev => [newRequest, ...prev]);
-
-    if (isSuperAdminEmail) {
-      login(formData.email, formData.password);
-    }
-  };
-
-  // ==========================================
-  // USER ROLE MANAGEMENT & SECURITY CONSTRAINTS
-  // ==========================================
-  const updateUserRole = (userId, newRole) => {
-    setRegisteredUsers(prev => prev.map(u => {
-      if (u.id === userId) {
-        if (u.email.toLowerCase() === INITIAL_SUPER_ADMIN_EMAIL.toLowerCase()) {
-          return u;
-        }
-        return { ...u, role: newRole };
+  const switchRole = useCallback(
+    (newRole) => {
+      if ((ROLE_HIERARCHY[maxRole] || ROLE_HIERARCHY.user).includes(newRole)) {
+        setCurrentRole(newRole);
       }
-      return u;
-    }));
+    },
+    [maxRole]
+  );
 
-    if (currentUser.id === userId && currentUser.email.toLowerCase() !== INITIAL_SUPER_ADMIN_EMAIL.toLowerCase()) {
-      setCurrentUser(prev => ({ ...prev, role: newRole }));
-      setMaxRole(newRole);
-      setCurrentRole(newRole);
-    }
-  };
+  const updateUserRole = useCallback(
+    (userId, newRole) => mutate(() => api.setUserRole(userId, newRole), 'Role updated.'),
+    [mutate]
+  );
 
-  // ==========================================
-  // AUTHORIZED ROLE SWITCHING
-  // ==========================================
-  const getAuthorizedRoles = () => {
-    switch (maxRole) {
-      case 'super_admin':
-        return [
-          { role: 'super_admin', label: 'Super Admin' },
-          { role: 'admin', label: 'Admin' },
-          { role: 'content_manager', label: 'Content Manager' },
-          { role: 'user', label: 'Family Head (User)' },
-        ];
-      case 'admin':
-        return [
-          { role: 'admin', label: 'Admin' },
-          { role: 'content_manager', label: 'Content Manager' },
-          { role: 'user', label: 'Family Head (User)' },
-        ];
-      case 'content_manager':
-        return [
-          { role: 'content_manager', label: 'Content Manager' },
-          { role: 'user', label: 'Family Head (User)' },
-        ];
-      default:
-        return [
-          { role: 'user', label: 'Family Head (User)' },
-        ];
-    }
-  };
+  // ------------------------------------------
+  // REGISTRATION APPROVAL
+  // ------------------------------------------
+  const approveRegistration = useCallback(
+    (id) => mutate(() => api.approveRegistration(id), 'Registration approved.'),
+    [mutate]
+  );
 
-  const switchRole = (newRole) => {
-    const authorized = getAuthorizedRoles().some(r => r.role === newRole);
-    if (authorized) {
-      setCurrentRole(newRole);
-    }
-  };
+  const rejectRegistration = useCallback(
+    (id, reason) => mutate(() => api.rejectRegistration(id, reason), 'Registration rejected.'),
+    [mutate]
+  );
 
-  // ==========================================
-  // REGISTRATION APPROVAL (Admin)
-  // ==========================================
-  const approveRegistration = (id) => {
-    setRegistrationRequests(prev => prev.map(r => {
-      if (r.id === id) {
-        const existing = registeredUsers.find(u => u.email.toLowerCase() === r.email.toLowerCase());
-        if (!existing) {
-          setRegisteredUsers(uPrev => [
-            {
-              id: `user-${Date.now()}`,
-              email: r.email,
-              full_name: r.full_name,
-              role: 'user',
-              family_name: r.family_name,
-            },
-            ...uPrev,
-          ]);
-        }
-        return { ...r, status: 'approved', reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() };
+  // ------------------------------------------
+  // FAMILY MEMBERS
+  // ------------------------------------------
+  const addFamilyMember = useCallback(
+    (memberData) => {
+      if (!data.family?.id) {
+        notify('Your household has not been set up yet.');
+        return Promise.resolve(false);
       }
-      return r;
-    }));
-  };
+      return mutate(() => api.createFamilyMember(data.family.id, memberData), 'Family member added.');
+    },
+    [data.family?.id, mutate, notify]
+  );
 
-  const rejectRegistration = (id, reason) => {
-    setRegistrationRequests(prev => prev.map(r =>
-      r.id === id
-        ? { ...r, status: 'rejected', rejection_reason: reason, reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() }
-        : r
-    ));
-  };
+  const updateFamilyMember = useCallback(
+    (id, fields) => mutate(() => api.updateFamilyMember(id, fields), 'Family member updated.'),
+    [mutate]
+  );
 
-  // ==========================================
-  // FAMILY MEMBERS CRUD
-  // ==========================================
-  const addFamilyMember = (memberData) => {
-    const newMember = { id: `mem-${Date.now()}`, ...memberData };
-    setFamilyMembers(prev => [...prev, newMember]);
-    return newMember;
-  };
+  const deleteFamilyMember = useCallback(
+    (id) => mutate(() => api.deleteFamilyMember(id), 'Family member removed.'),
+    [mutate]
+  );
 
-  const updateFamilyMember = (id, updatedFields) => {
-    setFamilyMembers(prev => prev.map(m => m.id === id ? { ...m, ...updatedFields } : m));
-  };
+  /**
+   * Uploads into the household's storage folder and returns
+   * { path, previewUrl }. Throws — the modal shows the error inline rather
+   * than as a toast, next to the photo field it belongs to.
+   */
+  const uploadMemberPhoto = useCallback(
+    (file) => api.uploadMemberPhoto(file, data.family?.id),
+    [data.family?.id]
+  );
 
-  const deleteFamilyMember = (id) => {
-    setFamilyMembers(prev => prev.filter(m => m.id !== id));
-  };
-
-  // ==========================================
-  // AWARDS HISTORY CRUD
-  // ==========================================
-  const addAward = (awardData) => {
-    const newAward = {
-      id: `award-${Date.now()}`,
-      created_at: new Date().toISOString(),
-      ...awardData,
-    };
-    setAwardsHistory(prev => [newAward, ...prev]);
-  };
-
-  const deleteAward = (id) => {
-    setAwardsHistory(prev => prev.filter(a => a.id !== id));
-  };
-
-  // ==========================================
-  // BROADCASTS CRUD
-  // ==========================================
-  const createBroadcast = (broadcastData) => {
-    const newBroadcast = {
-      id: `broad-${Date.now()}`,
-      created_at: new Date().toISOString(),
-      author_name: currentUser.full_name,
-      is_pinned: false,
-      ...broadcastData,
-    };
-    setBroadcasts(prev => [newBroadcast, ...prev]);
-  };
-
-  const deleteBroadcast = (id) => {
-    setBroadcasts(prev => prev.filter(b => b.id !== id));
-  };
-
-  // ==========================================
-  // EVENTS CRUD
-  // ==========================================
-  const createEvent = (eventData) => {
-    const newEvent = {
-      id: `evt-${Date.now()}`,
-      created_at: new Date().toISOString(),
-      total_rsvps: 0,
-      total_headcount: 0,
-      is_active: true,
-      ...eventData,
-    };
-    setEvents(prev => [newEvent, ...prev]);
-  };
-
-  // ==========================================
-  // RSVP SUBMISSION
-  // ==========================================
-  const submitRSVP = (rsvpData) => {
-    const existingIndex = rsvps.findIndex(r => r.event_id === rsvpData.event_id && r.family_id === family.id);
-    const newRsvp = {
-      id: existingIndex >= 0 ? rsvps[existingIndex].id : `rsvp-${Date.now()}`,
-      family_id: family.id,
-      submitted_by: currentUser.id,
-      created_at: new Date().toISOString(),
-      status: 'attending',
-      ...rsvpData,
-    };
-
-    if (existingIndex >= 0) {
-      const updated = [...rsvps];
-      updated[existingIndex] = newRsvp;
-      setRsvps(updated);
-    } else {
-      setRsvps(prev => [...prev, newRsvp]);
-    }
-
-    setEvents(prevEvents => prevEvents.map(evt => {
-      if (evt.id === rsvpData.event_id) {
-        const eventRsvps = rsvps.filter(r => r.event_id === evt.id);
-        const totalHead = eventRsvps.reduce((acc, curr) => acc + (curr.attending_count || 1), 0) + (rsvpData.attending_count || 1);
-        return {
-          ...evt,
-          total_rsvps: eventRsvps.length + (existingIndex >= 0 ? 0 : 1),
-          total_headcount: totalHead,
-        };
+  // ------------------------------------------
+  // AWARDS
+  // ------------------------------------------
+  const addAward = useCallback(
+    (awardData) => {
+      const familyId = awardData.family_id || data.family?.id;
+      if (!familyId) {
+        notify('Your household has not been set up yet.');
+        return Promise.resolve(false);
       }
-      return evt;
+      return mutate(() => api.createAward({ ...awardData, family_id: familyId }), 'Award recorded.');
+    },
+    [data.family?.id, mutate, notify]
+  );
+
+  const deleteAward = useCallback((id) => mutate(() => api.deleteAward(id), 'Award deleted.'), [mutate]);
+
+  // ------------------------------------------
+  // BROADCASTS
+  // ------------------------------------------
+  const createBroadcast = useCallback(
+    (broadcastData) => mutate(() => api.createBroadcast(broadcastData, currentUser), 'Announcement posted.'),
+    [currentUser, mutate]
+  );
+
+  const deleteBroadcast = useCallback(
+    (id) => mutate(() => api.deleteBroadcast(id), 'Announcement deleted.'),
+    [mutate]
+  );
+
+  // ------------------------------------------
+  // EVENTS & RSVPS
+  // ------------------------------------------
+  const createEvent = useCallback(
+    (eventData) => mutate(() => api.createEvent(eventData, currentUser?.id), 'Event created.'),
+    [currentUser?.id, mutate]
+  );
+
+  const submitRSVP = useCallback(
+    (rsvpData) => {
+      if (!data.family?.id) {
+        notify('Your household has not been set up yet.');
+        return Promise.resolve(false);
+      }
+      return mutate(
+        () =>
+          api.upsertRsvp({
+            event_id: rsvpData.event_id,
+            family_id: data.family.id,
+            submitted_by: currentUser.id,
+            attending_count: rsvpData.attending_count ?? 1,
+            attendee_member_ids: rsvpData.attendee_member_ids || [],
+            response_data: rsvpData.response_data || {},
+            status: rsvpData.status || 'attending',
+          }),
+        'Your response has been recorded.'
+      );
+    },
+    [currentUser?.id, data.family?.id, mutate, notify]
+  );
+
+  // ------------------------------------------
+  // DIRECTORY
+  // ------------------------------------------
+  const addDirectoryItem = useCallback(
+    (itemData) => mutate(() => api.createDirectoryItem(itemData), 'Directory entry added.'),
+    [mutate]
+  );
+
+  const deleteDirectoryItem = useCallback(
+    (id) => mutate(() => api.deleteDirectoryItem(id), 'Directory entry deleted.'),
+    [mutate]
+  );
+
+  // ------------------------------------------
+  // LOGO
+  // ------------------------------------------
+  const updateLogoImage = useCallback((newImageUrl) => {
+    setLogoImage(newImageUrl);
+    try {
+      localStorage.setItem(LOGO_STORAGE_KEY, newImageUrl);
+    } catch {
+      // Quota exceeded (large data: URL) — the logo simply won't persist.
+    }
+  }, []);
+
+  // ------------------------------------------
+  // DERIVED NOTIFICATIONS
+  // ------------------------------------------
+  const notifications = useMemo(() => {
+    const items = data.broadcasts.slice(0, 3).map((b) => ({
+      id: b.id,
+      text: b.title,
+      unread: true,
     }));
-  };
+    if (isAdmin) {
+      const pending = data.registrationRequests.filter((r) => r.status === 'pending').length;
+      if (pending > 0) {
+        items.unshift({
+          id: 'pending-approvals',
+          text: `${pending} registration${pending === 1 ? '' : 's'} awaiting your approval`,
+          unread: true,
+        });
+      }
+    }
+    return items;
+  }, [data.broadcasts, data.registrationRequests, isAdmin]);
 
-  // ==========================================
-  // DIRECTORY CRUD
-  // ==========================================
-  const addDirectoryItem = (itemData) => {
-    const newItem = { id: `dir-${Date.now()}`, created_at: new Date().toISOString(), ...itemData };
-    setDirectory(prev => [newItem, ...prev]);
-  };
-
-  const deleteDirectoryItem = (id) => {
-    setDirectory(prev => prev.filter(d => d.id !== id));
-  };
-
-  const value = {
-    // Auth
-    isAuthenticated,
-    authScreen,
-    setAuthScreen,
-    login,
-    logout,
-    register,
-    isSupabaseConfigured,
-    // Custom Logo
-    logoImage,
-    updateLogoImage,
-    // User & Roles
-    currentUser,
-    maxRole,
-    currentRole,
-    authorizedRoles: getAuthorizedRoles(),
-    switchRole,
-    registeredUsers,
-    updateUserRole,
-    // Family & Data
-    family,
-    familyMembers,
-    activeTab,
-    notifications,
-    setActiveTab,
-    // CRUD
-    addFamilyMember,
-    updateFamilyMember,
-    deleteFamilyMember,
-    // Awards
-    awardsHistory,
-    addAward,
-    deleteAward,
-    // Registration
-    registrationRequests,
-    approveRegistration,
-    rejectRegistration,
-    // Broadcasts
-    broadcasts,
-    createBroadcast,
-    deleteBroadcast,
-    // Events
-    events,
-    createEvent,
-    // RSVPs
-    rsvps,
-    submitRSVP,
-    // Directory
-    directory,
-    addDirectoryItem,
-    deleteDirectoryItem,
-  };
+  const value = useMemo(
+    () => ({
+      // Auth
+      isAuthenticated,
+      accountStatus,
+      authLoading,
+      session,
+      authScreen,
+      setAuthScreen,
+      login,
+      logout,
+      register,
+      isSupabaseConfigured,
+      // Custom Logo
+      logoImage,
+      updateLogoImage,
+      // User & Roles
+      currentUser,
+      maxRole,
+      currentRole,
+      authorizedRoles,
+      switchRole,
+      registeredUsers: data.registeredUsers,
+      updateUserRole,
+      // Household & Data
+      family: data.family,
+      familyMembers: data.familyMembers,
+      activeTab,
+      notifications,
+      setActiveTab,
+      loading: dataLoading,
+      error: dataError,
+      refresh,
+      reloadProfile,
+      reloadingProfile,
+      toast,
+      notify,
+      dismissToast,
+      // Family member CRUD
+      addFamilyMember,
+      updateFamilyMember,
+      deleteFamilyMember,
+      uploadMemberPhoto,
+      // Only the household head may edit the roster or record awards; a
+      // member with their own login shares the family but not that authority.
+      isHouseholdHead,
+      // Awards
+      awardsHistory: data.awardsHistory,
+      allAwards: data.allAwards,
+      addAward,
+      deleteAward,
+      // Registration
+      registrationRequests: data.registrationRequests,
+      approveRegistration,
+      rejectRegistration,
+      // Broadcasts
+      broadcasts: data.broadcasts,
+      createBroadcast,
+      deleteBroadcast,
+      // Events
+      events: data.events,
+      createEvent,
+      // RSVPs
+      rsvps: data.rsvps,
+      submitRSVP,
+      // Directory
+      directory: data.directory,
+      addDirectoryItem,
+      deleteDirectoryItem,
+      // Community-wide datasets (admin reporting)
+      allFamilies: data.allFamilies,
+      allFamilyMembers: data.allFamilyMembers,
+    }),
+    [
+      isAuthenticated, accountStatus, authLoading, session, authScreen, login, logout, register,
+      logoImage, updateLogoImage, currentUser, maxRole, currentRole, authorizedRoles, switchRole,
+      updateUserRole, data, activeTab, notifications, dataLoading, dataError, refresh,
+      reloadProfile, reloadingProfile, toast, uploadMemberPhoto, isHouseholdHead,
+      notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
+      deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,
+      createEvent, submitRSVP, addDirectoryItem, deleteDirectoryItem,
+    ]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

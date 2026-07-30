@@ -40,7 +40,7 @@ export const EventsView = () => {
 
   const openRSVPModal = (evt) => {
     setSelectedEvent(evt);
-    const existing = rsvps.find(r => r.event_id === evt.id && r.family_id === family.id);
+    const existing = rsvps.find(r => r.event_id === evt.id && r.family_id === family?.id);
     if (existing) {
       setSelectedMemberIds(existing.attendee_member_ids || []);
       setAttendingCount(existing.attending_count || 1);
@@ -201,7 +201,7 @@ export const EventsView = () => {
       {/* Events List */}
       <div className="space-y-4">
         {events.map(evt => {
-          const userRsvp = rsvps.find(r => r.event_id === evt.id && r.family_id === family.id);
+          const userRsvp = rsvps.find(r => r.event_id === evt.id && r.family_id === family?.id);
           const isPoll = evt.form_type === 'opinion_poll_feedback';
           const isAward = evt.form_type === 'student_awards';
 
