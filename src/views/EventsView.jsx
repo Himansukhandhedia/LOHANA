@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { optionLabel } from '../lib/validators';
 import { EventAnalyticsModal } from '../components/events/EventAnalyticsModal';
 import { Calendar, Users, Award, MapPin, CheckCircle, Plus, FileText, Upload, ChevronRight, X, Sparkles, PieChart, Vote, BarChart3, CheckSquare } from 'lucide-react';
 
 export const EventsView = () => {
+  const { t } = useTranslation();
   const { events, rsvps, family, familyMembers, currentRole, submitRSVP, createEvent } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [analyticsEvent, setAnalyticsEvent] = useState(null);
@@ -149,13 +152,13 @@ export const EventsView = () => {
       <div className="bg-gradient-to-r from-violet-900 via-indigo-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
         <div>
           <span className="bg-violet-500/30 text-violet-200 border border-violet-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
-            Events & Voting Hub
+            {t('events.badge')}
           </span>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
-            Events & Community Voting
+            {t('events.title')}
           </h2>
           <p className="text-xs sm:text-sm text-violet-200 mt-1">
-            RSVP for community dinners, apply for merit awards, and vote in community polls.
+            {t('events.subtitle')}
           </p>
         </div>
 
@@ -165,7 +168,7 @@ export const EventsView = () => {
             className="bg-violet-600 hover:bg-violet-700 text-white p-3 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-1.5 shrink-0 transition hover:scale-105 active:scale-95 border border-violet-400/30"
           >
             <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Create Event / Poll</span>
+            <span className="hidden sm:inline">{t('events.create')}</span>
           </button>
         )}
       </div>
@@ -175,14 +178,14 @@ export const EventsView = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl border border-indigo-100 dark:border-indigo-800/40">
             <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" /> Total Events & Polls
+              <Calendar className="w-3.5 h-3.5" /> {t('events.statEvents')}
             </span>
             <span className="text-xl font-extrabold text-indigo-950 dark:text-indigo-200 mt-0.5 block">{events.length}</span>
           </div>
 
           <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-100 dark:border-emerald-800/40">
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <Users className="w-3.5 h-3.5" /> Confirmed Attendees
+              <Users className="w-3.5 h-3.5" /> {t('events.statConfirmed')}
             </span>
             <span className="text-xl font-extrabold text-emerald-950 dark:text-emerald-200 mt-0.5 block">
               {events.reduce((acc, e) => acc + (e.total_headcount || 0), 0)} Headcount
@@ -191,7 +194,7 @@ export const EventsView = () => {
 
           <div className="col-span-2 sm:col-span-1 p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-100 dark:border-amber-800/40">
             <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-              <PieChart className="w-3.5 h-3.5" /> Total Responses
+              <PieChart className="w-3.5 h-3.5" /> {t('events.totalResponses')}
             </span>
             <span className="text-xl font-extrabold text-amber-950 dark:text-amber-200 mt-0.5 block">{rsvps.length} Submitted</span>
           </div>
@@ -233,7 +236,7 @@ export const EventsView = () => {
 
                     {userRsvp && (
                       <span className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                        <CheckCircle className="w-3.5 h-3.5" /> {isPoll ? 'Voted' : 'RSVP Submitted'}
+                        <CheckCircle className="w-3.5 h-3.5" /> {isPoll ? t('events.voted') : t('events.rsvpSubmitted')}
                       </span>
                     )}
                   </div>
@@ -254,9 +257,9 @@ export const EventsView = () => {
                 {/* RSVP / Organizer Actions */}
                 <div className="flex flex-col sm:items-end justify-between gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-700">
                   <div className="text-left sm:text-right">
-                    <span className="text-[11px] font-medium text-slate-400">Total Responses</span>
+                    <span className="text-[11px] font-medium text-slate-400">{t('events.totalResponses')}</span>
                     <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                      {evt.total_rsvps || 0} Families {isPoll ? 'Voted' : `(${evt.total_headcount || 0} Attending)`}
+                      {evt.total_rsvps || 0} {t('events.families')} {isPoll ? t('events.voted') : `(${evt.total_headcount || 0} ${t('events.attending')})`}
                     </div>
                   </div>
 
@@ -269,7 +272,7 @@ export const EventsView = () => {
                           : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20'
                       }`}
                     >
-                      <span>{userRsvp ? (isPoll ? 'Change Vote' : 'Edit RSVP') : (isPoll ? 'Cast Vote' : 'Submit RSVP')}</span>
+                      <span>{userRsvp ? (isPoll ? t('events.changeVote') : t('events.editRsvp')) : (isPoll ? t('events.castVote') : t('events.submitRsvp'))}</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
 
@@ -278,7 +281,7 @@ export const EventsView = () => {
                         onClick={() => setAnalyticsEvent(evt)}
                         className="w-full sm:w-auto px-3.5 py-2 rounded-2xl font-bold text-xs bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-400 border border-violet-500/20 flex items-center justify-center gap-1.5 transition"
                       >
-                        <BarChart3 className="w-3.5 h-3.5" /> Analytics & Logistics
+                        <BarChart3 className="w-3.5 h-3.5" /> {t('events.analytics')}
                       </button>
                     )}
                   </div>
@@ -296,7 +299,7 @@ export const EventsView = () => {
             <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                  {selectedEvent.form_type === 'opinion_poll_feedback' ? 'Community Voting Poll' : 'Household Response Form'}
+                  {selectedEvent.form_type === 'opinion_poll_feedback' ? t('events.pollHeader') : t('events.rsvpHeader')}
                 </span>
                 <h3 className="font-extrabold text-slate-900 dark:text-white text-lg">{selectedEvent.title}</h3>
               </div>
@@ -337,8 +340,8 @@ export const EventsView = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Additional Feedback (Optional)</label>
-                    <input type="text" placeholder="Share your suggestions..." value={comments} onChange={e => setComments(e.target.value)}
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.feedback')}</label>
+                    <input type="text" placeholder={t('events.feedbackPlaceholder')} value={comments} onChange={e => setComments(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
                 </div>
@@ -346,7 +349,7 @@ export const EventsView = () => {
                 /* DINNER / ATTENDANCE CHECKLIST FORM */
                 <>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Select Family Members Attending:</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">{t('events.selectMembers')}</label>
                     <div className="space-y-2">
                       {familyMembers.map(mem => {
                         const isSelected = selectedMemberIds.includes(mem.id);
@@ -375,24 +378,24 @@ export const EventsView = () => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Total Headcount</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.headcount')}</label>
                       <input type="number" min="1" value={attendingCount} onChange={e => setAttendingCount(parseInt(e.target.value) || 1)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-center" />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Dietary Preference</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.dietary')}</label>
                       <select value={dietaryPreference} onChange={e => setDietaryPreference(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="Pure Vegetarian">Pure Vegetarian</option>
-                        <option value="Jain Special">Jain Special</option>
-                        <option value="Diabetic Special">Diabetic Special</option>
+                        <option value="Pure Vegetarian">{optionLabel('diet', 'Pure Vegetarian')}</option>
+                        <option value="Jain Special">{optionLabel('diet', 'Jain Special')}</option>
+                        <option value="Diabetic Special">{optionLabel('diet', 'Diabetic Special')}</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Special Seating / Wheelchair Assistance</label>
-                    <input type="text" placeholder="e.g. Senior citizen seating needed" value={comments} onChange={e => setComments(e.target.value)}
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.seating')}</label>
+                    <input type="text" placeholder={t('events.seatingPlaceholder')} value={comments} onChange={e => setComments(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
                 </>
@@ -400,7 +403,7 @@ export const EventsView = () => {
                 /* STUDENT AWARDS FORM */
                 <>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Select Student Child *</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.selectStudent')}</label>
                     <select value={selectedChildId} onChange={e => setSelectedChildId(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold">
                       {familyMembers.map(m => (
@@ -411,18 +414,18 @@ export const EventsView = () => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Award Category *</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.awardCategory')}</label>
                       <select value={awardCategory} onChange={e => setAwardCategory(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="Grade 10 Board">Grade 10 Board</option>
-                        <option value="Grade 12 Board">Grade 12 Board</option>
-                        <option value="Undergraduate Degree">Undergraduate Degree</option>
-                        <option value="Postgraduate">Postgraduate</option>
+                        <option value="Grade 10 Board">{optionLabel('award', 'Grade 10 Board')}</option>
+                        <option value="Grade 12 Board">{optionLabel('award', 'Grade 12 Board')}</option>
+                        <option value="Undergraduate Degree">{optionLabel('award', 'Undergraduate Degree')}</option>
+                        <option value="Postgraduate">{optionLabel('award', 'Postgraduate')}</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Exam Result / % *</label>
-                      <input type="text" required placeholder="e.g. 96.4%" value={examResult} onChange={e => setExamResult(e.target.value)}
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.examResult')}</label>
+                      <input type="text" required placeholder={t('events.examPlaceholder')} value={examResult} onChange={e => setExamResult(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold" />
                     </div>
                   </div>
@@ -430,9 +433,9 @@ export const EventsView = () => {
               )}
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
-                <button type="button" onClick={() => setSelectedEvent(null)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                <button type="button" onClick={() => setSelectedEvent(null)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">{t('common.cancel')}</button>
                 <button type="submit" className="px-6 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md">
-                  {selectedEvent.form_type === 'opinion_poll_feedback' ? 'Cast Vote' : 'Confirm & Submit'}
+                  {selectedEvent.form_type === 'opinion_poll_feedback' ? t('events.castVote') : t('events.confirmSubmit')}
                 </button>
               </div>
             </form>
@@ -456,7 +459,7 @@ export const EventsView = () => {
             <form onSubmit={handleCreateEventSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Title *</label>
-                <input type="text" required placeholder="e.g. Diwali Dinner or Picnic Destination Poll" value={eventTitle} onChange={e => setEventTitle(e.target.value)}
+                <input type="text" required placeholder={t('events.modalTitlePlaceholder')} value={eventTitle} onChange={e => setEventTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
 
@@ -465,14 +468,14 @@ export const EventsView = () => {
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Form Type *</label>
                   <select value={formType} onChange={e => setFormType(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
-                    <option value="attendance_checklist">Dinner / Headcount Checklist</option>
-                    <option value="opinion_poll_feedback">Community Poll / Voting</option>
-                    <option value="student_awards">Student Merit Awards Form</option>
+                    <option value="attendance_checklist">{t('events.typeDinner')}</option>
+                    <option value="opinion_poll_feedback">{t('events.typePoll')}</option>
+                    <option value="student_awards">{t('events.typeAwards')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Location</label>
-                  <input type="text" placeholder="e.g. Heritage Hall / Online" value={eventLocation} onChange={e => setEventLocation(e.target.value)}
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.location')}</label>
+                  <input type="text" placeholder={t('events.locationPlaceholder')} value={eventLocation} onChange={e => setEventLocation(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
                 </div>
               </div>
@@ -484,12 +487,12 @@ export const EventsView = () => {
                     <Vote className="w-4 h-4" /> Voting Poll Configuration
                   </h4>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Poll Question</label>
-                    <input type="text" placeholder="e.g. Which resort destination do you prefer?" value={pollQuestion} onChange={e => setPollQuestion(e.target.value)}
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.pollQuestion')}</label>
+                    <input type="text" placeholder={t('events.pollQuestionPlaceholder')} value={pollQuestion} onChange={e => setPollQuestion(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Poll Options (One option per line)</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.pollOptions')}</label>
                     <textarea rows={3} value={pollOptionsText} onChange={e => setPollOptionsText(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono" />
                   </div>
@@ -497,7 +500,7 @@ export const EventsView = () => {
               ) : (
                 /* EVENT LOGISTICS TOGGLES */
                 <div className="space-y-2 p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-700">
-                  <h4 className="font-extrabold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Configure Data Collection for Analysis:</h4>
+                  <h4 className="font-extrabold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">{t('events.configureData')}</h4>
                   <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" checked={requireAgeBreakdown} onChange={e => setRequireAgeBreakdown(e.target.checked)} className="rounded text-violet-600 focus:ring-violet-500" />
                     Collect Member Age Demographics for seating
@@ -515,12 +518,12 @@ export const EventsView = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Description *</label>
-                <textarea required rows={3} placeholder="Provide complete event or poll details..." value={eventDesc} onChange={e => setEventDesc(e.target.value)}
+                <textarea required rows={3} placeholder={t('events.detailsPlaceholder')} value={eventDesc} onChange={e => setEventDesc(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
-                <button type="button" onClick={() => setShowCreateModal(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                <button type="button" onClick={() => setShowCreateModal(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">{t('common.cancel')}</button>
                 <button type="submit" className="px-5 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 shadow-md">
                   Publish Event / Poll
                 </button>

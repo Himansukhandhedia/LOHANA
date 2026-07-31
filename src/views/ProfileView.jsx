@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/common/RoleBadge';
@@ -40,6 +41,7 @@ const EMPTY_FORM = {
 };
 
 export const ProfileView = () => {
+  const { t } = useTranslation();
   const {
     currentUser, family, familyMembers, awardsHistory, currentRole, isHouseholdHead,
     addFamilyMember, updateFamilyMember, deleteFamilyMember, uploadMemberPhoto, setActiveTab,
@@ -227,7 +229,7 @@ export const ProfileView = () => {
               <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
                 <Home className="w-3.5 h-3.5" />
                 <span className="truncate">{family?.address || 'No address on file'}</span>
-                {family?.area_zone && <span className="text-slate-500 shrink-0">• {family.area_zone}</span>}
+                {family?.village && <span className="text-slate-500 shrink-0">• {family.village}</span>}
               </p>
             </div>
           </div>
@@ -307,7 +309,7 @@ export const ProfileView = () => {
                         </span>
                       )}
                       {member.user_id ? (
-                        <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-0.5" title="This member has their own login">
+                        <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-0.5" title={t('profile.hasOwnLogin')}>
                           <KeyRound className="w-3 h-3" /> Has login
                         </span>
                       ) : member.email ? (
@@ -325,13 +327,13 @@ export const ProfileView = () => {
                         <Edit className="w-4 h-4" />
                       </button>
                       {isHouseholdHead && member.relation !== 'Self (Head)' && (
-                        <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
+                        <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title={t('profile.delete')}>
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
                     </>
                   ) : (
-                    <span className="p-1.5 text-slate-300 dark:text-slate-600" title="Only the household head can edit this entry">
+                    <span className="p-1.5 text-slate-300 dark:text-slate-600" title={t('profile.headOnly')}>
                       <Lock className="w-4 h-4" />
                     </span>
                   )}
@@ -412,7 +414,7 @@ export const ProfileView = () => {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Photograph</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.photograph')}</label>
                   <input
                     ref={photoInputRef}
                     type="file"
@@ -439,14 +441,14 @@ export const ProfileView = () => {
                       </button>
                     )}
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1.5">JPG, PNG, WEBP or HEIC. Up to 5 MB. Visible only to approved members.</p>
+                  <p className="text-[10px] text-slate-400 mt-1.5">{t('profile.photoHint')}</p>
                   {errors.photo && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.photo}</p>}
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
-                <input type="text" required placeholder="e.g. Aarav Shah" value={form.full_name} onChange={e => set('full_name', e.target.value)}
+                <input type="text" required placeholder={t('profile.namePlaceholder')} value={form.full_name} onChange={e => set('full_name', e.target.value)}
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.full_name ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
                 {errors.full_name && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.full_name}</p>}
               </div>
@@ -454,22 +456,22 @@ export const ProfileView = () => {
               {/* DOB + Age + Gender */}
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Date of Birth</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.dob')}</label>
                   <input type="date" value={form.date_of_birth} onChange={e => handleDOBChange(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Age *</label>
-                  <input type="number" required min="0" placeholder="17" value={form.age} onChange={e => set('age', e.target.value)}
+                  <input type="number" required min="0" placeholder={t('profile.agePlaceholder')} value={form.age} onChange={e => set('age', e.target.value)}
                     className={`w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.age ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Gender</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.gender')}</label>
                   <select value={form.gender} onChange={e => set('gender', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
+                    <option value="Male">{t('profile.male')}</option>
+                    <option value="Female">{t('profile.female')}</option>
+                    <option value="Other">{t('profile.other')}</option>
                   </select>
                 </div>
               </div>
@@ -486,20 +488,20 @@ export const ProfileView = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Marital Status</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.maritalStatus')}</label>
                   <select value={form.marital_status} onChange={e => set('marital_status', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="single">Single</option>
-                    <option value="married">Married</option>
-                    <option value="divorced">Divorced</option>
-                    <option value="widowed">Widowed</option>
+                    <option value="single">{t('profile.single')}</option>
+                    <option value="married">{t('profile.married')}</option>
+                    <option value="divorced">{t('profile.divorced')}</option>
+                    <option value="widowed">{t('profile.widowed')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Blood Group</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.bloodGroup')}</label>
                   <select value={form.blood_group} onChange={e => set('blood_group', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">Select...</option>
+                    <option value="">{t('profile.select')}</option>
                     {['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(bg => <option key={bg} value={bg}>{bg}</option>)}
                   </select>
                 </div>
@@ -512,10 +514,10 @@ export const ProfileView = () => {
                 </legend>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Level</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.level')}</label>
                   <select value={form.education_level} onChange={e => handleLevelChange(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">Select level...</option>
+                    <option value="">{t('profile.selectLevel')}</option>
                     {EDUCATION_LEVELS.map(level => (
                       <option key={level} value={level}>{level}</option>
                     ))}
@@ -529,7 +531,7 @@ export const ProfileView = () => {
                     </label>
                     <select value={form.education_degree} onChange={e => handleDegreeChange(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                      <option value="">Select...</option>
+                      <option value="">{t('profile.select')}</option>
                       {degreeOptions.map(degree => (
                         <option key={degree} value={degree}>{degree}</option>
                       ))}
@@ -539,10 +541,10 @@ export const ProfileView = () => {
 
                 {specializationOptions.length > 0 && (
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Specialisation Subject</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.specialisation')}</label>
                     <select value={form.education_specialization} onChange={e => set('education_specialization', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                      <option value="">Select subject...</option>
+                      <option value="">{t('profile.selectSubject')}</option>
                       {specializationOptions.map(subject => (
                         <option key={subject} value={subject}>{subject}</option>
                       ))}
@@ -555,8 +557,8 @@ export const ProfileView = () => {
                   || form.education_specialization === 'Other'
                   || (!form.education_level && form.education_other)) && (
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Please specify</label>
-                    <input type="text" placeholder="e.g. M.Sc Analytical Chemistry, Gujarat University" value={form.education_other} onChange={e => set('education_other', e.target.value)}
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.pleaseSpecify')}</label>
+                    <input type="text" placeholder={t('profile.specialisationPlaceholder')} value={form.education_other} onChange={e => set('education_other', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
                 )}
@@ -569,10 +571,10 @@ export const ProfileView = () => {
                 </legend>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.category')}</label>
                   <select value={form.occupation_category} onChange={e => set('occupation_category', e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">Select category...</option>
+                    <option value="">{t('profile.selectCategory')}</option>
                     {OCCUPATION_CATEGORIES.map(cat => (
                       <option key={cat} value={cat}>{cat}</option>
                     ))}
@@ -581,13 +583,13 @@ export const ProfileView = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Designation / Role</label>
-                    <input type="text" placeholder="e.g. Production Chemist" value={form.occupation} onChange={e => set('occupation', e.target.value)}
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.designation')}</label>
+                    <input type="text" placeholder={t('profile.designationPlaceholder')} value={form.occupation} onChange={e => set('occupation', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workplace / Business</label>
-                    <input type="text" placeholder="e.g. GIDC Estate, Ankleshwar" value={form.workplace} onChange={e => set('workplace', e.target.value)}
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.workplace')}</label>
+                    <input type="text" placeholder={t('profile.workplacePlaceholder')} value={form.workplace} onChange={e => set('workplace', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
                 </div>
@@ -599,7 +601,7 @@ export const ProfileView = () => {
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Mobile Number <span className="font-normal text-slate-400">(optional)</span>
                   </label>
-                  <input type="tel" placeholder="+91 98200 12345" value={form.mobile_number} onChange={e => set('mobile_number', e.target.value)}
+                  <input type="tel" placeholder={t('profile.phonePlaceholder')} value={form.mobile_number} onChange={e => set('mobile_number', e.target.value)}
                     className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.mobile_number ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
                   {errors.mobile_number && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.mobile_number}</p>}
                 </div>
@@ -607,7 +609,7 @@ export const ProfileView = () => {
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Email Address <span className="font-normal text-slate-400">(optional)</span>
                   </label>
-                  <input type="email" placeholder="member@example.com" value={form.email} onChange={e => set('email', e.target.value)}
+                  <input type="email" placeholder={t('profile.emailPlaceholder')} value={form.email} onChange={e => set('email', e.target.value)}
                     className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.email ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
                   {errors.email && <p className="text-xs text-rose-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {errors.email}</p>}
                 </div>
@@ -637,13 +639,13 @@ export const ProfileView = () => {
 
               {/* Achievements */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Key Achievements</label>
-                <textarea rows={2} placeholder="Academic, sports, or career achievements..." value={form.achievements} onChange={e => set('achievements', e.target.value)}
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.achievements')}</label>
+                <textarea rows={2} placeholder={t('profile.achievementsPlaceholder')} value={form.achievements} onChange={e => set('achievements', e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
-                <button type="button" onClick={() => setShowMemberModal(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Cancel</button>
+                <button type="button" onClick={() => setShowMemberModal(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">{t('common.cancel')}</button>
                 <button type="submit" disabled={saving || uploadingPhoto} className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 disabled:opacity-60 flex items-center gap-1.5">
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {editingMember ? 'Save Changes' : 'Add Member'}

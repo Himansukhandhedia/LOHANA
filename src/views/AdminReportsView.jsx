@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { exportToExcel } from '../lib/exportToExcel';
@@ -5,6 +6,7 @@ import { COMMUNITY_FILE_PREFIX } from '../lib/supabase';
 import { FileSpreadsheet, Download, Calendar, Users, Award, BookOpen, ShieldAlert, Vote, CheckCircle2, Filter, Search } from 'lucide-react';
 
 export const AdminReportsView = () => {
+  const { t } = useTranslation();
   // Reports span the whole community, so they read the admin-scoped
   // datasets — not the signed-in admin's own household.
   const { events, rsvps, directory, currentRole, allFamilies, allFamilyMembers, allAwards } = useAuth();
@@ -23,8 +25,8 @@ export const AdminReportsView = () => {
     return (
       <div className="text-center py-16">
         <ShieldAlert className="w-12 h-12 mx-auto text-slate-400 mb-3" />
-        <h3 className="font-bold text-slate-600 dark:text-slate-300">Access Restricted</h3>
-        <p className="text-sm text-slate-500 mt-1">Only administrators can access the Reporting and Export Suite.</p>
+        <h3 className="font-bold text-slate-600 dark:text-slate-300">{t('reports.restricted')}</h3>
+        <p className="text-sm text-slate-500 mt-1">{t('reports.restrictedBody')}</p>
       </div>
     );
   }
@@ -57,7 +59,7 @@ export const AdminReportsView = () => {
         Email: m.email || '',
         Has_Own_Login: m.user_id ? 'Yes' : 'No',
         Family_Household: household?.family_name || '—',
-        Area_Zone: household?.area_zone || '',
+        Village: household?.village || '',
         House_No: household?.house_no || '',
         Building_Society: household?.building_name || '',
         Street_Locality: household?.street_area || '',
@@ -157,13 +159,13 @@ export const AdminReportsView = () => {
       <div className="bg-gradient-to-r from-teal-900 via-indigo-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
         <div>
           <span className="bg-teal-500/30 text-teal-200 border border-teal-400/30 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md">
-            Data Export & Audit Center
+            {t('reports.badge')}
           </span>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 flex items-center gap-2">
             <FileSpreadsheet className="w-6 h-6 text-teal-400" /> Admin Reports & Excel Exporter
           </h2>
           <p className="text-xs sm:text-sm text-teal-200 mt-1">
-            Generate and download 1-click Excel spreadsheets for RSVPs, poll results, and community rosters.
+            {t('reports.subtitle')}
           </p>
         </div>
       </div>
@@ -199,7 +201,7 @@ export const AdminReportsView = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">
-                  Select Event to View & Export
+                  {t('reports.selectEvent')}
                 </label>
                 <select
                   value={selectedEventId}
@@ -223,19 +225,19 @@ export const AdminReportsView = () => {
             {currentEvent && (
               <div className="p-4 bg-teal-50 dark:bg-teal-950/30 rounded-2xl border border-teal-100 dark:border-teal-800/40 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-400">Form Type: </span>
+                  <span className="text-slate-400">{t('reports.formType')}</span>
                   <strong className="text-teal-700 dark:text-teal-300 block capitalize">{currentEvent.form_type.replace('_', ' ')}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-400">Total Families: </span>
+                  <span className="text-slate-400">{t('reports.totalFamilies')}</span>
                   <strong className="text-teal-700 dark:text-teal-300 block">{currentEvent.total_rsvps || 0} Submitted</strong>
                 </div>
                 <div>
-                  <span className="text-slate-400">Total Headcount: </span>
+                  <span className="text-slate-400">{t('reports.totalHeadcount')}</span>
                   <strong className="text-teal-700 dark:text-teal-300 block">{currentEvent.total_headcount || 0} Confirmed</strong>
                 </div>
                 <div>
-                  <span className="text-slate-400">Event Date: </span>
+                  <span className="text-slate-400">{t('reports.eventDate')}</span>
                   <strong className="text-teal-700 dark:text-teal-300 block">{new Date(currentEvent.event_date).toLocaleDateString()}</strong>
                 </div>
               </div>
@@ -245,11 +247,11 @@ export const AdminReportsView = () => {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
-                    <th className="p-3 rounded-l-xl">Household</th>
-                    <th className="p-3">Headcount</th>
-                    <th className="p-3">Attending Members</th>
-                    <th className="p-3">Details / Exam Score</th>
-                    <th className="p-3 rounded-r-xl">Submitted</th>
+                    <th className="p-3 rounded-l-xl">{t('reports.colHousehold')}</th>
+                    <th className="p-3">{t('reports.colHeadcount')}</th>
+                    <th className="p-3">{t('reports.colAttending')}</th>
+                    <th className="p-3">{t('reports.colDetails')}</th>
+                    <th className="p-3 rounded-r-xl">{t('reports.colSubmitted')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
@@ -269,7 +271,7 @@ export const AdminReportsView = () => {
                 </tbody>
               </table>
               {eventRsvps.length === 0 && (
-                <p className="text-center py-6 text-slate-400 text-xs font-semibold">No RSVP submissions recorded yet for this event.</p>
+                <p className="text-center py-6 text-slate-400 text-xs font-semibold">{t('reports.noRsvps')}</p>
               )}
             </div>
           </div>
@@ -281,8 +283,8 @@ export const AdminReportsView = () => {
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
             <div>
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Community Voting & Opinion Poll Results</h3>
-              <p className="text-xs text-slate-500">Breakdown of member preferences, voting option tallies, and feedback comments.</p>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">{t('reports.pollResults')}</h3>
+              <p className="text-xs text-slate-500">{t('reports.pollResultsSub')}</p>
             </div>
             <button
               onClick={exportPollResultsReport}
@@ -333,8 +335,8 @@ export const AdminReportsView = () => {
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
             <div>
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Household Master Roster Export</h3>
-              <p className="text-xs text-slate-500">Includes all registered family members, ages, occupations, education, and mobile numbers.</p>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">{t('reports.rosterExport')}</h3>
+              <p className="text-xs text-slate-500">{t('reports.rosterExportSub')}</p>
             </div>
             <button
               onClick={exportFamiliesReport}
@@ -348,13 +350,13 @@ export const AdminReportsView = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
-                  <th className="p-3 rounded-l-xl">Name</th>
-                  <th className="p-3">Household</th>
-                  <th className="p-3">Relation</th>
+                  <th className="p-3 rounded-l-xl">{t('reports.colName')}</th>
+                  <th className="p-3">{t('reports.colHousehold')}</th>
+                  <th className="p-3">{t('reports.colRelation')}</th>
                   <th className="p-3">Age</th>
-                  <th className="p-3">Occupation</th>
-                  <th className="p-3">Education</th>
-                  <th className="p-3 rounded-r-xl">Mobile</th>
+                  <th className="p-3">{t('reports.colOccupation')}</th>
+                  <th className="p-3">{t('reports.colEducation')}</th>
+                  <th className="p-3 rounded-r-xl">{t('reports.colMobile')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
@@ -380,8 +382,8 @@ export const AdminReportsView = () => {
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
             <div>
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Academic & Community Awards Ledger</h3>
-              <p className="text-xs text-slate-500">Complete record of merit scholars, sports champions, and honor awardees.</p>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">{t('reports.awardsLedger')}</h3>
+              <p className="text-xs text-slate-500">{t('reports.awardsLedgerSub')}</p>
             </div>
             <button
               onClick={exportAwardsReport}
@@ -395,12 +397,12 @@ export const AdminReportsView = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
-                  <th className="p-3 rounded-l-xl">Award Title</th>
-                  <th className="p-3">Category</th>
-                  <th className="p-3">Recipient</th>
-                  <th className="p-3">Household</th>
-                  <th className="p-3">Awarded By</th>
-                  <th className="p-3 rounded-r-xl">Date</th>
+                  <th className="p-3 rounded-l-xl">{t('reports.colAwardTitle')}</th>
+                  <th className="p-3">{t('reports.colCategory')}</th>
+                  <th className="p-3">{t('reports.colRecipient')}</th>
+                  <th className="p-3">{t('reports.colHousehold')}</th>
+                  <th className="p-3">{t('reports.colAwardedBy')}</th>
+                  <th className="p-3 rounded-r-xl">{t('reports.colDate')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
@@ -425,8 +427,8 @@ export const AdminReportsView = () => {
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
             <div>
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Community Directory Export</h3>
-              <p className="text-xs text-slate-500">Emergency hotlines, committee contact numbers, and official portal links.</p>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">{t('reports.directoryExport')}</h3>
+              <p className="text-xs text-slate-500">{t('reports.directoryExportSub')}</p>
             </div>
             <button
               onClick={exportDirectoryReport}
@@ -440,10 +442,10 @@ export const AdminReportsView = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200">
-                  <th className="p-3 rounded-l-xl">Title</th>
-                  <th className="p-3">Category</th>
-                  <th className="p-3">Contact Phone</th>
-                  <th className="p-3 rounded-r-xl">Emergency</th>
+                  <th className="p-3 rounded-l-xl">{t('reports.colTitle')}</th>
+                  <th className="p-3">{t('reports.colCategory')}</th>
+                  <th className="p-3">{t('reports.colContact')}</th>
+                  <th className="p-3 rounded-r-xl">{t('reports.colEmergency')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700">

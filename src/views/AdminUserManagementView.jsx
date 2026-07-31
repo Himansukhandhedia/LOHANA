@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { matchesAny } from '../lib/textSearch';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/common/RoleBadge';
@@ -6,6 +8,7 @@ import { ShieldCheck, ShieldAlert, UserCog, Search, Lock, AlertCircle, CheckCirc
 export const INITIAL_SUPER_ADMIN_EMAIL = 'him.chemist@gmail.com';
 
 export const AdminUserManagementView = () => {
+  const { t } = useTranslation();
   const { currentRole, currentUser, registeredUsers, updateUserRole, notify } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState(null);
@@ -14,8 +17,8 @@ export const AdminUserManagementView = () => {
     return (
       <div className="text-center py-16">
         <ShieldAlert className="w-12 h-12 mx-auto text-slate-400 mb-3" />
-        <h3 className="font-bold text-slate-600 dark:text-slate-300">Access Restricted</h3>
-        <p className="text-sm text-slate-500 mt-1">Only administrators can access User Access & Role Management.</p>
+        <h3 className="font-bold text-slate-600 dark:text-slate-300">{t('userMgmt.restricted')}</h3>
+        <p className="text-sm text-slate-500 mt-1">{t('userMgmt.restrictedBody')}</p>
       </div>
     );
   }
@@ -23,8 +26,7 @@ export const AdminUserManagementView = () => {
   const isSuperAdmin = currentRole === 'super_admin';
 
   const filteredUsers = registeredUsers.filter(u =>
-    u.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    u.email.toLowerCase().includes(searchTerm.toLowerCase())
+    matchesAny([u.full_name, u.email], searchTerm)
   );
 
   // These checks mirror the rules enforced by the set_user_role() database
@@ -65,13 +67,13 @@ export const AdminUserManagementView = () => {
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
         <div>
           <span className="bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md">
-            Security Control & Access Governance
+            {t('userMgmt.badge')}
           </span>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 flex items-center gap-2">
-            <UserCog className="w-6 h-6 text-indigo-400" /> User Role & Access Governance
+            <UserCog className="w-6 h-6 text-indigo-400" /> {t('userMgmt.title')}
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            Assign and manage member permissions under strict hierarchy protection rules.
+            {t('userMgmt.subtitle')}
           </p>
         </div>
       </div>
@@ -89,11 +91,11 @@ export const AdminUserManagementView = () => {
           <Lock className="w-4 h-4" /> Role Security Policy Rules:
         </div>
         <ul className="list-disc pl-5 space-y-1 text-[11px] text-amber-800 dark:text-amber-300/80">
-          <li><strong>Root Super Admin Protection</strong>: Initial Super Admin (<code>{INITIAL_SUPER_ADMIN_EMAIL}</code>) role is immutable and protected against demotion.</li>
-          <li><strong>Super Admin Authority</strong>: Super Admins can promote any member to <em>Super Admin</em>, <em>Admin</em>, <em>Content Manager</em>, or <em>User</em>.</li>
-          <li><strong>Admin Constraint</strong>: Admins can assign <em>Content Manager</em> or <em>User</em> roles only, and <strong>cannot</strong> grant or revoke admin-level roles.</li>
-          <li><strong>No Self-Editing</strong>: Nobody can change their own role — ask another Super Admin.</li>
-          <li className="text-amber-700 dark:text-amber-400/90">These rules are enforced by the database, not merely by this screen.</li>
+          <li><strong>{t('userMgmt.rootProtection')}</strong>: Initial Super Admin (<code>{INITIAL_SUPER_ADMIN_EMAIL}</code>) role is immutable and protected against demotion.</li>
+          <li><strong>{t('userMgmt.superAuthority')}</strong>: Super Admins can promote any member to <em>{t('roles.super_admin')}</em>, <em>{t('roles.admin')}</em>, <em>{t('roles.content_manager')}</em>, or <em>{t('roles.user')}</em>.</li>
+          <li><strong>{t('userMgmt.adminConstraint')}</strong>: Admins can assign <em>{t('roles.content_manager')}</em> or <em>{t('roles.user')}</em> roles only, and <strong>cannot</strong> grant or revoke admin-level roles.</li>
+          <li><strong>{t('userMgmt.noSelfEditing')}</strong>: Nobody can change their own role — ask another Super Admin.</li>
+          <li className="text-amber-700 dark:text-amber-400/90">{t('userMgmt.enforcedNote')}</li>
         </ul>
       </div>
 
@@ -102,7 +104,7 @@ export const AdminUserManagementView = () => {
         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
         <input
           type="text"
-          placeholder="Search member by name or email address..."
+          placeholder={t('userMgmt.searchPlaceholder')}
           value={searchTerm}
           onChange={e => setSearchTerm(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -112,7 +114,7 @@ export const AdminUserManagementView = () => {
       {/* Users Role Roster Table */}
       <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
-          <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Registered System Users</h3>
+          <h3 className="font-extrabold text-slate-900 dark:text-white text-base">{t('userMgmt.registeredUsers')}</h3>
           <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">{filteredUsers.length} Users</span>
         </div>
 
@@ -153,10 +155,10 @@ export const AdminUserManagementView = () => {
                       onChange={e => handleRoleChange(user, e.target.value)}
                       className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                     >
-                      {isSuperAdmin && <option value="super_admin">Super Admin</option>}
-                      <option value="admin">Admin</option>
-                      <option value="content_manager">Content Manager</option>
-                      <option value="user">User (Family Head)</option>
+                      {isSuperAdmin && <option value="super_admin">{t('roles.super_admin')}</option>}
+                      <option value="admin">{t('roles.admin')}</option>
+                      <option value="content_manager">{t('roles.content_manager')}</option>
+                      <option value="user">{t('userMgmt.userFamilyHead')}</option>
                     </select>
                   )}
                 </div>

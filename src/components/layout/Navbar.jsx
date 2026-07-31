@@ -1,10 +1,13 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { COMMUNITY_NAME, DEFAULT_AVATAR_URL } from '../../lib/supabase';
 import { RoleBadge } from '../common/RoleBadge';
+import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet, Users, Camera, Upload, Image as ImageIcon } from 'lucide-react';
 
 export const Navbar = () => {
+  const { t } = useTranslation();
   const { currentUser, currentRole, logoImage, updateLogoImage, notifications, logout, setActiveTab, registrationRequests } = useAuth();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -46,11 +49,11 @@ export const Navbar = () => {
         
         {/* Left: Jalaram Bapa Logo & community brand */}
         <div className="flex items-center gap-3">
-          <div className="relative group cursor-pointer" onClick={() => setShowLogoModal(true)} title="Click to Upload / Change Logo Photograph">
+          <div className="relative group cursor-pointer" onClick={() => setShowLogoModal(true)} title={t('logo.changeTitle')}>
             <div className="w-12 h-12 bg-white/90 p-1 rounded-xl ring-2 ring-amber-500/50 shadow-md flex items-center justify-center overflow-hidden transition group-hover:opacity-80">
               <img
                 src={logoImage}
-                alt="Pujya Sant Jalaram Bapa"
+                alt={t('alt.jalaramBapa')}
                 onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
                 className="w-full h-full object-contain rounded-lg"
                 style={{ imageRendering: '-webkit-optimize-contrast' }}
@@ -66,7 +69,7 @@ export const Navbar = () => {
               {COMMUNITY_NAME}
             </h1>
             <p className="text-[10px] text-amber-600 dark:text-amber-400 font-bold tracking-wider mt-1">
-              Jai Jalaram • Management & Welfare Portal
+              {t('brand.tagline')}
             </p>
           </div>
         </div>
@@ -77,20 +80,23 @@ export const Navbar = () => {
             <RoleBadge role={currentRole} />
           </div>
 
-          {/* Quick Admin Buttons */}
+          <LanguageSwitcher />
+
+          {/* Quick admin buttons. `lg:hidden` because from `lg` up the
+              sidebar already lists these destinations. */}
           {['super_admin', 'admin'].includes(currentRole) && (
-            <div className="hidden sm:flex items-center gap-1.5">
+            <div className="hidden sm:flex lg:hidden items-center gap-1.5">
               <button
                 onClick={() => setActiveTab('admin-dashboard')}
                 className="px-2 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-xs font-bold hover:bg-indigo-500/20 transition flex items-center gap-1"
               >
-                <BarChart3 className="w-3.5 h-3.5" /> Dashboard
+                <BarChart3 className="w-3.5 h-3.5" /> {t('nav.dashboard')}
               </button>
               <button
                 onClick={() => setActiveTab('admin-reports')}
                 className="px-2 py-1.5 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-bold hover:bg-teal-500/20 transition flex items-center gap-1"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5" /> Reports
+                <FileSpreadsheet className="w-3.5 h-3.5" /> {t('nav.reports')}
               </button>
             </div>
           )}
@@ -100,7 +106,7 @@ export const Navbar = () => {
             <button
               onClick={() => { setShowNotifications(!showNotifications); setShowUserMenu(false); }}
               className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition relative"
-              aria-label="Notifications"
+              aria-label={t('nav.notifications')}
             >
               <Bell className={`w-5 h-5 ${unreadCount > 0 ? 'animate-pulse' : ''}`} />
               {unreadCount > 0 && (
@@ -112,7 +118,7 @@ export const Navbar = () => {
               <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700 mb-3">
                   <span className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5">
-                    <Volume2 className="w-4 h-4 text-indigo-500" /> Notifications
+                    <Volume2 className="w-4 h-4 text-indigo-500" /> {t('nav.notifications')}
                   </span>
                   <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">{notifications.length}</span>
                 </div>
@@ -153,7 +159,7 @@ export const Navbar = () => {
                   onClick={() => { setActiveTab('profile'); setShowUserMenu(false); }}
                   className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
                 >
-                  <UserCog className="w-4 h-4 text-indigo-500" /> Household Profile
+                  <UserCog className="w-4 h-4 text-indigo-500" /> {t('nav.householdProfile')}
                 </button>
 
                 {['super_admin', 'admin'].includes(currentRole) && (
@@ -162,25 +168,25 @@ export const Navbar = () => {
                       onClick={() => { setActiveTab('admin-users'); setShowUserMenu(false); }}
                       className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
                     >
-                      <Users className="w-4 h-4 text-violet-500" /> User Role & Access Control
+                      <Users className="w-4 h-4 text-violet-500" /> {t('nav.userRoleAccess')}
                     </button>
                     <button
                       onClick={() => { setActiveTab('admin-dashboard'); setShowUserMenu(false); }}
                       className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
                     >
-                      <BarChart3 className="w-4 h-4 text-indigo-500" /> Analytics Dashboard
+                      <BarChart3 className="w-4 h-4 text-indigo-500" /> {t('nav.analyticsDashboard')}
                     </button>
                     <button
                       onClick={() => { setActiveTab('admin-reports'); setShowUserMenu(false); }}
                       className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
                     >
-                      <FileSpreadsheet className="w-4 h-4 text-teal-500" /> Reports & Excel Export
+                      <FileSpreadsheet className="w-4 h-4 text-teal-500" /> {t('nav.reportsExcel')}
                     </button>
                     <button
                       onClick={() => { setActiveTab('admin-approvals'); setShowUserMenu(false); }}
                       className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
                     >
-                      <ShieldCheck className="w-4 h-4 text-amber-500" /> Registration Approvals
+                      <ShieldCheck className="w-4 h-4 text-amber-500" /> {t('nav.registrationApprovals')}
                       {pendingRegistrations > 0 && (
                         <span className="ml-auto bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{pendingRegistrations}</span>
                       )}
@@ -193,7 +199,7 @@ export const Navbar = () => {
                     onClick={() => { logout(); setShowUserMenu(false); }}
                     className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition flex items-center gap-2"
                   >
-                    <LogOut className="w-4 h-4" /> Sign Out
+                    <LogOut className="w-4 h-4" /> {t('nav.signOut')}
                   </button>
                 </div>
               </div>
@@ -209,13 +215,13 @@ export const Navbar = () => {
           <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md p-6 space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
               <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-amber-500" /> Upload / Select Logo Photo
+                <ImageIcon className="w-5 h-5 text-amber-500" /> {t('logo.modalTitle')}
               </h3>
               <button onClick={() => setShowLogoModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Upload your own preferred high-resolution photograph file of Pujya Sant Jalaram Bapa directly from your computer or phone, or paste an image URL.
+              {t('logo.modalBody')}
             </p>
 
             {/* Direct File Upload Input */}
@@ -232,13 +238,13 @@ export const Navbar = () => {
                 onClick={() => fileInputRef.current?.click()}
                 className="w-full py-4.5 rounded-2xl border-2 border-dashed border-amber-500/40 hover:border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold text-sm flex items-center justify-center gap-2 transition"
               >
-                <Upload className="w-5 h-5 text-amber-600" /> Select Photograph File from Device
+                <Upload className="w-5 h-5 text-amber-600" /> {t('logo.selectFile')}
               </button>
             </div>
 
             <div className="relative flex items-center justify-center">
               <div className="border-t border-slate-200 dark:border-slate-700 w-full" />
-              <span className="bg-white dark:bg-slate-800 px-3 text-[11px] text-slate-400 font-bold uppercase">OR Paste Image URL</span>
+              <span className="bg-white dark:bg-slate-800 px-3 text-[11px] text-slate-400 font-bold uppercase">{t('logo.orPasteUrl')}</span>
             </div>
 
             <form onSubmit={handleUrlSubmit} className="space-y-3">
@@ -255,13 +261,13 @@ export const Navbar = () => {
                   onClick={() => updateLogoImage('/images/jalaram_bapa.svg')}
                   className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100"
                 >
-                  Reset Vector Emblem
+                  {t('logo.resetVector')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-md"
                 >
-                  Apply Photo URL
+                  {t('logo.applyUrl')}
                 </button>
               </div>
             </form>

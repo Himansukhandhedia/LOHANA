@@ -1,8 +1,11 @@
+import { matchesAny } from '../lib/textSearch';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { PhoneCall, Building2, Globe, Users, ExternalLink, ShieldAlert, Plus, Trash2, X, Search } from 'lucide-react';
 
 export const DirectoryView = () => {
+  const { t } = useTranslation();
   const { directory, currentRole, addDirectoryItem, deleteDirectoryItem } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -18,9 +21,7 @@ export const DirectoryView = () => {
   const canManageDirectory = ['super_admin', 'admin', 'content_manager'].includes(currentRole);
 
   const filteredDirectory = directory.filter(item =>
-    item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.category.toLowerCase().includes(searchTerm.toLowerCase())
+    matchesAny([item.title, item.description, item.category], searchTerm)
   );
 
   const emergencyItems = filteredDirectory.filter(i => i.is_emergency || i.category === 'emergency');
@@ -59,13 +60,13 @@ export const DirectoryView = () => {
       <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
         <div>
           <span className="bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
-            Verified Community Resources
+            {t('directory.badge')}
           </span>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
-            Emergency Contacts & Directory
+            {t('directory.title')}
           </h2>
           <p className="text-xs sm:text-sm text-emerald-200 mt-1">
-            Important community hotlines, official websites, and committee contact desks.
+            {t('directory.subtitle')}
           </p>
         </div>
 
@@ -75,7 +76,7 @@ export const DirectoryView = () => {
             className="bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-1.5 shrink-0 transition hover:scale-105 active:scale-95 border border-emerald-400/30"
           >
             <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Add Entry</span>
+            <span className="hidden sm:inline">{t('directory.addEntry')}</span>
           </button>
         )}
       </div>
@@ -85,7 +86,7 @@ export const DirectoryView = () => {
         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
         <input
           type="text"
-          placeholder="Search directory by title, category, or description..."
+          placeholder={t('directory.searchPlaceholder')}
           value={searchTerm}
           onChange={e => setSearchTerm(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -96,7 +97,7 @@ export const DirectoryView = () => {
       {emergencyItems.length > 0 && (
         <section className="space-y-3">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5 px-1">
-            <ShieldAlert className="w-4 h-4" /> 24/7 Emergency Helplines
+            <ShieldAlert className="w-4 h-4" /> {t('directory.emergencyHeading')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -124,7 +125,7 @@ export const DirectoryView = () => {
                     href={`tel:${item.contact_number}`}
                     className="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-md shadow-rose-600/20 active:scale-95 transition"
                   >
-                    <PhoneCall className="w-3.5 h-3.5" /> Call
+                    <PhoneCall className="w-3.5 h-3.5" /> {t('directory.call')}
                   </a>
                 )}
               </div>
@@ -136,7 +137,7 @@ export const DirectoryView = () => {
       {/* General Directory & Portal Links Section */}
       <section className="space-y-3">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 px-1">
-          <Building2 className="w-4 h-4 text-indigo-500" /> Community Portals & Helpdesks
+          <Building2 className="w-4 h-4 text-indigo-500" /> {t('directory.portalsHeading')}
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -156,7 +157,7 @@ export const DirectoryView = () => {
                         {item.title}
                       </h4>
                       <span className="text-[10px] font-semibold uppercase text-indigo-600 dark:text-indigo-400">
-                        {item.category}
+                        {t(`directory.categories.${item.category}`, { defaultValue: item.category })}
                       </span>
                     </div>
                   </div>
@@ -193,7 +194,7 @@ export const DirectoryView = () => {
                     rel="noopener noreferrer"
                     className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition"
                   >
-                    <span>Visit Link</span>
+                    <span>{t('directory.visitLink')}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
@@ -209,7 +210,7 @@ export const DirectoryView = () => {
           <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700">
               <h3 className="font-extrabold text-slate-900 dark:text-white text-lg flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-emerald-500" /> Add Directory Record
+                <Building2 className="w-5 h-5 text-emerald-500" /> {t('directory.modal.title')}
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -222,12 +223,12 @@ export const DirectoryView = () => {
             <form onSubmit={handleAddSubmit} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Title / Desk Name *
+                  {t('directory.modal.titleLabel')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Medical Relief Helpline"
+                  placeholder={t('directory.modal.titlePlaceholder')}
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -237,23 +238,23 @@ export const DirectoryView = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Category
+                    {t('directory.modal.categoryLabel')}
                   </label>
                   <select
                     value={category}
                     onChange={e => setCategory(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
-                    <option value="emergency">Emergency Helpline</option>
-                    <option value="committee">Committee Desk</option>
-                    <option value="website">Website / Portal</option>
-                    <option value="facility">Community Hall / Facility</option>
+                    <option value="emergency">{t('directory.categories.emergency')}</option>
+                    <option value="committee">{t('directory.categories.committee')}</option>
+                    <option value="website">{t('directory.categories.website')}</option>
+                    <option value="facility">{t('directory.categories.facility')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Contact Phone
+                    {t('directory.modal.phoneLabel')}
                   </label>
                   <input
                     type="text"
@@ -267,7 +268,7 @@ export const DirectoryView = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Website URL (Optional)
+                  {t('directory.modal.urlLabel')}
                 </label>
                 <input
                   type="url"
@@ -280,11 +281,11 @@ export const DirectoryView = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Description
+                  {t('directory.modal.descriptionLabel')}
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Operating hours, services, office details..."
+                  placeholder={t('directory.modal.descriptionPlaceholder')}
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -297,13 +298,13 @@ export const DirectoryView = () => {
                   onClick={() => setShowAddModal(false)}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20"
                 >
-                  Save Directory Item
+                  {t('directory.modal.save')}
                 </button>
               </div>
             </form>

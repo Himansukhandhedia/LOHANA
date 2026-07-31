@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { DECLARATION_TEXT } from '../../lib/supabase';
 import { Shield, ScrollText, CheckCircle, X } from 'lucide-react';
 
 export const DeclarationModal = ({ isOpen, onClose, onAccept, readOnly = false }) => {
+  const { t, i18n } = useTranslation();
   const [hasScrolledToBottom, setHasScrolledToBottom] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const scrollRef = useRef(null);
@@ -36,10 +38,10 @@ export const DeclarationModal = ({ isOpen, onClose, onAccept, readOnly = false }
               </div>
               <div>
                 <h3 className="font-extrabold text-slate-900 dark:text-white text-lg">
-                  Confidentiality & Data Use Declaration
+                  {t('declaration.title')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  Please read this declaration carefully before proceeding
+                  {t('declaration.subtitle')}
                 </p>
               </div>
             </div>
@@ -61,9 +63,15 @@ export const DeclarationModal = ({ isOpen, onClose, onAccept, readOnly = false }
           <div className="flex items-center gap-2 mb-4 px-3 py-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 rounded-xl text-xs text-amber-700 dark:text-amber-400 font-semibold">
             <ScrollText className="w-4 h-4 shrink-0" />
             {readOnly
-              ? 'You accepted this declaration on your registration.'
-              : 'Scroll to the bottom to enable the acceptance checkbox.'}
+              ? t('declaration.acceptedNote')
+              : t('declaration.scrollNote')}
           </div>
+
+          {i18n.language !== 'en' && (
+            <p className="mb-3 text-[11px] text-slate-500 dark:text-slate-400 italic">
+              {t('declaration.authoritative')}
+            </p>
+          )}
 
           <div className="whitespace-pre-line text-[13px] leading-6 space-y-1">
             {DECLARATION_TEXT.split('\n').map((line, i) => {
@@ -111,7 +119,7 @@ export const DeclarationModal = ({ isOpen, onClose, onAccept, readOnly = false }
                 className="mt-0.5 w-5 h-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
               />
               <span className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
-                I have read, understood, and agree to all the terms stated in this Confidentiality & Data Use Declaration. I confirm that all information provided by me is true, accurate, and for community purposes only.
+                {t('declaration.consent')}
               </span>
             </label>
 
@@ -121,7 +129,7 @@ export const DeclarationModal = ({ isOpen, onClose, onAccept, readOnly = false }
                 onClick={onClose}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -136,7 +144,7 @@ export const DeclarationModal = ({ isOpen, onClose, onAccept, readOnly = false }
                 }`}
               >
                 <CheckCircle className="w-4 h-4" />
-                I Accept & Agree
+                {t('declaration.accept')}
               </button>
             </div>
           </div>
@@ -148,7 +156,7 @@ export const DeclarationModal = ({ isOpen, onClose, onAccept, readOnly = false }
               onClick={onClose}
               className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition"
             >
-              Close
+              {t('common.close')}
             </button>
           </div>
         )}

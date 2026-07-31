@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { exportToExcel } from '../../lib/exportToExcel';
 import { BarChart3, Users, Utensils, Calendar, Download, PieChart, CheckCircle2, Vote, X, Shield, Sparkles } from 'lucide-react';
 
 export const EventAnalyticsModal = ({ event, onClose }) => {
+  const { t } = useTranslation();
   const { rsvps, familyMembers, family, allFamilyMembers, allFamilies } = useAuth();
 
   if (!event) return null;
@@ -222,11 +224,11 @@ export const EventAnalyticsModal = ({ event, onClose }) => {
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-center pt-1">
                   <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl">
-                    <span className="text-xs font-semibold text-indigo-600">Male Attendees</span>
+                    <span className="text-xs font-semibold text-indigo-600">{t('events.maleAttendees')}</span>
                     <span className="text-lg font-bold text-indigo-950 dark:text-indigo-200 block">{genderRatio.Male}</span>
                   </div>
                   <div className="p-2.5 bg-pink-50 dark:bg-pink-950/40 rounded-xl">
-                    <span className="text-xs font-semibold text-pink-600">Female Attendees</span>
+                    <span className="text-xs font-semibold text-pink-600">{t('events.femaleAttendees')}</span>
                     <span className="text-lg font-bold text-pink-950 dark:text-pink-200 block">{genderRatio.Female}</span>
                   </div>
                 </div>

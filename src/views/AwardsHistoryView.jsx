@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Award, Trophy, Sparkles, GraduationCap, Dumbbell, Palette, HeartHandshake, Briefcase, Plus, Filter, Calendar, X, AlertCircle } from 'lucide-react';
-import { validateAwardForm } from '../lib/validators';
+import { validateAwardForm, optionLabel } from '../lib/validators';
 
 export const AwardsHistoryView = () => {
+  const { t } = useTranslation();
   const { awardsHistory, familyMembers, family, currentRole, isHouseholdHead, addAward } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedMember, setSelectedMember] = useState('all');
@@ -23,12 +25,12 @@ export const AwardsHistoryView = () => {
   const canManageAwards = isHouseholdHead || ['super_admin', 'admin'].includes(currentRole);
 
   const categories = [
-    { id: 'all', label: 'All Awards', icon: Trophy },
-    { id: 'Academic', label: 'Academic', icon: GraduationCap },
-    { id: 'Sports', label: 'Sports', icon: Dumbbell },
-    { id: 'Cultural', label: 'Cultural', icon: Palette },
-    { id: 'Service', label: 'Service', icon: HeartHandshake },
-    { id: 'Professional', label: 'Professional', icon: Briefcase },
+    { id: 'all', label: t('awards.allCategories'), icon: Trophy },
+    { id: 'Academic', label: optionLabel('awardCategory', 'Academic'), icon: GraduationCap },
+    { id: 'Sports', label: optionLabel('awardCategory', 'Sports'), icon: Dumbbell },
+    { id: 'Cultural', label: optionLabel('awardCategory', 'Cultural'), icon: Palette },
+    { id: 'Service', label: optionLabel('awardCategory', 'Service'), icon: HeartHandshake },
+    { id: 'Professional', label: optionLabel('awardCategory', 'Professional'), icon: Briefcase },
   ];
 
   const getCategoryIcon = (cat) => {
@@ -99,13 +101,13 @@ export const AwardsHistoryView = () => {
       <div className="bg-gradient-to-r from-amber-900 via-orange-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
         <div>
           <span className="bg-amber-500/30 text-amber-200 border border-amber-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
-            Community Recognition Ledger
+            {t('awards.badge')}
           </span>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
-            Awards & Rewards History
+            {t('awards.title')}
           </h2>
           <p className="text-xs sm:text-sm text-amber-200 mt-1">
-            Chronological record of community awards, achievements, and honors for your household.
+            {t('awards.subtitle')}
           </p>
         </div>
         {canManageAwards && (
@@ -114,7 +116,7 @@ export const AwardsHistoryView = () => {
             className="bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-1.5 shrink-0 transition hover:scale-105 active:scale-95 border border-amber-400/30"
           >
             <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Add Award</span>
+            <span className="hidden sm:inline">{t('awards.add')}</span>
           </button>
         )}
       </div>
@@ -145,7 +147,7 @@ export const AwardsHistoryView = () => {
           onChange={e => setSelectedMember(e.target.value)}
           className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 min-w-[160px]"
         >
-          <option value="all">All Members</option>
+          <option value="all">{t('awards.allMembers')}</option>
           {familyMembers.map(m => (
             <option key={m.id} value={m.id}>{m.full_name}</option>
           ))}
@@ -185,11 +187,11 @@ export const AwardsHistoryView = () => {
 
                   <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1">
                     <span>
-                      <strong className="text-slate-700 dark:text-slate-200">Recipient: </strong>
+                      <strong className="text-slate-700 dark:text-slate-200">{t('awards.recipient')}</strong>
                       {getMemberName(award.family_member_id)}
                     </span>
                     <span>
-                      <strong className="text-slate-700 dark:text-slate-200">Awarded by: </strong>
+                      <strong className="text-slate-700 dark:text-slate-200">{t('awards.awardedBy')}</strong>
                       {award.awarded_by}
                     </span>
                   </div>
@@ -206,7 +208,7 @@ export const AwardsHistoryView = () => {
         {filteredAwards.length === 0 && (
           <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
             <Trophy className="w-10 h-10 mx-auto text-slate-400 mb-2" />
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">No awards found for this selection.</p>
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{t('awards.empty')}</p>
           </div>
         )}
       </div>
@@ -249,7 +251,7 @@ export const AwardsHistoryView = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Youth Merit Award 2025"
+                  placeholder={t('awards.titlePlaceholder')}
                   value={awardTitle}
                   onChange={e => { setAwardTitle(e.target.value); setErrors(prev => ({ ...prev, award_title: null })); }}
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 ${
@@ -267,16 +269,16 @@ export const AwardsHistoryView = () => {
                     onChange={e => setCategory(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                   >
-                    <option value="Academic">Academic</option>
-                    <option value="Sports">Sports</option>
-                    <option value="Cultural">Cultural</option>
-                    <option value="Service">Community Service</option>
-                    <option value="Professional">Professional</option>
-                    <option value="Other">Other</option>
+                    <option value="Academic">{optionLabel('awardCategory', 'Academic')}</option>
+                    <option value="Sports">{optionLabel('awardCategory', 'Sports')}</option>
+                    <option value="Cultural">{optionLabel('awardCategory', 'Cultural')}</option>
+                    <option value="Service">{optionLabel('awardCategory', 'Service')}</option>
+                    <option value="Professional">{optionLabel('awardCategory', 'Professional')}</option>
+                    <option value="Other">{optionLabel('awardCategory', 'Other')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Award Date</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('awards.awardDate')}</label>
                   <input
                     type="date"
                     value={awardDate}
@@ -292,7 +294,7 @@ export const AwardsHistoryView = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Community Executive Board"
+                  placeholder={t('awards.byPlaceholder')}
                   value={awardedBy}
                   onChange={e => { setAwardedBy(e.target.value); setErrors(prev => ({ ...prev, awarded_by: null })); }}
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 ${
@@ -303,10 +305,10 @@ export const AwardsHistoryView = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('awards.description')}</label>
                 <textarea
                   rows={3}
-                  placeholder="Describe the achievement..."
+                  placeholder={t('awards.descPlaceholder')}
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -319,13 +321,13 @@ export const AwardsHistoryView = () => {
                   onClick={() => { setShowAddModal(false); setErrors({}); }}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-600/20"
                 >
-                  Save Award
+                  {t('awards.save')}
                 </button>
               </div>
             </form>

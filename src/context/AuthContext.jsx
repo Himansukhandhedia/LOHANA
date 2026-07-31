@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../lib/api';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -321,7 +322,7 @@ export const AuthProvider = ({ children }) => {
   );
 
   const updateUserRole = useCallback(
-    (userId, newRole) => mutate(() => api.setUserRole(userId, newRole), 'Role updated.'),
+    (userId, newRole) => mutate(() => api.setUserRole(userId, newRole), i18n.t('messages.roleUpdated')),
     [mutate]
   );
 
@@ -329,12 +330,12 @@ export const AuthProvider = ({ children }) => {
   // REGISTRATION APPROVAL
   // ------------------------------------------
   const approveRegistration = useCallback(
-    (id) => mutate(() => api.approveRegistration(id), 'Registration approved.'),
+    (id) => mutate(() => api.approveRegistration(id), i18n.t('messages.regApproved')),
     [mutate]
   );
 
   const rejectRegistration = useCallback(
-    (id, reason) => mutate(() => api.rejectRegistration(id, reason), 'Registration rejected.'),
+    (id, reason) => mutate(() => api.rejectRegistration(id, reason), i18n.t('messages.regRejected')),
     [mutate]
   );
 
@@ -344,21 +345,21 @@ export const AuthProvider = ({ children }) => {
   const addFamilyMember = useCallback(
     (memberData) => {
       if (!data.family?.id) {
-        notify('Your household has not been set up yet.');
+        notify(i18n.t('messages.noHousehold'));
         return Promise.resolve(false);
       }
-      return mutate(() => api.createFamilyMember(data.family.id, memberData), 'Family member added.');
+      return mutate(() => api.createFamilyMember(data.family.id, memberData), i18n.t('messages.memberAdded'));
     },
     [data.family?.id, mutate, notify]
   );
 
   const updateFamilyMember = useCallback(
-    (id, fields) => mutate(() => api.updateFamilyMember(id, fields), 'Family member updated.'),
+    (id, fields) => mutate(() => api.updateFamilyMember(id, fields), i18n.t('messages.memberUpdated')),
     [mutate]
   );
 
   const deleteFamilyMember = useCallback(
-    (id) => mutate(() => api.deleteFamilyMember(id), 'Family member removed.'),
+    (id) => mutate(() => api.deleteFamilyMember(id), i18n.t('messages.memberRemoved')),
     [mutate]
   );
 
@@ -379,26 +380,26 @@ export const AuthProvider = ({ children }) => {
     (awardData) => {
       const familyId = awardData.family_id || data.family?.id;
       if (!familyId) {
-        notify('Your household has not been set up yet.');
+        notify(i18n.t('messages.noHousehold'));
         return Promise.resolve(false);
       }
-      return mutate(() => api.createAward({ ...awardData, family_id: familyId }), 'Award recorded.');
+      return mutate(() => api.createAward({ ...awardData, family_id: familyId }), i18n.t('messages.awardRecorded'));
     },
     [data.family?.id, mutate, notify]
   );
 
-  const deleteAward = useCallback((id) => mutate(() => api.deleteAward(id), 'Award deleted.'), [mutate]);
+  const deleteAward = useCallback((id) => mutate(() => api.deleteAward(id), i18n.t('messages.awardDeleted')), [mutate]);
 
   // ------------------------------------------
   // BROADCASTS
   // ------------------------------------------
   const createBroadcast = useCallback(
-    (broadcastData) => mutate(() => api.createBroadcast(broadcastData, currentUser), 'Announcement posted.'),
+    (broadcastData) => mutate(() => api.createBroadcast(broadcastData, currentUser), i18n.t('messages.broadcastPosted')),
     [currentUser, mutate]
   );
 
   const deleteBroadcast = useCallback(
-    (id) => mutate(() => api.deleteBroadcast(id), 'Announcement deleted.'),
+    (id) => mutate(() => api.deleteBroadcast(id), i18n.t('messages.broadcastDeleted')),
     [mutate]
   );
 
@@ -406,14 +407,14 @@ export const AuthProvider = ({ children }) => {
   // EVENTS & RSVPS
   // ------------------------------------------
   const createEvent = useCallback(
-    (eventData) => mutate(() => api.createEvent(eventData, currentUser?.id), 'Event created.'),
+    (eventData) => mutate(() => api.createEvent(eventData, currentUser?.id), i18n.t('messages.eventCreated')),
     [currentUser?.id, mutate]
   );
 
   const submitRSVP = useCallback(
     (rsvpData) => {
       if (!data.family?.id) {
-        notify('Your household has not been set up yet.');
+        notify(i18n.t('messages.noHousehold'));
         return Promise.resolve(false);
       }
       return mutate(
@@ -427,7 +428,7 @@ export const AuthProvider = ({ children }) => {
             response_data: rsvpData.response_data || {},
             status: rsvpData.status || 'attending',
           }),
-        'Your response has been recorded.'
+        i18n.t('messages.rsvpRecorded')
       );
     },
     [currentUser?.id, data.family?.id, mutate, notify]
@@ -437,12 +438,12 @@ export const AuthProvider = ({ children }) => {
   // DIRECTORY
   // ------------------------------------------
   const addDirectoryItem = useCallback(
-    (itemData) => mutate(() => api.createDirectoryItem(itemData), 'Directory entry added.'),
+    (itemData) => mutate(() => api.createDirectoryItem(itemData), i18n.t('messages.directoryAdded')),
     [mutate]
   );
 
   const deleteDirectoryItem = useCallback(
-    (id) => mutate(() => api.deleteDirectoryItem(id), 'Directory entry deleted.'),
+    (id) => mutate(() => api.deleteDirectoryItem(id), i18n.t('messages.directoryDeleted')),
     [mutate]
   );
 

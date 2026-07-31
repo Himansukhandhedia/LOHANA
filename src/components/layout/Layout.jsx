@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navbar } from './Navbar';
 import { BottomNav } from './BottomNav';
+import { Sidebar } from './Sidebar';
 import { RoleSwitcher } from '../common/RoleSwitcher';
 import { Toast } from '../common/Toast';
 import { AccountStatusScreen } from '../common/AccountStatusScreen';
@@ -29,6 +31,7 @@ const FullScreenMessage = ({ icon: Icon, title, children, spin = false }) => (
 );
 
 export const Layout = () => {
+  const { t } = useTranslation();
   const {
     isAuthenticated,
     accountStatus,
@@ -65,8 +68,8 @@ export const Layout = () => {
 
   if (accountStatus === 'loading') {
     return (
-      <FullScreenMessage icon={Loader2} title="Signing you in…" spin>
-        Restoring your session.
+      <FullScreenMessage icon={Loader2} title={t('shell.signingIn')} spin>
+        {t('shell.restoringSession')}
       </FullScreenMessage>
     );
   }
@@ -108,8 +111,9 @@ export const Layout = () => {
     }
   };
 
+  // Bottom padding only matters while the tab bar is showing (below `lg`).
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-24">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-24 lg:pb-6">
       <Navbar />
 
       {loading && (
@@ -118,23 +122,27 @@ export const Layout = () => {
         </div>
       )}
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 pt-4">
-        {error ? (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-center">
-            <AlertTriangle className="w-8 h-8 mx-auto text-rose-500 mb-2" />
-            <p className="font-bold text-rose-700 dark:text-rose-300 mb-1">Could not load community data</p>
-            <p className="text-sm text-rose-600 dark:text-rose-400 mb-4">{error}</p>
-            <button
-              onClick={refresh}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition"
-            >
-              <RefreshCw className="w-4 h-4" /> Try again
-            </button>
-          </div>
-        ) : (
-          renderActiveView()
-        )}
-      </main>
+      <div className="flex-1 w-full max-w-6xl mx-auto px-4 pt-4 flex gap-6">
+        <Sidebar />
+
+        <main className="flex-1 min-w-0 max-w-5xl">
+          {error ? (
+            <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-center">
+              <AlertTriangle className="w-8 h-8 mx-auto text-rose-500 mb-2" />
+              <p className="font-bold text-rose-700 dark:text-rose-300 mb-1">{t('shell.loadErrorTitle')}</p>
+              <p className="text-sm text-rose-600 dark:text-rose-400 mb-4">{error}</p>
+              <button
+                onClick={refresh}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition"
+              >
+                <RefreshCw className="w-4 h-4" /> {t('shell.tryAgain')}
+              </button>
+            </div>
+          ) : (
+            renderActiveView()
+          )}
+        </main>
+      </div>
 
       <RoleSwitcher />
       <BottomNav />

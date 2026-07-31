@@ -1,13 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Noto+Sans+Gujarati:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @layer base {
+  /* Inter carries no Gujarati or Devanagari glyphs, so the Noto faces follow
+     it in the stack: Latin still renders as Inter, Indic text falls through
+     to Noto instead of the browser's default serif. */
   html {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+    font-family: 'Outfit', 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+  }
+
+  /* Gujarati and Devanagari have no uppercase form, and their matras sit above
+     and below the line. Neutralise the Latin-oriented type treatments the UI
+     applies so headings do not collide or lose their vowel marks. */
+  html:lang(gu),
+  html:lang(hi) {
+    --lohana-indic: 1;
+  }
+
+  html:lang(gu) .uppercase,
+  html:lang(hi) .uppercase {
+    text-transform: none;
+  }
+
+  html:lang(gu) .tracking-wider,
+  html:lang(gu) .tracking-tight,
+  html:lang(hi) .tracking-wider,
+  html:lang(hi) .tracking-tight {
+    letter-spacing: normal;
+  }
+
+  html:lang(gu) .leading-none,
+  html:lang(hi) .leading-none {
+    line-height: 1.35;
   }
 }
 

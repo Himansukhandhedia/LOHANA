@@ -35,3 +35,6 @@ ios/App/build
 *.njsproj
 *.sln
 *.sw?
+
+# Vercel project link (added by `vercel link`)
+.vercel

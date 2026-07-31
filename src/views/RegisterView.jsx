@@ -8,16 +8,18 @@ import {
   validateAddress,
   composeAddress,
   COMMUNITY_SURNAMES,
-  AREA_ZONES,
-  DEFAULT_CITY,
-  DEFAULT_DISTRICT,
-  DEFAULT_STATE,
+  fieldLabel,
 } from '../lib/validators';
+import { TALUKAS, villagesForTaluka, FIXED_DISTRICT, FIXED_STATE } from '../lib/bharuchGeo';
+import { SearchableSelect } from '../components/common/SearchableSelect';
+import { useTranslation, Trans } from 'react-i18next';
 import { DeclarationModal } from '../components/common/DeclarationModal';
+import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { COMMUNITY_NAME } from '../lib/supabase';
 import { UserPlus, ArrowLeft, ArrowRight, Check, AlertCircle, Eye, EyeOff, Shield, Home, User, FileText, CheckCircle2, Clock, Sparkles } from 'lucide-react';
 
-const STEPS = ['Account', 'Household', 'Address', 'Data Privacy', 'Review'];
+// Keys into `register.steps.*`; the labels themselves come from the locale.
+const STEPS = ['account', 'household', 'address', 'privacy', 'review'];
 
 // Top-level InputField component
 const InputField = ({ label, field, type = 'text', placeholder, required = true, isPassword = false, value, onChange, error, showPw, togglePw }) => {
@@ -58,6 +60,7 @@ const InputField = ({ label, field, type = 'text', placeholder, required = true,
 };
 
 export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
+  const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
   const [showDeclarationModal, setShowDeclarationModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -85,10 +88,12 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     building_name: '',
     street_area: '',
     landmark: '',
-    area_zone: '',
-    city: DEFAULT_CITY,
-    district: DEFAULT_DISTRICT,
-    state: DEFAULT_STATE,
+    taluka: '',
+    village: '',
+    // District and state are not asked for — the samaj covers Bharuch only.
+    city: '',
+    district: FIXED_DISTRICT,
+    state: FIXED_STATE,
     pincode: '',
     address: '',
     declaration_accepted: false,
@@ -120,7 +125,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     const newErrors = {};
 
     if (step === 0) {
-      const nameErr = validateRequired(formData.full_name, 'Full name');
+      const nameErr = validateRequired(formData.full_name, fieldLabel('Full name'));
       if (nameErr) newErrors.full_name = nameErr;
       const emailErr = validateEmail(formData.email);
       if (emailErr) newErrors.email = emailErr;
@@ -134,10 +139,10 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
 
     if (step === 1) {
       if (formData.surname === 'Other') {
-        const customErr = validateRequired(formData.custom_surname, 'Surname');
+        const customErr = validateRequired(formData.custom_surname, fieldLabel('Surname'));
         if (customErr) newErrors.custom_surname = customErr;
       }
-      const famErr = validateRequired(formData.family_name, 'Household identifier');
+      const famErr = validateRequired(formData.family_name, fieldLabel('Household identifier'));
       if (famErr) newErrors.family_name = famErr;
     }
 
@@ -149,7 +154,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
 
     if (step === 3) {
       if (!formData.declaration_accepted) {
-        newErrors.declaration = 'You must accept the confidentiality statement to proceed';
+        newErrors.declaration = t('register.privacy.mustAccept');
       }
     }
 
@@ -182,7 +187,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
       setNeedsEmailConfirmation(Boolean(result?.needsEmailConfirmation));
       setIsSubmitted(true);
     } catch (err) {
-      setErrors(prev => ({ ...prev, form: err.message || 'Registration failed. Please try again.' }));
+      setErrors(prev => ({ ...prev, form: err.message || t('register.failed') }));
       // Step 0 holds the email field, where a duplicate-account error belongs.
       if (/email|account/i.test(err.message || '')) setCurrentStep(0);
     } finally {
@@ -197,37 +202,39 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
           <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-amber-500/20">
             <Clock className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-2xl font-black text-white mb-3">Registration Submitted!</h1>
+          <h1 className="text-2xl font-black text-white mb-3">{t('register.submitted.title')}</h1>
           <p className="text-sm text-slate-400 leading-relaxed mb-6">
-            Your registration has been submitted successfully. New households are{' '}
-            <strong className="text-amber-400">reviewed by the executive committee</strong> before
-            activation. If your family head had already listed this email on their roster, you
-            have joined their household straight away — just sign in.
+            <Trans
+              i18nKey="register.submitted.body"
+              components={{ 1: <strong className="text-amber-400" /> }}
+            />
           </p>
           {needsEmailConfirmation && (
             <p className="text-sm text-indigo-300 leading-relaxed mb-6 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4">
-              <strong>One more step:</strong> we have sent a confirmation link to{' '}
-              <span className="font-semibold">{formData.email}</span>. Please confirm your address —
-              you will not be able to sign in until you do.
+              <Trans
+                i18nKey="register.submitted.confirmNotice"
+                values={{ email: formData.email }}
+                components={{ 1: <strong />, 3: <span className="font-semibold" /> }}
+              />
             </p>
           )}
           <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-4 text-left space-y-2 mb-6">
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">Name</span>
+              <span className="text-slate-500">{t('register.submitted.name')}</span>
               <span className="text-white font-semibold">{formData.full_name}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">Surname</span>
+              <span className="text-slate-500">{t('register.submitted.surname')}</span>
               <span className="text-white font-semibold">{formData.surname === 'Other' ? formData.custom_surname : formData.surname}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">Household</span>
+              <span className="text-slate-500">{t('register.submitted.household')}</span>
               <span className="text-white font-semibold">{formData.family_name}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">Status</span>
+              <span className="text-slate-500">{t('register.submitted.status')}</span>
               <span className="text-amber-400 font-bold flex items-center gap-1">
-                <Clock className="w-3 h-3" /> Pending Approval
+                <Clock className="w-3 h-3" /> {t('register.submitted.pendingApproval')}
               </span>
             </div>
           </div>
@@ -235,7 +242,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             onClick={onSwitchToLogin}
             className="px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg transition hover:scale-[1.02] active:scale-[0.98]"
           >
-            Return to Login
+            {t('register.submitted.returnToLogin')}
           </button>
         </div>
       </div>
@@ -254,16 +261,19 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             L
           </div>
           <h1 className="text-2xl font-black text-white tracking-tight">
-            Community Registration
+            {t('register.brandTitle')}
           </h1>
           <p className="text-xs text-indigo-300/70 mt-1 font-medium">
-            Register your household — requires administrator approval
+            {t('register.brandSubtitle')}
           </p>
           <p className="text-[11px] text-slate-400/80 mt-2 leading-relaxed max-w-sm mx-auto">
-            Already listed on your family's roster? Register with the same email address
-            your household head recorded and you will join their household straight away,
-            without waiting for approval.
+            {t('register.brandNote')}
           </p>
+        </div>
+
+        {/* Members must be able to switch language before filling the form. */}
+        <div className="flex justify-end mb-3">
+          <LanguageSwitcher variant="dark" />
         </div>
 
         {/* Step Indicator */}
@@ -283,7 +293,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                 <span className={`text-[10px] mt-1 font-semibold whitespace-nowrap ${
                   i <= currentStep ? 'text-indigo-300' : 'text-slate-600'
                 }`}>
-                  {step}
+                  {t(`register.steps.${step}`)}
                 </span>
               </div>
               {i < STEPS.length - 1 && (
@@ -303,38 +313,38 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <User className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Account & Contact</h2>
+                <h2 className="text-lg font-extrabold text-white">{t('register.account.heading')}</h2>
               </div>
               <InputField
-                label="Full Name (Family Head)"
+                label={t('register.account.fullName')}
                 field="full_name"
-                placeholder="e.g. Rajesh Shah"
+                placeholder={t('register.account.fullNamePlaceholder')}
                 value={formData.full_name}
                 onChange={update}
                 error={errors.full_name}
               />
               <InputField
-                label="Email Address"
+                label={t('register.account.email')}
                 field="email"
                 type="email"
-                placeholder="your.email@example.com"
+                placeholder={t('register.account.emailPlaceholder')}
                 value={formData.email}
                 onChange={update}
                 error={errors.email}
               />
               <InputField
-                label="Mobile Number"
+                label={t('register.account.mobile')}
                 field="phone"
                 type="tel"
-                placeholder="+91 98200 12345"
+                placeholder={t('register.account.mobilePlaceholder')}
                 value={formData.phone}
                 onChange={update}
                 error={errors.phone}
               />
               <InputField
-                label="Password"
+                label={t('register.account.password')}
                 field="password"
-                placeholder="Min 8 chars, uppercase, number, special"
+                placeholder={t('register.account.passwordPlaceholder')}
                 isPassword
                 showPw={showPassword}
                 togglePw={() => setShowPassword(!showPassword)}
@@ -343,9 +353,9 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                 error={errors.password}
               />
               <InputField
-                label="Confirm Password"
+                label={t('register.account.confirmPassword')}
                 field="confirm_password"
-                placeholder="Re-enter your password"
+                placeholder={t('register.account.confirmPlaceholder')}
                 isPassword
                 showPw={showConfirm}
                 togglePw={() => setShowConfirm(!showConfirm)}
@@ -361,7 +371,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <Home className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Surname & Household</h2>
+                <h2 className="text-lg font-extrabold text-white">{t('register.household.heading')}</h2>
               </div>
 
               {/* Surname Dropdown */}
@@ -382,9 +392,9 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
 
               {formData.surname === 'Other' && (
                 <InputField
-                  label="Enter Other Surname"
+                  label={t('register.household.otherSurname')}
                   field="custom_surname"
-                  placeholder="e.g. Custom Surname"
+                  placeholder={t('register.household.otherSurnamePlaceholder')}
                   value={formData.custom_surname}
                   onChange={update}
                   error={errors.custom_surname}
@@ -393,9 +403,9 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
 
               {/* Household Identifier */}
               <InputField
-                label="Household Identifier"
+                label={t('register.household.identifier')}
                 field="family_name"
-                placeholder="e.g. Rajesh Shah Household"
+                placeholder={t('register.household.identifierPlaceholder')}
                 value={formData.family_name}
                 onChange={update}
                 error={errors.family_name}
@@ -411,7 +421,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <Home className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Residential Address</h2>
+                <h2 className="text-lg font-extrabold text-white">{t('register.address.heading')}</h2>
               </div>
               <p className="text-xs text-slate-400 -mt-2">
                 Entered once, in parts — the community directory assembles the full address for you.
@@ -419,17 +429,17 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
 
               <div className="grid grid-cols-2 gap-3">
                 <InputField
-                  label="House / Flat No."
+                  label={t('register.address.houseNo')}
                   field="house_no"
-                  placeholder="e.g. A-402"
+                  placeholder={t('register.address.houseNoPlaceholder')}
                   value={formData.house_no}
                   onChange={update}
                   error={errors.house_no}
                 />
                 <InputField
-                  label="Building / Society"
+                  label={t('register.address.building')}
                   field="building_name"
-                  placeholder="e.g. Shreeji Residency"
+                  placeholder={t('register.address.buildingPlaceholder')}
                   required={false}
                   value={formData.building_name}
                   onChange={update}
@@ -437,79 +447,69 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
               </div>
 
               <InputField
-                label="Street / Road / Locality"
+                label={t('register.address.street')}
                 field="street_area"
-                placeholder="e.g. Station Road"
+                placeholder={t('register.address.streetPlaceholder')}
                 value={formData.street_area}
                 onChange={update}
                 error={errors.street_area}
               />
 
               <InputField
-                label="Landmark"
+                label={t('register.address.landmark')}
                 field="landmark"
-                placeholder="e.g. Near Jalaram Mandir"
+                placeholder={t('register.address.landmarkPlaceholder')}
                 required={false}
                 value={formData.landmark}
                 onChange={update}
               />
 
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                  Area / Locality Zone <span className="text-rose-400">*</span>
-                </label>
-                <select
-                  value={formData.area_zone}
-                  onChange={e => update('area_zone', e.target.value)}
-                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${
-                    errors.area_zone ? 'border-rose-500' : 'border-white/10'
-                  }`}
-                >
-                  <option value="" className="bg-slate-900 text-white">Select your zone…</option>
-                  {AREA_ZONES.map(z => (
-                    <option key={z} value={z} className="bg-slate-900 text-white">{z}</option>
-                  ))}
-                </select>
-                {errors.area_zone && (
-                  <p className="text-xs text-rose-400 mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.area_zone}
-                  </p>
-                )}
-              </div>
-
+              {/* Taluka first: it scopes the village list, which otherwise runs
+                  to hundreds of names across the whole district. */}
               <div className="grid grid-cols-2 gap-3">
-                <InputField
-                  label="City / Town"
-                  field="city"
-                  placeholder={DEFAULT_CITY}
-                  value={formData.city}
-                  onChange={update}
-                  error={errors.city}
+                <SearchableSelect
+                  label={t('register.address.taluka')}
+                  value={formData.taluka}
+                  onChange={v => {
+                    update('taluka', v);
+                    // A village from the previous taluka would be wrong here.
+                    if (formData.village) update('village', '');
+                  }}
+                  options={TALUKAS}
+                  placeholder={t('register.address.talukaPlaceholder')}
+                  error={errors.taluka}
+                  allowCustom={false}
                 />
-                <InputField
-                  label="District"
-                  field="district"
-                  placeholder={DEFAULT_DISTRICT}
-                  required={false}
-                  value={formData.district}
-                  onChange={update}
+                <SearchableSelect
+                  label={t('register.address.village')}
+                  value={formData.village}
+                  onChange={v => update('village', v)}
+                  options={villagesForTaluka(formData.taluka)}
+                  placeholder={
+                    formData.taluka
+                      ? t('register.address.villagePlaceholder')
+                      : t('register.address.selectTalukaFirst')
+                  }
+                  error={errors.village}
+                  disabled={!formData.taluka}
                 />
               </div>
 
+              {/* District and state are fixed: the samaj covers Bharuch only. */}
               <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {t('register.address.district')}
+                  </label>
+                  <div className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-400">
+                    {FIXED_DISTRICT}, {FIXED_STATE}
+                  </div>
+                </div>
                 <InputField
-                  label="State"
-                  field="state"
-                  placeholder={DEFAULT_STATE}
-                  value={formData.state}
-                  onChange={update}
-                  error={errors.state}
-                />
-                <InputField
-                  label="PIN Code"
+                  label={t('register.address.pincode')}
                   field="pincode"
-                  placeholder="393001"
-                  required={!/overseas/i.test(formData.area_zone)}
+                  placeholder={t('register.address.pincodePlaceholder')}
+                  required={true}
                   value={formData.pincode}
                   onChange={update}
                   error={errors.pincode}
@@ -532,7 +532,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             <div className="space-y-5 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <FileText className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Data Privacy Consent</h2>
+                <h2 className="text-lg font-extrabold text-white">{t('register.privacy.heading')}</h2>
               </div>
 
               <div className="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4">
@@ -541,9 +541,9 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                     <Shield className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-white text-sm">Community Data Privacy Commitment</h3>
+                    <h3 className="font-extrabold text-white text-sm">{t('register.privacy.commitmentTitle')}</h3>
                     <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                      Your information is collected solely for {COMMUNITY_NAME} management, welfare schemes, and directory communication. It is kept strictly confidential and will never be shared externally.
+                      {t('register.privacy.commitmentBody', { community: COMMUNITY_NAME })}
                     </p>
                   </div>
                 </div>
@@ -557,7 +557,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                     className="mt-0.5 w-5 h-5 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
                   />
                   <span className="text-xs text-slate-200 font-semibold leading-snug">
-                    I agree that all family information provided by me is accurate and strictly for {COMMUNITY_NAME} welfare &amp; management purposes.
+                    {t('register.privacy.consentLabel', { community: COMMUNITY_NAME })}
                   </span>
                 </label>
 
@@ -567,7 +567,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                     onClick={() => setShowDeclarationModal(true)}
                     className="text-xs text-indigo-400 hover:text-indigo-300 font-bold underline transition flex items-center gap-1"
                   >
-                    Read Full Terms & Policy Document
+                    {t('register.privacy.readFullTerms')}
                   </button>
                 </div>
               </div>
@@ -585,22 +585,23 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-extrabold text-white">Review & Submit</h2>
+                <h2 className="text-lg font-extrabold text-white">{t('register.review.heading')}</h2>
               </div>
 
               <p className="text-xs text-slate-400">
-                Please review your details before submitting to administration.
+                {t('register.review.intro')}
               </p>
 
               <div className="space-y-2 bg-white/5 rounded-2xl border border-white/10 p-4">
                 {[
-                  ['Family Head', formData.full_name],
-                  ['Email', formData.email],
-                  ['Mobile', formData.phone],
-                  ['Surname', formData.surname === 'Other' ? formData.custom_surname : formData.surname],
-                  ['Household Name', formData.family_name],
-                  ['Locality Zone', formData.area_zone],
-                  ['Privacy Consent', formData.declaration_accepted ? '✅ Agreed' : '❌ Pending Consent'],
+                  [t('register.review.familyHead'), formData.full_name],
+                  [t('register.review.email'), formData.email],
+                  [t('register.review.mobile'), formData.phone],
+                  [t('register.review.surname'), formData.surname === 'Other' ? formData.custom_surname : formData.surname],
+                  [t('register.review.householdName'), formData.family_name],
+                  [t('register.review.taluka'), formData.taluka],
+                  [t('register.review.village'), formData.village],
+                  [t('register.review.privacyConsent'), formData.declaration_accepted ? '✅ ' + t('register.review.agreed') : '❌ ' + t('register.review.pendingConsent')],
                 ].map(([label, value]) => (
                   <div key={label} className="flex justify-between text-xs py-1.5 border-b border-white/5 last:border-0">
                     <span className="text-slate-500 font-medium">{label}</span>
@@ -614,14 +615,14 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
               <div className="bg-white/5 rounded-2xl border border-white/10 p-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Residential Address
+                    {t('register.review.residentialAddress')}
                   </span>
                   <button
                     type="button"
                     onClick={() => setCurrentStep(2)}
                     className="text-[11px] font-bold text-indigo-400 hover:text-indigo-300 underline transition"
                   >
-                    Edit
+                    {t('register.review.edit')}
                   </button>
                 </div>
                 <p className="text-xs text-white leading-relaxed">{fullAddress || '—'}</p>
@@ -647,14 +648,14 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                 onClick={prevStep}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center gap-1"
               >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back
+                <ArrowLeft className="w-3.5 h-3.5" /> {t('register.nav.back')}
               </button>
             ) : (
               <button
                 onClick={onSwitchToLogin}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center gap-1"
               >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
+                <ArrowLeft className="w-3.5 h-3.5" /> {t('register.nav.backToLogin')}
               </button>
             )}
 
@@ -663,7 +664,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                 onClick={nextStep}
                 className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-1.5 transition hover:scale-[1.02] active:scale-[0.98]"
               >
-                Continue <ArrowRight className="w-3.5 h-3.5" />
+                {t('register.nav.continue')} <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
               <button
@@ -675,7 +676,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 ) : (
                   <>
-                    <UserPlus className="w-4 h-4" /> Submit Registration
+                    <UserPlus className="w-4 h-4" /> {t('register.nav.submit')}
                   </>
                 )}
               </button>
@@ -684,7 +685,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
         </div>
 
         <p className="text-center text-[11px] text-slate-600 mt-5">
-          © 2026 {COMMUNITY_NAME} — Management Platform
+          {t('register.footer', { community: COMMUNITY_NAME })}
         </p>
       </div>
 

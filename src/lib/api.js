@@ -7,6 +7,7 @@
  *
  * All functions throw on failure with a message fit for display.
  */
+import i18n from '../i18n';
 import { supabase } from './supabase';
 
 const unwrap = async (query, action) => {
@@ -15,20 +16,24 @@ const unwrap = async (query, action) => {
   return data;
 };
 
+// `action` is kept for call-site readability but no longer interpolated: a
+// half-translated sentence ("પરવાનગી નથી to update the roster") reads worse
+// than a fully translated generic one.
 const friendlyMessage = (error, action) => {
-  const raw = error?.message || 'Unknown error';
+  void action;
+  const raw = error?.message || i18n.t('messages.unknown');
 
   // Postgres "insufficient privilege" — RLS or a grant rejected the write.
   if (error?.code === '42501' || /row-level security/i.test(raw)) {
-    return `You do not have permission to ${action}.`;
+    return i18n.t('messages.noPermission');
   }
   if (error?.code === '23505') {
-    return `That entry already exists (${action}).`;
+    return i18n.t('messages.duplicate');
   }
   if (/failed to fetch|networkerror/i.test(raw)) {
-    return `Could not reach the server. Check your connection and try again.`;
+    return i18n.t('messages.network');
   }
-  return `Could not ${action}: ${raw}`;
+  return i18n.t('messages.generic', { detail: raw });
 };
 
 // ==========================================
@@ -53,10 +58,10 @@ export const auth = {
     });
     if (error) {
       if (/invalid login credentials/i.test(error.message)) {
-        throw new Error('Incorrect email or password.');
+        throw new Error(i18n.t('messages.wrongCredentials'));
       }
       if (/email not confirmed/i.test(error.message)) {
-        throw new Error('Please confirm your email address first — check your inbox.');
+        throw new Error(i18n.t('messages.confirmFirst'));
       }
       throw new Error(friendlyMessage(error, 'sign in'));
     }
@@ -79,7 +84,8 @@ export const auth = {
           family_name: formData.family_name,
           address: formData.address,
           house_no: formData.house_no,
-          area_zone: formData.area_zone,
+          village: formData.village,
+          taluka: formData.taluka,
           declaration_accepted: Boolean(formData.declaration_accepted),
           declaration_accepted_at: formData.declaration_accepted_at,
         },
@@ -87,7 +93,7 @@ export const auth = {
     });
     if (error) {
       if (/already registered|already exists/i.test(error.message)) {
-        throw new Error('An account with this email already exists. Try signing in instead.');
+        throw new Error(i18n.t('messages.emailExists'));
       }
       throw new Error(friendlyMessage(error, 'create your account'));
     }
@@ -228,12 +234,12 @@ export const listAllFamilyMembers = async () =>
  * cosmetic — the storage policies key on it to decide who may write here.
  */
 export const uploadMemberPhoto = async (file, familyId) => {
-  if (!familyId) throw new Error('Your household has not been set up yet.');
+  if (!familyId) throw new Error(i18n.t('messages.noHousehold'));
   if (!file.type?.startsWith('image/')) {
-    throw new Error('Please choose an image file (JPG, PNG, WEBP or HEIC).');
+    throw new Error(i18n.t('messages.notImage'));
   }
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error('That photograph is larger than 5 MB. Please choose a smaller one.');
+    throw new Error(i18n.t('messages.imageTooBig'));
   }
 
   const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');

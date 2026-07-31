@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { Settings, Shield, UserCheck, Sparkles, X } from 'lucide-react';
 
 export const RoleSwitcher = () => {
+  const { t } = useTranslation();
   const { currentRole, authorizedRoles, switchRole } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -11,13 +13,6 @@ export const RoleSwitcher = () => {
     return null;
   }
 
-  const roleDescriptions = {
-    super_admin: 'Full system control & user role manager',
-    admin: 'Create events, broadcasts & view RSVP analytics',
-    content_manager: 'Post news gallery & update directory',
-    user: 'Family Head view & submit RSVPs',
-  };
-
   return (
     <div className="fixed bottom-20 right-4 z-50">
       {isOpen ? (
@@ -25,7 +20,7 @@ export const RoleSwitcher = () => {
           <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
             <div className="flex items-center gap-2 text-indigo-400 font-bold text-sm">
               <Sparkles className="w-4 h-4" />
-              <span>Role Perspective Switcher</span>
+              <span>{t('roleSwitcher.title')}</span>
             </div>
             <button
               onClick={() => setIsOpen(false)}
@@ -36,7 +31,7 @@ export const RoleSwitcher = () => {
           </div>
 
           <p className="text-xs text-slate-400 mb-3">
-            Select a role perspective to view or manage the platform:
+            {t('roleSwitcher.intro')}
           </p>
 
           <div className="space-y-2">
@@ -54,10 +49,10 @@ export const RoleSwitcher = () => {
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span>{r.label}</span>
+                  <span>{t(`roles.${r.role}`, { defaultValue: r.label })}</span>
                   {currentRole === r.role && <UserCheck className="w-3.5 h-3.5 text-indigo-400" />}
                 </div>
-                <span className="text-[11px] text-slate-400 font-normal">{roleDescriptions[r.role]}</span>
+                <span className="text-[11px] text-slate-400 font-normal">{t(`roleDesc.${r.role}`, { defaultValue: '' })}</span>
               </button>
             ))}
           </div>
@@ -68,7 +63,7 @@ export const RoleSwitcher = () => {
           className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-3.5 py-2.5 rounded-full shadow-lg shadow-indigo-600/30 hover:scale-105 active:scale-95 transition font-semibold text-xs border border-indigo-400/30"
         >
           <Settings className="w-4 h-4 animate-spin-slow" />
-          <span className="hidden sm:inline">Switch Role</span>
+          <span className="hidden sm:inline">{t('roleSwitcher.switchRole')}</span>
         </button>
       )}
     </div>

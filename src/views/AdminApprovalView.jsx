@@ -1,8 +1,11 @@
+import { useTranslation } from 'react-i18next';
+import { matchesAny } from '../lib/textSearch';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { ShieldCheck, Clock, CheckCircle, XCircle, Filter, UserPlus, Search, AlertCircle, Eye, X, ArrowLeft } from 'lucide-react';
 
 export const AdminApprovalView = () => {
+  const { t } = useTranslation();
   const { registrationRequests, approveRegistration, rejectRegistration, currentRole } = useAuth();
   const [filterStatus, setFilterStatus] = useState('pending');
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -15,8 +18,8 @@ export const AdminApprovalView = () => {
     return (
       <div className="text-center py-16">
         <ShieldCheck className="w-12 h-12 mx-auto text-slate-400 mb-3" />
-        <h3 className="font-bold text-slate-600 dark:text-slate-300">Access Denied</h3>
-        <p className="text-sm text-slate-500 mt-1">Only administrators can view registration requests.</p>
+        <h3 className="font-bold text-slate-600 dark:text-slate-300">{t('approvals.denied')}</h3>
+        <p className="text-sm text-slate-500 mt-1">{t('approvals.deniedBody')}</p>
       </div>
     );
   }
@@ -24,9 +27,7 @@ export const AdminApprovalView = () => {
   const filteredRequests = registrationRequests
     .filter(r => filterStatus === 'all' || r.status === filterStatus)
     .filter(r =>
-      r.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.family_name.toLowerCase().includes(searchTerm.toLowerCase())
+      matchesAny([r.full_name, r.email, r.family_name, r.village, r.taluka], searchTerm)
     );
 
   const statusCounts = {
@@ -73,13 +74,13 @@ export const AdminApprovalView = () => {
       {/* Top Banner */}
       <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl">
         <span className="bg-rose-500/30 text-rose-200 border border-rose-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
-          Administrator Panel
+          {t('approvals.badge')}
         </span>
         <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
-          Registration Approval Queue
+          {t('approvals.title')}
         </h2>
         <p className="text-xs sm:text-sm text-rose-200 mt-1">
-          Review, approve, or reject new community member registrations.
+          {t('approvals.subtitle')}
         </p>
       </div>
 
@@ -87,15 +88,15 @@ export const AdminApprovalView = () => {
       <div className="grid grid-cols-3 gap-3">
         <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-2xl border border-amber-200 dark:border-amber-800/40 text-center">
           <span className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">{statusCounts.pending}</span>
-          <p className="text-[10px] font-bold text-amber-700 dark:text-amber-300 uppercase mt-0.5">Pending</p>
+          <p className="text-[10px] font-bold text-amber-700 dark:text-amber-300 uppercase mt-0.5">{t('approvals.pending')}</p>
         </div>
         <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 text-center">
           <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{statusCounts.approved}</span>
-          <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase mt-0.5">Approved</p>
+          <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase mt-0.5">{t('approvals.approved')}</p>
         </div>
         <div className="p-3 bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800/40 text-center">
           <span className="text-2xl font-extrabold text-rose-600 dark:text-rose-400">{statusCounts.rejected}</span>
-          <p className="text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase mt-0.5">Rejected</p>
+          <p className="text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase mt-0.5">{t('approvals.rejected')}</p>
         </div>
       </div>
 
@@ -105,7 +106,7 @@ export const AdminApprovalView = () => {
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
-            placeholder="Search by name, email, or family..."
+            placeholder={t('approvals.searchPlaceholder')}
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -151,12 +152,12 @@ export const AdminApprovalView = () => {
                 </h3>
 
                 <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
-                  <div><span className="text-slate-400 font-medium">Email: </span>{req.email}</div>
-                  <div><span className="text-slate-400 font-medium">Phone: </span>{req.phone}</div>
-                  <div><span className="text-slate-400 font-medium">Family: </span>{req.family_name}</div>
-                  <div><span className="text-slate-400 font-medium">Zone: </span>{req.area_zone || '—'}</div>
-                  <div><span className="text-slate-400 font-medium">City: </span>{req.city || '—'}{req.pincode ? ` — ${req.pincode}` : ''}</div>
-                  <div className="col-span-2"><span className="text-slate-400 font-medium">Address: </span>{req.address || '—'}</div>
+                  <div><span className="text-slate-400 font-medium">{t('approvals.email')}</span>{req.email}</div>
+                  <div><span className="text-slate-400 font-medium">{t('approvals.phone')}</span>{req.phone}</div>
+                  <div><span className="text-slate-400 font-medium">{t('approvals.family')}</span>{req.family_name}</div>
+                  <div><span className="text-slate-400 font-medium">{t('approvals.village')}</span>{req.village || '—'}</div>
+                  <div><span className="text-slate-400 font-medium">{t('approvals.city')}</span>{req.city || '—'}{req.pincode ? ` — ${req.pincode}` : ''}</div>
+                  <div className="col-span-2"><span className="text-slate-400 font-medium">{t('approvals.address')}</span>{req.address || '—'}</div>
                 </div>
 
                 <div className="text-[11px] text-slate-400 mt-1">
@@ -165,7 +166,7 @@ export const AdminApprovalView = () => {
 
                 {req.status === 'rejected' && req.rejection_reason && (
                   <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 rounded-xl p-2.5 text-xs text-rose-600 dark:text-rose-400 mt-2">
-                    <strong>Rejection Reason:</strong> {req.rejection_reason}
+                    <strong>{t('approvals.rejectionReason')}</strong> {req.rejection_reason}
                   </div>
                 )}
 
@@ -200,7 +201,7 @@ export const AdminApprovalView = () => {
         {filteredRequests.length === 0 && (
           <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
             <UserPlus className="w-10 h-10 mx-auto text-slate-400 mb-2" />
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">No registration requests found.</p>
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{t('approvals.empty')}</p>
           </div>
         )}
       </div>
@@ -228,11 +229,11 @@ export const AdminApprovalView = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Reason for Rejection (optional)
+                  {t('approvals.reasonLabel')}
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="e.g. Duplicate registration, not a community member..."
+                  placeholder={t('approvals.reasonPlaceholder')}
                   value={rejectionReason}
                   onChange={e => setRejectionReason(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
@@ -244,13 +245,13 @@ export const AdminApprovalView = () => {
                   onClick={() => setShowRejectModal(false)}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   onClick={handleReject}
                   className="px-5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20"
                 >
-                  Confirm Rejection
+                  {t('approvals.confirmReject')}
                 </button>
               </div>
             </div>

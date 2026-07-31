@@ -2,6 +2,23 @@
 // Form Validators & Standardized Dropdown Options
 // ============================================================
 
+import i18n from '../i18n';
+
+/**
+ * Translated label for a dropdown option.
+ *
+ * The English string stays the stored value — profiles, reports and the Excel
+ * export all key off it, so translating what gets written to the database
+ * would leave the directory holding three languages' worth of the same zone.
+ * Only the label a member reads is translated; anything without a translation
+ * falls back to the English text unchanged.
+ */
+export const optionLabel = (group, value) =>
+  i18n.t(`options.${group}.${value}`, { defaultValue: value });
+
+/** Same idea for the field names interpolated into "X is required". */
+export const fieldLabel = (name) => i18n.t(`fields.${name}`, { defaultValue: name });
+
 export const COMMUNITY_SURNAMES = [
   'Khandhedia',
   'Shah',
@@ -293,15 +310,6 @@ export const RELATION_OPTIONS = [
   'Other',
 ];
 
-export const AREA_ZONES = [
-  'North Zone',
-  'South Zone',
-  'East Zone',
-  'West Zone',
-  'Central Zone',
-  'Outstation / Overseas',
-];
-
 // The samaj is based in Ankleshwar, so these are offered as defaults rather
 // than assumed — an outstation household simply overwrites them.
 export const DEFAULT_CITY = 'Ankleshwar';
@@ -317,6 +325,8 @@ export const composeAddress = (parts = {}) => {
     [parts.house_no, parts.building_name].filter(Boolean).join(', '),
     parts.street_area,
     parts.landmark,
+    parts.village,
+    parts.taluka && parts.taluka !== parts.village ? `Ta. ${parts.taluka}` : null,
     parts.city,
     parts.district && parts.district !== parts.city ? `${parts.district} District` : null,
     parts.state,
@@ -333,8 +343,8 @@ export const composeAddress = (parts = {}) => {
  */
 export const validatePincode = (pincode, { required = true } = {}) => {
   const value = (pincode || '').trim();
-  if (!value) return required ? 'PIN code is required' : null;
-  if (!/^[1-9][0-9]{5}$/.test(value)) return 'Enter a valid 6-digit PIN code (e.g. 393001)';
+  if (!value) return required ? i18n.t('validation.pincodeRequired') : null;
+  if (!/^[1-9][0-9]{5}$/.test(value)) return i18n.t('validation.pincodeInvalid');
   return null;
 };
 
@@ -345,24 +355,22 @@ export const validatePincode = (pincode, { required = true } = {}) => {
 export const validateAddress = (data) => {
   const errors = {};
 
-  const houseErr = validateRequired(data.house_no, 'House / Flat number');
+  const houseErr = validateRequired(data.house_no, fieldLabel('House / Flat number'));
   if (houseErr) errors.house_no = houseErr;
 
-  const streetErr = validateRequired(data.street_area, 'Street / Road / Locality');
+  const streetErr = validateRequired(data.street_area, fieldLabel('Street / Road / Locality'));
   if (streetErr) errors.street_area = streetErr;
 
-  const zoneErr = validateRequired(data.area_zone, 'Area zone');
-  if (zoneErr) errors.area_zone = 'Please select the area zone';
+  const talukaErr = validateRequired(data.taluka, fieldLabel('Taluka'));
+  if (talukaErr) errors.taluka = talukaErr;
 
-  const cityErr = validateRequired(data.city, 'City / Town');
-  if (cityErr) errors.city = cityErr;
+  const villageErr = validateRequired(data.village, fieldLabel('Village'));
+  if (villageErr) errors.village = villageErr;
 
-  const stateErr = validateRequired(data.state, 'State');
-  if (stateErr) errors.state = stateErr;
+  // District and state are fixed to Bharuch / Gujarat and never entered by
+  // hand, so there is nothing to validate for them.
 
-  // Overseas addresses have no Indian PIN code to give.
-  const isOverseas = /overseas/i.test(data.area_zone || '');
-  const pinErr = validatePincode(data.pincode, { required: !isOverseas });
+  const pinErr = validatePincode(data.pincode);
   if (pinErr) errors.pincode = pinErr;
 
   return { isValid: Object.keys(errors).length === 0, errors };
@@ -372,9 +380,9 @@ export const validateAddress = (data) => {
  * Validate email format (simplified RFC 5322)
  */
 export const validateEmail = (email) => {
-  if (!email || !email.trim()) return 'Email address is required';
+  if (!email || !email.trim()) return i18n.t('validation.emailRequired');
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  if (!emailRegex.test(email.trim())) return 'Please enter a valid email address';
+  if (!emailRegex.test(email.trim())) return i18n.t('validation.emailInvalid');
   return null;
 };
 
@@ -382,10 +390,10 @@ export const validateEmail = (email) => {
  * Validate Indian mobile number (+91 XXXXX XXXXX or 10-digit)
  */
 export const validatePhone = (phone) => {
-  if (!phone || !phone.trim()) return 'Mobile number is required';
+  if (!phone || !phone.trim()) return i18n.t('validation.phoneRequired');
   const cleaned = phone.replace(/[\s\-()]/g, '');
   const phoneRegex = /^(\+91)?[6-9]\d{9}$/;
-  if (!phoneRegex.test(cleaned)) return 'Enter a valid Indian mobile number (e.g., +91 98200 12345)';
+  if (!phoneRegex.test(cleaned)) return i18n.t('validation.phoneInvalid');
   return null;
 };
 
@@ -393,11 +401,11 @@ export const validatePhone = (phone) => {
  * Validate password strength
  */
 export const validatePassword = (password) => {
-  if (!password) return 'Password is required';
-  if (password.length < 8) return 'Password must be at least 8 characters';
-  if (!/[A-Z]/.test(password)) return 'Must include at least one uppercase letter';
-  if (!/[0-9]/.test(password)) return 'Must include at least one number';
-  if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) return 'Must include at least one special character';
+  if (!password) return i18n.t('validation.passwordRequired');
+  if (password.length < 8) return i18n.t('validation.passwordMin');
+  if (!/[A-Z]/.test(password)) return i18n.t('validation.passwordUpper');
+  if (!/[0-9]/.test(password)) return i18n.t('validation.passwordNumber');
+  if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) return i18n.t('validation.passwordSpecial');
   return null;
 };
 
@@ -405,16 +413,17 @@ export const validatePassword = (password) => {
  * Validate password confirmation match
  */
 export const validateConfirmPassword = (password, confirmPassword) => {
-  if (!confirmPassword) return 'Please confirm your password';
-  if (password !== confirmPassword) return 'Passwords do not match';
+  if (!confirmPassword) return i18n.t('validation.confirmRequired');
+  if (password !== confirmPassword) return i18n.t('validation.passwordMismatch');
   return null;
 };
 
 /**
  * Validate required text field
  */
-export const validateRequired = (value, fieldName = 'This field') => {
-  if (!value || !String(value).trim()) return `${fieldName} is required`;
+export const validateRequired = (value, fieldName) => {
+  const label = fieldName || i18n.t('validation.thisField');
+  if (!value || !String(value).trim()) return i18n.t('validation.fieldRequired', { field: label });
   return null;
 };
 
@@ -422,10 +431,10 @@ export const validateRequired = (value, fieldName = 'This field') => {
  * Validate age (0-120)
  */
 export const validateAge = (age) => {
-  if (age === '' || age === null || age === undefined) return 'Age is required';
+  if (age === '' || age === null || age === undefined) return i18n.t('validation.ageRequired');
   const numAge = parseInt(age);
-  if (isNaN(numAge) || numAge < 0) return 'Age must be a positive number';
-  if (numAge > 120) return 'Please enter a valid age';
+  if (isNaN(numAge) || numAge < 0) return i18n.t('validation.agePositive');
+  if (numAge > 120) return i18n.t('validation.ageInvalid');
   return null;
 };
 
@@ -435,11 +444,11 @@ export const validateAge = (age) => {
 export const validateDOB = (dob) => {
   if (!dob) return null;
   const date = new Date(dob);
-  if (isNaN(date.getTime())) return 'Please enter a valid date';
-  if (date > new Date()) return 'Date of birth cannot be in the future';
+  if (isNaN(date.getTime())) return i18n.t('validation.dateInvalid');
+  if (date > new Date()) return i18n.t('validation.dobFuture');
   const hundredYearsAgo = new Date();
   hundredYearsAgo.setFullYear(hundredYearsAgo.getFullYear() - 120);
-  if (date < hundredYearsAgo) return 'Please enter a valid date of birth';
+  if (date < hundredYearsAgo) return i18n.t('validation.dobInvalid');
   return null;
 };
 

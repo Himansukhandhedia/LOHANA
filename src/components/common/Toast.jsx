@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 
 /**
@@ -6,6 +7,7 @@ import { AlertCircle, CheckCircle2, X } from 'lucide-react';
  * views can fire-and-forget a mutation and the user still learns it failed.
  */
 export const Toast = ({ toast, onDismiss }) => {
+  const { t } = useTranslation();
   if (!toast) return null;
 
   const isError = toast.type === 'error';
@@ -28,7 +30,7 @@ export const Toast = ({ toast, onDismiss }) => {
         <p className="text-sm font-medium flex-1 leading-snug">{toast.message}</p>
         <button
           onClick={onDismiss}
-          aria-label="Dismiss notification"
+          aria-label={t('toast.dismiss')}
           className="shrink-0 opacity-70 hover:opacity-100 transition"
         >
           <X className="w-4 h-4" />

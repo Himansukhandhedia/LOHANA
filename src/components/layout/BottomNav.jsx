@@ -1,20 +1,23 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { Newspaper, Calendar, BookOpen, UserCheck, Trophy } from 'lucide-react';
 
 export const BottomNav = () => {
+  const { t } = useTranslation();
   const { activeTab, setActiveTab, events, broadcasts, awardsHistory } = useAuth();
 
   const navItems = [
-    { id: 'home', label: 'Home', icon: Newspaper, badge: broadcasts.length },
-    { id: 'events', label: 'Events', icon: Calendar, badge: events.filter(e => e.is_active).length },
-    { id: 'awards', label: 'Awards', icon: Trophy, badge: awardsHistory.length },
-    { id: 'directory', label: 'Directory', icon: BookOpen, badge: null },
-    { id: 'profile', label: 'Household', icon: UserCheck, badge: null },
+    { id: 'home', label: t('tabs.home'), icon: Newspaper, badge: broadcasts.length },
+    { id: 'events', label: t('tabs.events'), icon: Calendar, badge: events.filter(e => e.is_active).length },
+    { id: 'awards', label: t('tabs.awards'), icon: Trophy, badge: awardsHistory.length },
+    { id: 'directory', label: t('tabs.directory'), icon: BookOpen, badge: null },
+    { id: 'profile', label: t('tabs.household'), icon: UserCheck, badge: null },
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/60 dark:border-slate-800/60 px-2 py-1 shadow-2xl">
+    // From `lg` up the sidebar takes over; two navigations at once is noise.
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/60 dark:border-slate-800/60 px-2 py-1 shadow-2xl">
       {/* Gradient top line accent */}
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent" />
 

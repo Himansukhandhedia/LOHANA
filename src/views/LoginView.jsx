@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { validateEmail } from '../lib/validators';
 import { COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
 import { auth } from '../lib/api';
+import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { Eye, EyeOff, LogIn, UserPlus, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail, CheckSquare, Square } from 'lucide-react';
 
 export const LoginView = ({ onLogin, onSwitchToRegister }) => {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -38,7 +41,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
     const emailErr = validateEmail(email);
     if (emailErr) newErrors.email = emailErr;
 
-    if (!password) newErrors.password = 'Password is required';
+    if (!password) newErrors.password = t('login.errorPasswordRequired');
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -59,7 +62,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
       // On success the auth listener swaps this screen out; no state update
       // here, the component is about to unmount.
     } catch (err) {
-      setErrors({ form: err.message || 'Sign in failed. Please try again.' });
+      setErrors({ form: err.message || t('login.errorFailed') });
       setIsLoading(false);
     }
   };
@@ -79,7 +82,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
       await auth.resetPassword(resetEmail);
       setResetSuccess(true);
     } catch (err) {
-      setResetError(err.message || 'Failed to send password reset email');
+      setResetError(err.message || t('reset.errorFailed'));
     } finally {
       setIsResetting(false);
     }
@@ -98,12 +101,18 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
       <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
+        {/* Language picker sits above the fold: a member has to be able to
+            switch before they can read anything else on this screen. */}
+        <div className="flex justify-end mb-3">
+          <LanguageSwitcher variant="dark" />
+        </div>
+
         {/* Logo & Brand */}
         <div className="text-center mb-8">
           <div className="w-28 h-28 mx-auto mb-4 bg-white/90 p-1.5 rounded-3xl ring-4 ring-amber-500/50 shadow-2xl flex items-center justify-center overflow-hidden">
             <img
               src={JALARAM_BAPA_IMAGE_URL}
-              alt="Pujya Sant Jalaram Bapa"
+              alt={t('alt.jalaramBapa')}
               onError={e => { e.target.onerror = null; e.target.src = '/images/jalaram_bapa.svg'; }}
               className="w-full h-full object-contain rounded-2xl"
               style={{ imageRendering: '-webkit-optimize-contrast' }}
@@ -112,12 +121,12 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           <h1 className="text-2xl font-black text-white tracking-tight uppercase">
             {COMMUNITY_NAME}
           </h1>
-          <p className="text-xs text-amber-400/90 mt-1 font-extrabold tracking-wider">
-            JAI JALARAM • MANAGEMENT & WELFARE PORTAL
+          <p className="text-xs text-amber-400/90 mt-1 font-extrabold tracking-wider uppercase">
+            {t('brand.tagline')}
           </p>
           <div className="flex items-center justify-center gap-2 mt-3">
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Shield className="w-3 h-3" /> VERIFIED COMMUNITY PORTAL
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase">
+              <Shield className="w-3 h-3" /> {t('brand.verified')}
             </span>
           </div>
         </div>
@@ -126,10 +135,10 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
         <div className="bg-white/5 backdrop-blur-2xl rounded-3xl border border-white/10 shadow-2xl p-7">
           <div className="mb-6">
             <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
-              <LogIn className="w-5 h-5 text-indigo-400" /> Member Sign In
+              <LogIn className="w-5 h-5 text-indigo-400" /> {t('login.title')}
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Enter your registered email address to access your household portal
+              {t('login.subtitle')}
             </p>
           </div>
 
@@ -148,12 +157,12 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
             {/* Email */}
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Email Address
+                {t('login.emailLabel')}
               </label>
               <input
                 type="email"
                 autoComplete="email"
-                placeholder="e.g. him.chemist@gmail.com"
+                placeholder={t('login.emailPlaceholder')}
                 value={email}
                 onChange={e => { setEmail(e.target.value); setErrors(prev => ({ ...prev, email: null })); }}
                 className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition ${
@@ -172,13 +181,13 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
             {/* Password */}
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Password
+                {t('login.passwordLabel')}
               </label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
-                  placeholder="Enter your password"
+                  placeholder={t('login.passwordPlaceholder')}
                   value={password}
                   onChange={e => { setPassword(e.target.value); setErrors(prev => ({ ...prev, password: null })); }}
                   className={`w-full px-4 py-3 pr-12 rounded-xl bg-white/5 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition ${
@@ -216,7 +225,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                 ) : (
                   <Square className="w-4 h-4 text-slate-500 shrink-0" />
                 )}
-                <span className="font-semibold">Remember my email</span>
+                <span className="font-semibold">{t('login.rememberEmail')}</span>
               </label>
 
               <button
@@ -224,7 +233,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                 onClick={openForgotModal}
                 className="text-indigo-400 hover:text-indigo-300 font-semibold transition"
               >
-                Forgot Password?
+                {t('login.forgotPassword')}
               </button>
             </div>
 
@@ -238,7 +247,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  <LogIn className="w-4 h-4" /> Sign In to Community
+                  <LogIn className="w-4 h-4" /> {t('login.submit')}
                 </>
               )}
             </button>
@@ -247,20 +256,20 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           {/* Register Link */}
           <div className="mt-6 pt-5 border-t border-white/10 text-center">
             <p className="text-xs text-slate-400">
-              Not registered yet?
+              {t('login.notRegistered')}
             </p>
             <button
               onClick={onSwitchToRegister}
               className="mt-2 text-sm font-bold text-indigo-400 hover:text-indigo-300 flex items-center justify-center gap-1.5 transition mx-auto"
             >
-              <UserPlus className="w-4 h-4" /> Register Household Account
+              <UserPlus className="w-4 h-4" /> {t('login.registerCta')}
             </button>
           </div>
         </div>
 
         {/* Footer */}
         <p className="text-center text-[11px] text-slate-600 mt-6">
-          © 2026 {COMMUNITY_NAME}. All rights reserved.
+          {t('footer.rights', { community: COMMUNITY_NAME })}
         </p>
       </div>
 
@@ -270,7 +279,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700">
               <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-2">
-                <KeyRound className="w-5 h-5 text-indigo-500" /> Reset Password
+                <KeyRound className="w-5 h-5 text-indigo-500" /> {t('reset.title')}
               </h3>
               <button
                 onClick={() => setShowForgotModal(false)}
@@ -284,19 +293,19 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
               {!resetSuccess ? (
                 <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Enter your registered email address below. We will send password reset instructions to your email inbox.
+                    {t('reset.intro')}
                   </p>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Email Address *
+                      {t('reset.emailLabel')}
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                       <input
                         type="email"
                         required
-                        placeholder="your.email@example.com"
+                        placeholder={t('reset.emailPlaceholder')}
                         value={resetEmail}
                         onChange={e => { setResetEmail(e.target.value); setResetError(null); }}
                         className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
@@ -317,7 +326,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                       onClick={() => setShowForgotModal(false)}
                       className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                     <button
                       type="submit"
@@ -327,7 +336,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                       {isResetting ? (
                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                       ) : (
-                        'Send Reset Link'
+                        t('reset.send')
                       )}
                     </button>
                   </div>
@@ -338,16 +347,22 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
                     <CheckCircle2 className="w-10 h-10" />
                   </div>
                   <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
-                    Password Reset Link Sent!
+                    {t('reset.sentTitle')}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    We have sent a secure password reset link to <strong className="text-indigo-600 dark:text-indigo-400">{resetEmail}</strong>.
+                    <Trans
+                      i18nKey="reset.sentBody"
+                      values={{ email: resetEmail }}
+                      components={{
+                        1: <strong className="text-indigo-600 dark:text-indigo-400" />,
+                      }}
+                    />
                   </p>
                   <button
                     onClick={() => setShowForgotModal(false)}
                     className="w-full py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition"
                   >
-                    Back to Login
+                    {t('reset.back')}
                   </button>
                 </div>
               )}

@@ -1,16 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { BarChart3, Users, Home, Calendar, GraduationCap, MapPin, Heart, Droplets, PieChart, ShieldAlert, Award, FileSpreadsheet } from 'lucide-react';
 
 export const AdminDashboardView = () => {
+  const { t } = useTranslation();
   const { allFamilyMembers, allFamilies, broadcasts, events, rsvps, registrationRequests, currentRole, setActiveTab } = useAuth();
 
   if (!['super_admin', 'admin'].includes(currentRole)) {
     return (
       <div className="text-center py-16">
         <ShieldAlert className="w-12 h-12 mx-auto text-slate-400 mb-3" />
-        <h3 className="font-bold text-slate-600 dark:text-slate-300">Access Restricted</h3>
-        <p className="text-sm text-slate-500 mt-1">Only administrators can access the Executive Analytics Dashboard.</p>
+        <h3 className="font-bold text-slate-600 dark:text-slate-300">{t('adminDash.restricted')}</h3>
+        <p className="text-sm text-slate-500 mt-1">{t('adminDash.restrictedBody')}</p>
       </div>
     );
   }
@@ -64,13 +66,13 @@ export const AdminDashboardView = () => {
       <div className="bg-gradient-to-r from-indigo-900 via-violet-900 to-slate-900 rounded-3xl p-5 text-white shadow-xl flex items-center justify-between">
         <div>
           <span className="bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md">
-            Executive Control Center
+            {t('adminDash.badge')}
           </span>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 flex items-center gap-2">
-            <BarChart3 className="w-6 h-6 text-indigo-400" /> Community Analytics Dashboard
+            <BarChart3 className="w-6 h-6 text-indigo-400" /> {t('adminDash.title')}
           </h2>
           <p className="text-xs sm:text-sm text-indigo-200 mt-1">
-            Real-time demographic statistics, age/gender distributions, and event headcounts.
+            {t('adminDash.subtitle')}
           </p>
         </div>
 
@@ -79,7 +81,7 @@ export const AdminDashboardView = () => {
           className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-2 shrink-0 transition hover:scale-105 active:scale-95 border border-indigo-400/30"
         >
           <FileSpreadsheet className="w-4 h-4" />
-          <span className="hidden sm:inline">Reports & Excel Export</span>
+          <span className="hidden sm:inline">{t('adminDash.reportsExport')}</span>
         </button>
       </div>
 
@@ -87,38 +89,38 @@ export const AdminDashboardView = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Total Households</span>
+            <span className="text-xs font-semibold">{t('adminDash.totalHouseholds')}</span>
             <Home className="w-4 h-4 text-indigo-500" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">{totalFamilies}</div>
-          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Registered Families</span>
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">{t('adminDash.registeredFamilies')}</span>
         </div>
 
         <div className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Total Population</span>
+            <span className="text-xs font-semibold">{t('adminDash.totalPopulation')}</span>
             <Users className="w-4 h-4 text-violet-500" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">{totalMembers}</div>
-          <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">Family Members</span>
+          <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">{t('adminDash.familyMembers')}</span>
         </div>
 
         <div className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Confirmed RSVPs</span>
+            <span className="text-xs font-semibold">{t('adminDash.confirmedRsvps')}</span>
             <Calendar className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">{totalHeadcountConfirmed}</div>
-          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Event Attendees</span>
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">{t('adminDash.eventAttendees')}</span>
         </div>
 
         <div className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Pending Approval</span>
+            <span className="text-xs font-semibold">{t('adminDash.pendingApproval')}</span>
             <ShieldAlert className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-2xl font-black text-amber-600 dark:text-amber-400">{pendingRequestsCount}</div>
-          <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">Registration Queue</span>
+          <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">{t('adminDash.registrationQueue')}</span>
         </div>
       </div>
 
@@ -161,22 +163,22 @@ export const AdminDashboardView = () => {
             <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-2">
               <PieChart className="w-4 h-4 text-violet-500" /> Gender & Marital Demographics
             </h3>
-            <span className="text-xs text-slate-400 font-medium">Household Roster</span>
+            <span className="text-xs text-slate-400 font-medium">{t('adminDash.householdRoster')}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl border border-indigo-100 dark:border-indigo-800/40 text-center">
-              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Male</span>
+              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{t('adminDash.male')}</span>
               <span className="text-xl font-extrabold text-indigo-950 dark:text-indigo-200 block mt-0.5">{genderCounts.Male}</span>
             </div>
             <div className="p-3 bg-pink-50 dark:bg-pink-950/40 rounded-2xl border border-pink-100 dark:border-pink-800/40 text-center">
-              <span className="text-xs font-bold text-pink-600 dark:text-pink-400">Female</span>
+              <span className="text-xs font-bold text-pink-600 dark:text-pink-400">{t('adminDash.female')}</span>
               <span className="text-xl font-extrabold text-pink-950 dark:text-pink-200 block mt-0.5">{genderCounts.Female}</span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Marital Status</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">{t('adminDash.maritalStatus')}</span>
             {Object.entries(maritalCounts).map(([status, count]) => {
               const pct = totalMembers ? Math.round((count / totalMembers) * 100) : 0;
               return (
