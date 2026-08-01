@@ -302,10 +302,10 @@
     },
     "household": {
       "heading": "उपनाम एवं परिवार",
-      "otherSurname": "अन्य उपनाम लिखें",
-      "otherSurnamePlaceholder": "उदा. अन्य उपनाम",
       "identifier": "परिवार की पहचान",
-      "identifierPlaceholder": "उदा. राजेश ठक्कर परिवार"
+      "identifierPlaceholder": "उदा. राजेश ठक्कर परिवार",
+      "surname": "उपनाम",
+      "surnamePlaceholder": "उदा. ठक्कर, आणदकट, खीमाणी…"
     },
     "address": {
       "heading": "निवास का पता",

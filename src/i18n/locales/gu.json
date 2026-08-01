@@ -302,10 +302,10 @@
     },
     "household": {
       "heading": "અટક અને ઘર",
-      "otherSurname": "અન્ય અટક લખો",
-      "otherSurnamePlaceholder": "દા.ત. અન્ય અટક",
       "identifier": "ઘરની ઓળખ",
-      "identifierPlaceholder": "દા.ત. રાજેશ ઠક્કર પરિવાર"
+      "identifierPlaceholder": "દા.ત. રાજેશ ઠક્કર પરિવાર",
+      "surname": "અટક",
+      "surnamePlaceholder": "દા.ત. ઠક્કર, આણદકટ, ખીમાણી…"
     },
     "address": {
       "heading": "રહેઠાણનું સરનામું",

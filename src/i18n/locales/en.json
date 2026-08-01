@@ -302,10 +302,10 @@
     },
     "household": {
       "heading": "Surname & Household",
-      "otherSurname": "Enter Other Surname",
-      "otherSurnamePlaceholder": "e.g. Custom Surname",
       "identifier": "Household Identifier",
-      "identifierPlaceholder": "e.g. Rajesh Thakkar Household"
+      "identifierPlaceholder": "e.g. Rajesh Thakkar Household",
+      "surname": "Surname",
+      "surnamePlaceholder": "e.g. Thakkar, Anadkat, Khimani…"
     },
     "address": {
       "heading": "Residential Address",

@@ -80,8 +80,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     phone: '',
     password: '',
     confirm_password: '',
-    surname: 'Khandhedia',
-    custom_surname: '',
+    surname: '',
     family_name: '',
     // Address, in parts. `address` is composed from these on submit.
     house_no: '',
@@ -108,8 +107,8 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
 
       // Suggest a household identifier from the head's name and surname,
       // but never clobber one the user has typed themselves.
-      if (!householdNameEdited && ['surname', 'custom_surname', 'full_name'].includes(field)) {
-        const activeSurname = nextData.surname === 'Other' ? nextData.custom_surname : nextData.surname;
+      if (!householdNameEdited && ['surname', 'full_name'].includes(field)) {
+        const activeSurname = nextData.surname.trim();
         if (nextData.full_name && activeSurname) {
           nextData.family_name = `${nextData.full_name} (${activeSurname} Household)`;
         }
@@ -138,10 +137,8 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     }
 
     if (step === 1) {
-      if (formData.surname === 'Other') {
-        const customErr = validateRequired(formData.custom_surname, fieldLabel('Surname'));
-        if (customErr) newErrors.custom_surname = customErr;
-      }
+      const surnameErr = validateRequired(formData.surname, fieldLabel('Surname'));
+      if (surnameErr) newErrors.surname = surnameErr;
       const famErr = validateRequired(formData.family_name, fieldLabel('Household identifier'));
       if (famErr) newErrors.family_name = famErr;
     }
@@ -225,7 +222,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">{t('register.submitted.surname')}</span>
-              <span className="text-white font-semibold">{formData.surname === 'Other' ? formData.custom_surname : formData.surname}</span>
+              <span className="text-white font-semibold">{formData.surname}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">{t('register.submitted.household')}</span>
@@ -374,32 +371,36 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                 <h2 className="text-lg font-extrabold text-white">{t('register.household.heading')}</h2>
               </div>
 
-              {/* Surname Dropdown */}
+              {/* Free text, not a picker. No fixed list can hold every Lohana
+                  surname or every accepted spelling of one, and a member whose
+                  name is missing must never be stuck. The community names are
+                  offered as suggestions only — anything typed is accepted. */}
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                  Community Surname *
+                  {t('register.household.surname')} <span className="text-rose-400">*</span>
                 </label>
-                <select
+                <input
+                  type="text"
+                  list="community-surnames"
+                  autoComplete="family-name"
+                  placeholder={t('register.household.surnamePlaceholder')}
                   value={formData.surname}
                   onChange={e => update('surname', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                >
-                  {COMMUNITY_SURNAMES.map(s => (
-                    <option key={s} value={s} className="bg-slate-900 text-white">{s}</option>
-                  ))}
-                </select>
-              </div>
-
-              {formData.surname === 'Other' && (
-                <InputField
-                  label={t('register.household.otherSurname')}
-                  field="custom_surname"
-                  placeholder={t('register.household.otherSurnamePlaceholder')}
-                  value={formData.custom_surname}
-                  onChange={update}
-                  error={errors.custom_surname}
+                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition ${
+                    errors.surname
+                      ? 'border-rose-500 focus:ring-rose-500/40'
+                      : 'border-white/10 focus:ring-indigo-500/40 focus:border-indigo-500/40'
+                  }`}
                 />
-              )}
+                <datalist id="community-surnames">
+                  {COMMUNITY_SURNAMES.map(s => <option key={s} value={s} />)}
+                </datalist>
+                {errors.surname && (
+                  <p className="text-xs text-rose-400 mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> {errors.surname}
+                  </p>
+                )}
+              </div>
 
               {/* Household Identifier */}
               <InputField
@@ -597,7 +598,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
                   [t('register.review.familyHead'), formData.full_name],
                   [t('register.review.email'), formData.email],
                   [t('register.review.mobile'), formData.phone],
-                  [t('register.review.surname'), formData.surname === 'Other' ? formData.custom_surname : formData.surname],
+                  [t('register.review.surname'), formData.surname],
                   [t('register.review.householdName'), formData.family_name],
                   [t('register.review.taluka'), formData.taluka],
                   [t('register.review.village'), formData.village],
