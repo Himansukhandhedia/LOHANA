@@ -522,7 +522,13 @@
     "achievementsPlaceholder": "शैक्षणिक, खेल या करियर की उपलब्धियाँ…",
     "delete": "हटाएँ",
     "headOnly": "केवल परिवार मुखिया ही यह प्रविष्टि संपादित कर सकते हैं",
-    "hasOwnLogin": "इस सदस्य का अपना लॉगिन है"
+    "hasOwnLogin": "इस सदस्य का अपना लॉगिन है",
+    "anniversary": "विवाह वर्षगाँठ",
+    "anniversaryHint": "आपकी वर्षगाँठ पर समाज को दिखेगा, ताकि सदस्य शुभकामनाएँ भेज सकें.",
+    "age": "आयु",
+    "relationship": "संबंध",
+    "eduSection": "शैक्षणिक योग्यता",
+    "occSection": "व्यवसाय"
   },
   "reports": {
     "badge": "डेटा निर्यात एवं ऑडिट केंद्र",
@@ -597,6 +603,39 @@
     "eventCreated": "कार्यक्रम बना।",
     "rsvpRecorded": "आपकी प्रतिक्रिया दर्ज हो गई है।",
     "directoryAdded": "निर्देशिका प्रविष्टि जुड़ी।",
-    "directoryDeleted": "निर्देशिका प्रविष्टि हटाई गई।"
+    "directoryDeleted": "निर्देशिका प्रविष्टि हटाई गई।",
+    "photoAdded": "फ़ोटोग्राफ़ जोड़ा गया।",
+    "photoRemoved": "फ़ोटोग्राफ़ हटाया गया।"
+  },
+  "celebrations": {
+    "todayHeading": "आज का उत्सव",
+    "upcomingHeading": "आने वाले ({{count}})",
+    "birthday": "जन्मदिन",
+    "anniversary": "विवाह वर्षगाँठ",
+    "turningAge": "{{count}} वर्ष पूर्ण",
+    "anniversaryYears": "वैवाहिक जीवन के {{count}} वर्ष",
+    "tomorrow": "कल",
+    "inDays": "{{count}} दिनों में",
+    "sendWishes": "शुभकामनाएँ भेजें",
+    "wished": "शुभकामनाएँ भेजीं",
+    "wishCount": "{{count}} शुभकामनाएँ"
+  },
+  "ribbon": {
+    "label": "ताज़ा समाचार"
+  },
+  "gallery": {
+    "heading": "समाज गैलरी",
+    "add": "फ़ोटो जोड़ें",
+    "addTitle": "फ़ोटोग्राफ़ जोड़ें",
+    "empty": "अभी कोई फ़ोटोग्राफ़ नहीं है।",
+    "chooseFile": "फ़ोटोग्राफ़ चुनें",
+    "orUrl": "या इमेज URL पेस्ट करें",
+    "caption": "कैप्शन (वैकल्पिक)",
+    "captionPlaceholder": "उदा. दिवाली स्नेहमिलन 2026",
+    "remove": "फ़ोटोग्राफ़ हटाएँ",
+    "needImage": "फ़ोटोग्राफ़ चुनें या इमेज URL पेस्ट करें।"
+  },
+  "wishes": {
+    "received": "{{count}} सदस्यों ने शुभकामनाएँ दीं"
   }
 }

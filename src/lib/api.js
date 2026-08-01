@@ -230,6 +230,152 @@ export const listAllFamilyMembers = async () =>
   );
 
 /**
+ * Names and dates for the celebrations feed — every household, not just your
+ * own, since the point is wishing the wider samaj.
+ *
+ * Deliberately narrow: only the four columns the feed renders. Every approved
+ * member can read this, so it must not carry mobile numbers, income brackets
+ * or anything else the directory keeps behind a household boundary. Photos are
+ * skipped too — signing a URL per member would be a needless round trip for a
+ * list that is mostly empty on any given day.
+ */
+export const listCelebrationDates = () =>
+  unwrap(
+    supabase
+      .from('family_members')
+      .select('id, full_name, date_of_birth, wedding_anniversary')
+      .or('date_of_birth.not.is.null,wedding_anniversary.not.is.null'),
+    'load celebrations'
+  );
+
+// ==========================================
+// WISHES
+// ==========================================
+
+export const GALLERY_BUCKET = 'gallery';
+
+/**
+ * Every wish for the current occasion year, community-wide.
+ *
+ * Loaded whole rather than per-member: the celebrations feed needs a count
+ * for each name it renders, and one small query beats a dozen.
+ */
+export const listWishes = (year = new Date().getFullYear()) =>
+  unwrap(
+    supabase
+      .from('member_wishes')
+      .select('id, member_id, from_user_id, occasion, occasion_year, created_at')
+      .eq('occasion_year', year),
+    'load wishes'
+  );
+
+/**
+ * Record one wish. The database enforces one per person, per occasion, per
+ * year; a second attempt trips the unique constraint, which is treated as
+ * success rather than an error — the wish this member wanted to send exists.
+ */
+export const sendWish = async ({ memberId, occasion, year = new Date().getFullYear() }) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error(i18n.t('messages.noPermission'));
+
+  const { data, error } = await supabase
+    .from('member_wishes')
+    .insert({
+      member_id: memberId,
+      from_user_id: user.id,
+      occasion,
+      occasion_year: year,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    if (error.code === '23505') return null; // already wished — not a failure
+    throw new Error(friendlyMessage(error, 'send your wishes'));
+  }
+  return data;
+};
+
+// ==========================================
+// PHOTO GALLERY
+// ==========================================
+
+/** Signs uploaded gallery objects; rows carrying an external URL pass through. */
+const withSignedGallery = async (photos) => {
+  const paths = [...new Set((photos || []).map(p => p.photo_path).filter(Boolean))];
+  if (!paths.length) return photos || [];
+
+  const { data, error } = await supabase.storage
+    .from(GALLERY_BUCKET)
+    .createSignedUrls(paths, PHOTO_URL_TTL_SECONDS);
+
+  if (error) return photos;
+
+  const urlByPath = new Map(
+    (data || []).filter(e => e.signedUrl).map(e => [e.path, e.signedUrl])
+  );
+
+  return photos.map(p =>
+    p.photo_path && urlByPath.has(p.photo_path)
+      ? { ...p, display_url: urlByPath.get(p.photo_path) }
+      : { ...p, display_url: p.image_url }
+  );
+};
+
+export const listGalleryPhotos = async () =>
+  withSignedGallery(
+    await unwrap(
+      supabase
+        .from('gallery_photos')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false }),
+      'load the gallery'
+    )
+  );
+
+export const uploadGalleryPhoto = async (file) => {
+  if (!file.type?.startsWith('image/')) throw new Error(i18n.t('messages.notImage'));
+  if (file.size > 5 * 1024 * 1024) throw new Error(i18n.t('messages.imageTooBig'));
+
+  const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `${crypto.randomUUID()}.${extension}`;
+
+  const { error } = await supabase.storage
+    .from(GALLERY_BUCKET)
+    .upload(path, file, { cacheControl: '3600', upsert: false });
+  if (error) throw new Error(friendlyMessage(error, 'upload this photograph'));
+
+  const { data, error: signError } = await supabase.storage
+    .from(GALLERY_BUCKET)
+    .createSignedUrl(path, PHOTO_URL_TTL_SECONDS);
+  if (signError) throw new Error(friendlyMessage(signError, 'display this photograph'));
+
+  return { path, previewUrl: data.signedUrl };
+};
+
+export const createGalleryPhoto = async (photo) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  return unwrap(
+    supabase
+      .from('gallery_photos')
+      .insert({ ...nullifyEmpty(photo), created_by: user?.id ?? null })
+      .select()
+      .single(),
+    'add this photograph'
+  );
+};
+
+export const deleteGalleryPhoto = async (id, photoPath) => {
+  // Row first: an orphaned object is harmless, a row pointing at a deleted
+  // object renders as a broken image for every member.
+  await unwrap(supabase.from('gallery_photos').delete().eq('id', id), 'remove this photograph');
+  if (photoPath) {
+    await supabase.storage.from(GALLERY_BUCKET).remove([photoPath]);
+  }
+};
+
+/**
  * Uploads a photograph into the household's folder. The path prefix is not
  * cosmetic — the storage policies key on it to decide who may write here.
  */

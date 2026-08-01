@@ -522,7 +522,13 @@
     "achievementsPlaceholder": "Academic, sports, or career achievements…",
     "delete": "Delete",
     "headOnly": "Only the household head can edit this entry",
-    "hasOwnLogin": "This member has their own login"
+    "hasOwnLogin": "This member has their own login",
+    "anniversary": "Wedding Anniversary",
+    "anniversaryHint": "Shown to the samaj on your anniversary so members can send wishes.",
+    "age": "Age",
+    "relationship": "Relationship",
+    "eduSection": "Educational Qualification",
+    "occSection": "Occupation"
   },
   "reports": {
     "badge": "Data Export & Audit Center",
@@ -597,6 +603,39 @@
     "eventCreated": "Event created.",
     "rsvpRecorded": "Your response has been recorded.",
     "directoryAdded": "Directory entry added.",
-    "directoryDeleted": "Directory entry deleted."
+    "directoryDeleted": "Directory entry deleted.",
+    "photoAdded": "Photograph added.",
+    "photoRemoved": "Photograph removed."
+  },
+  "celebrations": {
+    "todayHeading": "Celebrating today",
+    "upcomingHeading": "Coming up ({{count}})",
+    "birthday": "Birthday",
+    "anniversary": "Wedding anniversary",
+    "turningAge": "Turning {{count}}",
+    "anniversaryYears": "{{count}} years of marriage",
+    "tomorrow": "Tomorrow",
+    "inDays": "In {{count}} days",
+    "sendWishes": "Send Wishes",
+    "wished": "Wished",
+    "wishCount": "{{count}} wished"
+  },
+  "ribbon": {
+    "label": "Latest news"
+  },
+  "gallery": {
+    "heading": "Community Gallery",
+    "add": "Add photo",
+    "addTitle": "Add a photograph",
+    "empty": "No photographs yet.",
+    "chooseFile": "Choose a photograph",
+    "orUrl": "Or paste an image URL",
+    "caption": "Caption (optional)",
+    "captionPlaceholder": "e.g. Diwali Snehmilan 2026",
+    "remove": "Remove photograph",
+    "needImage": "Choose a photograph or paste an image URL."
+  },
+  "wishes": {
+    "received": "{{count}} members wished"
   }
 }

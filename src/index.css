@@ -74,6 +74,21 @@
   }
   .animate-pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
 
+  /* News ribbon: one track scrolls a full width, the duplicate behind it makes
+     the loop seamless. Pauses on hover so a headline can actually be clicked. */
+  @keyframes ribbon {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-100%); }
+  }
+  .animate-ribbon { animation: ribbon 40s linear infinite; }
+  .group:hover .animate-ribbon,
+  .animate-ribbon:hover { animation-play-state: paused; }
+
+  /* Respect a reduced-motion preference: show the headlines, stop the motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-ribbon { animation: none; }
+  }
+
   /* Float animation */
   @keyframes float {
     0%, 100% { transform: translateY(0px); }

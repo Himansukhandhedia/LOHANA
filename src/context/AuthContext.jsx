@@ -21,6 +21,9 @@ const EMPTY_DATA = {
   registeredUsers: [],
   allFamilies: [],
   allFamilyMembers: [],
+  celebrationDates: [],
+  wishes: [],
+  galleryPhotos: [],
   allAwards: [],
 };
 
@@ -178,6 +181,9 @@ export const AuthProvider = ({ children }) => {
         registrationRequests,
         allFamilies,
         allFamilyMembers,
+        celebrationDates,
+        wishes,
+        galleryPhotos,
       ] = await Promise.all([
         familyId ? api.getFamily(familyId) : Promise.resolve(null),
         familyId ? api.listFamilyMembers(familyId) : Promise.resolve([]),
@@ -192,6 +198,11 @@ export const AuthProvider = ({ children }) => {
         isAdmin ? api.listRegistrationRequests() : Promise.resolve([]),
         isAdmin ? api.listFamilies() : Promise.resolve([]),
         isAdmin ? api.listAllFamilyMembers() : Promise.resolve([]),
+        // Every approved member sees the whole samaj here, not just their own
+        // household — wishing people is the entire point of the feature.
+        api.listCelebrationDates(),
+        api.listWishes(),
+        api.listGalleryPhotos(),
       ]);
 
       setData({
@@ -209,6 +220,9 @@ export const AuthProvider = ({ children }) => {
         registrationRequests: registrationRequests || [],
         allFamilies: allFamilies || [],
         allFamilyMembers: allFamilyMembers || [],
+        celebrationDates: celebrationDates || [],
+        wishes: wishes || [],
+        galleryPhotos: galleryPhotos || [],
       });
     } catch (err) {
       setDataError(err.message);
@@ -393,6 +407,32 @@ export const AuthProvider = ({ children }) => {
   // ------------------------------------------
   // BROADCASTS
   // ------------------------------------------
+  // ------------------------------------------
+  // WISHES & GALLERY
+  // ------------------------------------------
+
+  /**
+   * A wish is fire-and-forget from the member's point of view: the button
+   * flips to "wished" the moment it succeeds. No toast — a celebration feed
+   * with a dozen names would otherwise fire a dozen banners.
+   */
+  const sendWish = useCallback(
+    (memberId, occasion) => mutate(() => api.sendWish({ memberId, occasion })),
+    [mutate]
+  );
+
+  const addGalleryPhoto = useCallback(
+    (photo) => mutate(() => api.createGalleryPhoto(photo), i18n.t('messages.photoAdded')),
+    [mutate]
+  );
+
+  const removeGalleryPhoto = useCallback(
+    (id, photoPath) => mutate(() => api.deleteGalleryPhoto(id, photoPath), i18n.t('messages.photoRemoved')),
+    [mutate]
+  );
+
+  const uploadGalleryImage = useCallback((file) => api.uploadGalleryPhoto(file), []);
+
   const createBroadcast = useCallback(
     (broadcastData) => mutate(() => api.createBroadcast(broadcastData, currentUser), i18n.t('messages.broadcastPosted')),
     [currentUser, mutate]
@@ -553,6 +593,14 @@ export const AuthProvider = ({ children }) => {
       // Community-wide datasets (admin reporting)
       allFamilies: data.allFamilies,
       allFamilyMembers: data.allFamilyMembers,
+      // Names + dates only, community-wide, for the celebrations feed.
+      celebrationDates: data.celebrationDates,
+      wishes: data.wishes,
+      sendWish,
+      galleryPhotos: data.galleryPhotos,
+      addGalleryPhoto,
+      removeGalleryPhoto,
+      uploadGalleryImage,
     }),
     [
       isAuthenticated, accountStatus, authLoading, session, authScreen, login, logout, register,
@@ -561,6 +609,7 @@ export const AuthProvider = ({ children }) => {
       reloadProfile, reloadingProfile, toast, uploadMemberPhoto, isHouseholdHead,
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
       deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,
+      sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
       createEvent, submitRSVP, addDirectoryItem, deleteDirectoryItem,
     ]
   );

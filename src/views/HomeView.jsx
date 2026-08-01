@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { CelebrationsCard } from '../components/common/CelebrationsCard';
+import { NewsRibbon } from '../components/common/NewsRibbon';
+import { PhotoGallery } from '../components/common/PhotoGallery';
 import { RoleBadge } from '../components/common/RoleBadge';
 import { Megaphone, Plus, Pin, Trophy, Sparkles, HeartHandshake, AlertCircle, Trash2, Image, Filter, X } from 'lucide-react';
 
@@ -60,6 +63,14 @@ export const HomeView = () => {
 
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
+
+      {/* Scrolling headlines; clicking one jumps to it in the feed below. */}
+      <NewsRibbon />
+
+      {/* Renders nothing when there is nothing to celebrate today or soon. */}
+      <CelebrationsCard />
+
+      <PhotoGallery />
       
       {/* Top Banner & Action */}
       <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
@@ -115,7 +126,8 @@ export const HomeView = () => {
         {filteredBroadcasts.map(item => (
           <article
             key={item.id}
-            className="bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition duration-200"
+            id={`broadcast-${item.id}`}
+            className="bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition duration-200 scroll-mt-24"
           >
             {item.image_url && (
               <div className="relative h-48 sm:h-56 w-full overflow-hidden bg-slate-900">

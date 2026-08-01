@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/common/RoleBadge';
 import { DeclarationModal } from '../components/common/DeclarationModal';
+import { MemberWishes } from '../components/common/MemberWishes';
 import {
   validateFamilyMemberForm,
   calculateAge,
@@ -12,6 +13,7 @@ import {
   EDUCATION_LEVELS,
   OCCUPATION_CATEGORIES,
   RELATION_OPTIONS,
+  optionLabel,
 } from '../lib/validators';
 import { DEFAULT_AVATAR_URL } from '../lib/supabase';
 import { Home, Users, Plus, Award, GraduationCap, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock } from 'lucide-react';
@@ -24,6 +26,7 @@ const EMPTY_FORM = {
   blood_group: '',
   relation: RELATION_OPTIONS[2], // Son
   marital_status: 'single',
+  wedding_anniversary: '',
   occupation_category: '',
   occupation: '',
   workplace: '',
@@ -41,7 +44,7 @@ const EMPTY_FORM = {
 };
 
 export const ProfileView = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     currentUser, family, familyMembers, awardsHistory, currentRole, isHouseholdHead,
     addFamilyMember, updateFamilyMember, deleteFamilyMember, uploadMemberPhoto, setActiveTab,
@@ -82,6 +85,7 @@ export const ProfileView = () => {
       blood_group: mem.blood_group || '',
       relation: mem.relation || RELATION_OPTIONS[2],
       marital_status: mem.marital_status || 'single',
+      wedding_anniversary: mem.wedding_anniversary || '',
       occupation_category: mem.occupation_category || '',
       occupation: mem.occupation || '',
       workplace: mem.workplace || '',
@@ -147,6 +151,9 @@ export const ProfileView = () => {
       blood_group: form.blood_group,
       relation: form.relation,
       marital_status: form.marital_status,
+      // Cleared when the member is no longer recorded as married, so a stale
+      // date cannot keep surfacing in the celebrations feed.
+      wedding_anniversary: form.marital_status === 'married' ? form.wedding_anniversary : null,
       occupation_category: form.occupation_category,
       occupation: form.occupation,
       workplace: form.workplace,
@@ -362,9 +369,16 @@ export const ProfileView = () => {
                 {member.date_of_birth && (
                   <div className="flex items-start gap-2">
                     <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                    <span>DOB: {new Date(member.date_of_birth).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                    <span>{t('profile.dob')}: {new Date(`${String(member.date_of_birth).slice(0, 10)}T00:00:00`).toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   </div>
                 )}
+                {member.wedding_anniversary && (
+                  <div className="flex items-start gap-2">
+                    <Heart className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                    <span>{t('profile.anniversary')}: {new Date(`${String(member.wedding_anniversary).slice(0, 10)}T00:00:00`).toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                  </div>
+                )}
+                <MemberWishes memberId={member.id} />
                 {member.mobile_number && (
                   <div className="flex items-start gap-2">
                     <Phone className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
@@ -461,7 +475,7 @@ export const ProfileView = () => {
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Age *</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.age')} *</label>
                   <input type="number" required min="0" placeholder={t('profile.agePlaceholder')} value={form.age} onChange={e => set('age', e.target.value)}
                     className={`w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.age ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700'}`} />
                 </div>
@@ -479,11 +493,12 @@ export const ProfileView = () => {
               {/* Relation Dropdown + Marital + Blood */}
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Relationship *</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.relationship')} *</label>
                   <select value={form.relation} onChange={e => set('relation', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    {/* Value stays English so the directory and exports keep one vocabulary. */}
                     {RELATION_OPTIONS.map(r => (
-                      <option key={r} value={r}>{r}</option>
+                      <option key={r} value={r}>{optionLabel('relation', r)}</option>
                     ))}
                   </select>
                 </div>
@@ -507,10 +522,28 @@ export const ProfileView = () => {
                 </div>
               </div>
 
+              {/* Only asked of married members — the celebrations feed reads it. */}
+              {form.marital_status === 'married' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {t('profile.anniversary')}
+                  </label>
+                  <input
+                    type="date"
+                    value={form.wedding_anniversary}
+                    onChange={e => set('wedding_anniversary', e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                    {t('profile.anniversaryHint')}
+                  </p>
+                </div>
+              )}
+
               {/* Education — level narrows the degree, degree narrows the subject */}
               <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
                 <legend className="px-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <GraduationCap className="w-3.5 h-3.5 text-blue-500" /> Educational Qualification
+                  <GraduationCap className="w-3.5 h-3.5 text-blue-500" /> {t('profile.eduSection')}
                 </legend>
 
                 <div>
@@ -519,7 +552,7 @@ export const ProfileView = () => {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="">{t('profile.selectLevel')}</option>
                     {EDUCATION_LEVELS.map(level => (
-                      <option key={level} value={level}>{level}</option>
+                      <option key={level} value={level}>{optionLabel('educationLevel', level)}</option>
                     ))}
                   </select>
                 </div>
@@ -567,7 +600,7 @@ export const ProfileView = () => {
               {/* Occupation */}
               <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
                 <legend className="px-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <Briefcase className="w-3.5 h-3.5 text-indigo-500" /> Occupation
+                  <Briefcase className="w-3.5 h-3.5 text-indigo-500" /> {t('profile.occSection')}
                 </legend>
 
                 <div>
@@ -576,7 +609,7 @@ export const ProfileView = () => {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="">{t('profile.selectCategory')}</option>
                     {OCCUPATION_CATEGORIES.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
+                      <option key={cat} value={cat}>{optionLabel('occupation', cat)}</option>
                     ))}
                   </select>
                 </div>

@@ -522,7 +522,13 @@
     "achievementsPlaceholder": "શૈક્ષણિક, રમતગમત કે કારકિર્દીની સિદ્ધિઓ…",
     "delete": "કાઢી નાખો",
     "headOnly": "ફક્ત ઘરના વડા જ આ વિગત સંપાદિત કરી શકે છે",
-    "hasOwnLogin": "આ સભ્યનું પોતાનું લોગિન છે"
+    "hasOwnLogin": "આ સભ્યનું પોતાનું લોગિન છે",
+    "anniversary": "લગ્નતિથિ",
+    "anniversaryHint": "તમારી લગ્નતિથિએ સમાજને દેખાશે, જેથી સભ્યો શુભેચ્છા મોકલી શકે.",
+    "age": "ઉંમર",
+    "relationship": "સંબંધ",
+    "eduSection": "શૈક્ષણિક લાયકાત",
+    "occSection": "વ્યવસાય"
   },
   "reports": {
     "badge": "ડેટા નિકાસ અને ઓડિટ કેન્દ્ર",
@@ -597,6 +603,39 @@
     "eventCreated": "કાર્યક્રમ બન્યો.",
     "rsvpRecorded": "તમારો પ્રતિસાદ નોંધાઈ ગયો છે.",
     "directoryAdded": "ડિરેક્ટરી એન્ટ્રી ઉમેરાઈ.",
-    "directoryDeleted": "ડિરેક્ટરી એન્ટ્રી કાઢી નાખી."
+    "directoryDeleted": "ડિરેક્ટરી એન્ટ્રી કાઢી નાખી.",
+    "photoAdded": "ફોટોગ્રાફ ઉમેરાયો.",
+    "photoRemoved": "ફોટોગ્રાફ કાઢી નાખ્યો."
+  },
+  "celebrations": {
+    "todayHeading": "આજની ઉજવણી",
+    "upcomingHeading": "આવનારા ({{count}})",
+    "birthday": "જન્મદિવસ",
+    "anniversary": "લગ્નતિથિ",
+    "turningAge": "{{count}} વર્ષ પૂર્ણ",
+    "anniversaryYears": "લગ્નજીવનના {{count}} વર્ષ",
+    "tomorrow": "આવતીકાલે",
+    "inDays": "{{count}} દિવસમાં",
+    "sendWishes": "શુભેચ્છા મોકલો",
+    "wished": "શુભેચ્છા મોકલી",
+    "wishCount": "{{count}} શુભેચ્છા"
+  },
+  "ribbon": {
+    "label": "તાજા સમાચાર"
+  },
+  "gallery": {
+    "heading": "સમાજ ગેલેરી",
+    "add": "ફોટો ઉમેરો",
+    "addTitle": "ફોટોગ્રાફ ઉમેરો",
+    "empty": "હજી કોઈ ફોટોગ્રાફ નથી.",
+    "chooseFile": "ફોટોગ્રાફ પસંદ કરો",
+    "orUrl": "અથવા ઇમેજ URL પેસ્ટ કરો",
+    "caption": "કૅપ્શન (વૈકલ્પિક)",
+    "captionPlaceholder": "દા.ત. દિવાળી સ્નેહમિલન 2026",
+    "remove": "ફોટોગ્રાફ કાઢી નાખો",
+    "needImage": "ફોટોગ્રાફ પસંદ કરો અથવા ઇમેજ URL પેસ્ટ કરો."
+  },
+  "wishes": {
+    "received": "{{count}} સભ્યોએ શુભેચ્છા આપી"
   }
 }

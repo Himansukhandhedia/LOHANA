@@ -47,9 +47,12 @@ export const Navbar = () => {
 
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
         
-        {/* Left: Jalaram Bapa Logo & community brand */}
-        <div className="flex items-center gap-3">
-          <div className="relative group cursor-pointer" onClick={() => setShowLogoModal(true)} title={t('logo.changeTitle')}>
+        {/* Left: Jalaram Bapa Logo & community brand.
+            `min-w-0` lets this block shrink instead of pushing the controls on
+            the right off a narrow screen — the community name is long enough
+            to do exactly that on a phone. */}
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="relative group cursor-pointer shrink-0" onClick={() => setShowLogoModal(true)} title={t('logo.changeTitle')}>
             <div className="w-12 h-12 bg-white/90 p-1 rounded-xl ring-2 ring-amber-500/50 shadow-md flex items-center justify-center overflow-hidden transition group-hover:opacity-80">
               <img
                 src={logoImage}
@@ -64,18 +67,19 @@ export const Navbar = () => {
             </div>
           </div>
 
-          <div className="cursor-pointer" onClick={() => setActiveTab('home')}>
-            <h1 className="font-black text-slate-900 dark:text-white text-base tracking-tight leading-none uppercase">
+          <div className="cursor-pointer min-w-0" onClick={() => setActiveTab('home')}>
+            <h1 className="font-black text-slate-900 dark:text-white text-sm sm:text-base tracking-tight leading-tight uppercase truncate">
               {COMMUNITY_NAME}
             </h1>
-            <p className="text-[10px] text-amber-600 dark:text-amber-400 font-bold tracking-wider mt-1">
+            <p className="text-[10px] text-amber-600 dark:text-amber-400 font-bold tracking-wider mt-1 truncate">
               {t('brand.tagline')}
             </p>
           </div>
         </div>
 
-        {/* Right: Controls */}
-        <div className="flex items-center gap-2">
+        {/* Right: Controls. `shrink-0` keeps the avatar — the only route to the
+            admin menu on a phone — reachable no matter how long the name is. */}
+        <div className="flex items-center gap-2 shrink-0">
           <div className="hidden sm:block">
             <RoleBadge role={currentRole} />
           </div>
@@ -138,7 +142,7 @@ export const Navbar = () => {
           <div className="relative">
             <button
               onClick={() => { setShowUserMenu(!showUserMenu); setShowNotifications(false); }}
-              className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700 ml-1"
+              className="relative flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700 ml-1"
             >
               <img
                 src={currentUser.avatar_url || DEFAULT_AVATAR_URL}
@@ -146,6 +150,13 @@ export const Navbar = () => {
                 onError={e => { e.target.onerror = null; e.target.src = DEFAULT_AVATAR_URL; }}
                 className="w-9 h-9 rounded-full object-cover ring-2 ring-amber-500/40 hover:ring-amber-500 transition"
               />
+              {/* Below `lg` the admin destinations live inside this menu, so an
+                  admin has no other cue that approvals are waiting. */}
+              {pendingRegistrations > 0 && (
+                <span className="lg:hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
+                  {pendingRegistrations}
+                </span>
+              )}
             </button>
 
             {showUserMenu && (
