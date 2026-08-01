@@ -2,25 +2,27 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Cake, Heart, PartyPopper, ChevronDown, Send, Check } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { COMMUNITY_SHORT_NAME } from '../../lib/supabase';
 import { buildCelebrations, UPCOMING_WINDOW_DAYS } from '../../lib/celebrations';
 
 /**
- * Birthdays and wedding anniversaries across the whole samaj — today's shown
- * prominently, the next two weeks collapsed beneath.
+ * Birthdays and wedding anniversaries across the samaj.
  *
- * Renders nothing at all when there is nothing to celebrate: an empty card
- * every day would train members to ignore the space.
+ * Today's celebrations are laid out in full — a banner sentence naming the
+ * person and their household, with the wish button beside it. Nothing about
+ * today is hidden behind a disclosure; only the two-week look-ahead collapses.
+ *
+ * An anniversary carries both spouses' names, merged upstream in
+ * `buildCelebrations`, so it reads "Ramesh & Meena" rather than twice over.
  */
 export const CelebrationsCard = () => {
   const { t, i18n } = useTranslation();
   const { celebrationDates, wishes, sendWish, currentUser } = useAuth();
   const [showUpcoming, setShowUpcoming] = useState(false);
-  // Ids being written right now, so a double-tap cannot fire two inserts.
   const [sending, setSending] = useState(() => new Set());
 
   const year = new Date().getFullYear();
 
-  /** Wish counts and "did I already wish" flags, keyed `memberId|occasion`. */
   const wishIndex = useMemo(() => {
     const counts = new Map();
     const mine = new Set();
@@ -43,6 +45,35 @@ export const CelebrationsCard = () => {
 
   if (today.length === 0 && upcoming.length === 0) return null;
 
+  /** Joined names: "Ramesh" or "Ramesh & Meena". */
+  const displayNames = (c) =>
+    c.names.length > 1
+      ? c.names.slice(0, -1).join(', ') + ` ${t('celebrations.and')} ` + c.names[c.names.length - 1]
+      : c.names[0];
+
+  /** Every member behind the row counts as wished before the button flips. */
+  const rowWished = (c) => c.memberIds.every(id => wishIndex.mine.has(`${id}|${c.type}`));
+  const rowCount = (c) =>
+    Math.max(...c.memberIds.map(id => wishIndex.counts.get(`${id}|${c.type}`) || 0));
+  const rowBusy = (c) => c.memberIds.some(id => sending.has(`${id}|${c.type}`));
+
+  const wish = async (c) => {
+    if (rowWished(c) || rowBusy(c)) return;
+    const keys = c.memberIds.map(id => `${id}|${c.type}`);
+    setSending(prev => new Set([...prev, ...keys]));
+    try {
+      // A couple's anniversary records a wish against each spouse, so both
+      // see it on their own card.
+      for (const id of c.memberIds) await sendWish(id, c.type);
+    } finally {
+      setSending(prev => {
+        const next = new Set(prev);
+        keys.forEach(k => next.delete(k));
+        return next;
+      });
+    }
+  };
+
   const dayLabel = (days) =>
     days === 1 ? t('celebrations.tomorrow') : t('celebrations.inDays', { count: days });
 
@@ -52,91 +83,89 @@ export const CelebrationsCard = () => {
       month: 'short',
     });
 
-  const wish = async (c) => {
-    const key = `${c.memberId}|${c.type}`;
-    if (sending.has(key) || wishIndex.mine.has(key)) return;
-    setSending(prev => new Set(prev).add(key));
-    try {
-      await sendWish(c.memberId, c.type);
-    } finally {
-      setSending(prev => {
-        const next = new Set(prev);
-        next.delete(key);
-        return next;
-      });
-    }
-  };
-
-  const Row = ({ c, prominent }) => {
-    const Icon = c.type === 'birthday' ? Cake : Heart;
-    const tone = c.type === 'birthday'
-      ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10'
-      : 'text-rose-600 dark:text-rose-400 bg-rose-500/10';
-
-    const key = `${c.memberId}|${c.type}`;
-    const count = wishIndex.counts.get(key) || 0;
-    const alreadyWished = wishIndex.mine.has(key);
-    const busy = sending.has(key);
-
+  const WishButton = ({ c, big }) => {
+    const wished = rowWished(c);
     return (
-      <div className={`flex items-center gap-3 ${prominent ? 'py-2.5' : 'py-1.5'}`}>
-        <span className={`p-2 rounded-xl shrink-0 ${tone}`}>
-          <Icon className={prominent ? 'w-4.5 h-4.5' : 'w-4 h-4'} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className={`truncate ${prominent ? 'font-extrabold text-sm' : 'font-semibold text-xs'} text-slate-900 dark:text-white`}>
-            {c.name}
-          </p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            {c.type === 'birthday'
-              ? (c.years ? t('celebrations.turningAge', { count: c.years }) : t('celebrations.birthday'))
-              : (c.years ? t('celebrations.anniversaryYears', { count: c.years }) : t('celebrations.anniversary'))}
-            {count > 0 && (
-              <> · <span className="font-semibold">{t('celebrations.wishCount', { count })}</span></>
-            )}
-          </p>
-        </div>
-
-        {prominent ? (
-          <button
-            type="button"
-            onClick={() => wish(c)}
-            disabled={alreadyWished || busy}
-            className={`shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 ${
-              alreadyWished
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 cursor-default'
-                : 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md hover:brightness-110 disabled:opacity-60'
-            }`}
-          >
-            {alreadyWished
-              ? <><Check className="w-3.5 h-3.5" /> {t('celebrations.wished')}</>
-              : <><Send className="w-3.5 h-3.5" /> {t('celebrations.sendWishes')}</>}
-          </button>
-        ) : (
-          <span className="text-[11px] font-semibold text-slate-400 shrink-0 text-right">
-            {dayLabel(c.daysUntil)}
-            <span className="block text-[10px] font-normal">{dateLabel(c.date)}</span>
-          </span>
-        )}
-      </div>
+      <button
+        type="button"
+        onClick={() => wish(c)}
+        disabled={wished || rowBusy(c)}
+        className={`shrink-0 rounded-xl font-bold flex items-center gap-1.5 transition active:scale-95 ${
+          big ? 'px-4 py-2.5 text-xs' : 'px-3 py-2 text-[11px]'
+        } ${
+          wished
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 cursor-default'
+            : 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md hover:brightness-110 disabled:opacity-60'
+        }`}
+      >
+        {wished
+          ? <><Check className="w-3.5 h-3.5" /> {t('celebrations.wished')}</>
+          : <><Send className="w-3.5 h-3.5" /> {t('celebrations.sendWishes')}</>}
+      </button>
     );
   };
 
   return (
-    <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+    <section className="rounded-3xl border border-amber-200 dark:border-amber-900/40 shadow-sm overflow-hidden">
+
+      {/* ---- Today: full announcement, never collapsed ---- */}
       {today.length > 0 && (
-        <div className="bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-transparent px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-700">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5 mb-1">
+        <div className="bg-gradient-to-br from-amber-500/10 via-rose-500/10 to-transparent px-5 py-4">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5 mb-3">
             <PartyPopper className="w-4 h-4" /> {t('celebrations.todayHeading')}
           </h3>
-          <div className="divide-y divide-slate-100 dark:divide-slate-700/60">
-            {today.map(c => <Row key={c.id} c={c} prominent />)}
+
+          <div className="space-y-3">
+            {today.map(c => {
+              const Icon = c.type === 'birthday' ? Cake : Heart;
+              const count = rowCount(c);
+              return (
+                <div
+                  key={c.id}
+                  className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-amber-200/70 dark:border-amber-900/40 flex flex-col sm:flex-row sm:items-center gap-3"
+                >
+                  <span className={`p-2.5 rounded-2xl shrink-0 self-start ${
+                    c.type === 'birthday'
+                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                      : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                  }`}>
+                    <Icon className="w-5 h-5" />
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    {/* The full sentence, so the feed reads as an announcement
+                        from the samaj rather than a bare list of names. */}
+                    <p className="text-sm text-slate-800 dark:text-slate-100 leading-snug">
+                      {t(
+                        c.type === 'birthday'
+                          ? 'celebrations.announceBirthday'
+                          : 'celebrations.announceAnniversary',
+                        {
+                          samaj: COMMUNITY_SHORT_NAME,
+                          names: displayNames(c),
+                          family: c.familyName || '',
+                        }
+                      )}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                      {c.type === 'birthday'
+                        ? (c.years ? t('celebrations.turningAge', { count: c.years }) : t('celebrations.birthday'))
+                        : (c.years ? t('celebrations.anniversaryYears', { count: c.years }) : t('celebrations.anniversary'))}
+                      {count > 0 && <> · <span className="font-semibold">{t('celebrations.wishCount', { count })}</span></>}
+                    </p>
+                  </div>
+
+                  <WishButton c={c} big />
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
+      {/* ---- Look-ahead: the only part that collapses ---- */}
       {upcoming.length > 0 && (
-        <div className="px-5 py-3">
+        <div className="bg-white dark:bg-slate-800 px-5 py-3 border-t border-amber-200/60 dark:border-amber-900/30">
           <button
             type="button"
             onClick={() => setShowUpcoming(v => !v)}
@@ -149,7 +178,32 @@ export const CelebrationsCard = () => {
 
           {showUpcoming && (
             <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-700/60">
-              {upcoming.map(c => <Row key={c.id} c={c} />)}
+              {upcoming.map(c => {
+                const Icon = c.type === 'birthday' ? Cake : Heart;
+                return (
+                  <div key={c.id} className="flex items-center gap-3 py-2">
+                    <span className={`p-1.5 rounded-xl shrink-0 ${
+                      c.type === 'birthday'
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                    }`}>
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-xs text-slate-900 dark:text-white truncate">
+                        {displayNames(c)}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {c.familyName || (c.type === 'birthday' ? t('celebrations.birthday') : t('celebrations.anniversary'))}
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-semibold text-slate-400 shrink-0 text-right">
+                      {dayLabel(c.daysUntil)}
+                      <span className="block text-[10px] font-normal">{dateLabel(c.date)}</span>
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

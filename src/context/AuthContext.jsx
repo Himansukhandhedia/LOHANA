@@ -8,6 +8,7 @@ const AuthContext = createContext();
 export const INITIAL_SUPER_ADMIN_EMAIL = 'him.chemist@gmail.com';
 
 const LOGO_STORAGE_KEY = 'lohana_logo_image';
+const READ_NOTIFICATIONS_KEY = 'lohana_read_notifications';
 
 const EMPTY_DATA = {
   family: null,
@@ -68,6 +69,15 @@ export const AuthProvider = ({ children }) => {
   const [activeTab, setActiveTab] = useState('home');
   const [toast, setToast] = useState(null);
   const [reloadingProfile, setReloadingProfile] = useState(false);
+  // Ids the member has already seen, so the bell's dot actually clears.
+  const [readNotifications, setReadNotifications] = useState(() => {
+    try {
+      const raw = localStorage.getItem(READ_NOTIFICATIONS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
   const [logoImage, setLogoImage] = useState(
     () => localStorage.getItem(LOGO_STORAGE_KEY) || '/images/jalaram_bapa.png'
   );
@@ -529,20 +539,39 @@ export const AuthProvider = ({ children }) => {
     const items = data.broadcasts.slice(0, 3).map((b) => ({
       id: b.id,
       text: b.title,
-      unread: true,
+      unread: !readNotifications.includes(b.id),
     }));
     if (isAdmin) {
       const pending = data.registrationRequests.filter((r) => r.status === 'pending').length;
       if (pending > 0) {
+        // Keyed by count, so approving some and leaving others unread marks
+        // it new again rather than staying silently dismissed.
+        const id = `pending-approvals-${pending}`;
         items.unshift({
-          id: 'pending-approvals',
+          id,
           text: `${pending} registration${pending === 1 ? '' : 's'} awaiting your approval`,
-          unread: true,
+          unread: !readNotifications.includes(id),
         });
       }
     }
     return items;
-  }, [data.broadcasts, data.registrationRequests, isAdmin]);
+  }, [data.broadcasts, data.registrationRequests, isAdmin, readNotifications]);
+
+  /** Called when the bell dropdown opens — clears the dot. */
+  const markNotificationsRead = useCallback(() => {
+    setReadNotifications(prev => {
+      const ids = notifications.map(n => n.id);
+      const merged = [...new Set([...prev, ...ids])];
+      // Keep the list from growing without bound as broadcasts accumulate.
+      const trimmed = merged.slice(-100);
+      try {
+        localStorage.setItem(READ_NOTIFICATIONS_KEY, JSON.stringify(trimmed));
+      } catch {
+        // Private-mode Safari: the dot still clears for this session.
+      }
+      return trimmed;
+    });
+  }, [notifications]);
 
   const value = useMemo(
     () => ({
@@ -575,6 +604,7 @@ export const AuthProvider = ({ children }) => {
       familyMembers: data.familyMembers,
       activeTab,
       notifications,
+      markNotificationsRead,
       setActiveTab,
       loading: dataLoading,
       error: dataError,
@@ -632,7 +662,7 @@ export const AuthProvider = ({ children }) => {
       isAuthenticated, accountStatus, authLoading, session, authScreen, login, logout, register,
       passwordRecovery, completePasswordRecovery,
       logoImage, updateLogoImage, currentUser, maxRole, currentRole, authorizedRoles, switchRole,
-      updateUserRole, data, activeTab, notifications, dataLoading, dataError, refresh,
+      updateUserRole, data, activeTab, notifications, markNotificationsRead, dataLoading, dataError, refresh,
       reloadProfile, reloadingProfile, toast, uploadMemberPhoto, isHouseholdHead,
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
       deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,

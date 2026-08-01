@@ -244,14 +244,24 @@ export const listAllFamilyMembers = async () =>
  * skipped too — signing a URL per member would be a needless round trip for a
  * list that is mostly empty on any given day.
  */
-export const listCelebrationDates = () =>
-  unwrap(
+export const listCelebrationDates = async () => {
+  const rows = await unwrap(
     supabase
       .from('family_members')
-      .select('id, full_name, date_of_birth, wedding_anniversary')
+      // `family_id` pairs spouses onto one anniversary row; the joined name
+      // lets the announcement say which household is celebrating.
+      .select('id, full_name, family_id, date_of_birth, wedding_anniversary, families(family_name)')
       .or('date_of_birth.not.is.null,wedding_anniversary.not.is.null'),
     'load celebrations'
   );
+
+  // Flatten the join so consumers see a plain `family_name`.
+  return (rows || []).map(r => ({
+    ...r,
+    family_name: r.families?.family_name ?? null,
+    families: undefined,
+  }));
+};
 
 // ==========================================
 // WISHES

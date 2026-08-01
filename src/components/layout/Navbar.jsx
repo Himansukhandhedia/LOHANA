@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { COMMUNITY_NAME, DEFAULT_AVATAR_URL } from '../../lib/supabase';
@@ -8,12 +8,47 @@ import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, F
 
 export const Navbar = () => {
   const { t } = useTranslation();
-  const { currentUser, currentRole, logoImage, updateLogoImage, notifications, logout, setActiveTab, registrationRequests } = useAuth();
+  const { currentUser, currentRole, logoImage, updateLogoImage, notifications, markNotificationsRead, logout, setActiveTab, activeTab, registrationRequests } = useAuth();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showLogoModal, setShowLogoModal] = useState(false);
   const [customUrlInput, setCustomUrlInput] = useState('');
   const fileInputRef = useRef(null);
+  const menusRef = useRef(null);
+
+  const anyMenuOpen = showNotifications || showUserMenu;
+
+  const closeMenus = () => {
+    setShowNotifications(false);
+    setShowUserMenu(false);
+  };
+
+  // Neither dropdown had any dismissal before: they stayed open until the
+  // trigger was pressed again, so navigating away left one hanging over the
+  // page. Close on outside click, on Escape, and after a period of inactivity.
+  useEffect(() => {
+    if (!anyMenuOpen) return undefined;
+
+    const onPointerDown = (e) => {
+      if (menusRef.current && !menusRef.current.contains(e.target)) closeMenus();
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeMenus();
+    };
+
+    const idleTimer = setTimeout(closeMenus, 8000);
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      clearTimeout(idleTimer);
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [anyMenuOpen]);
+
+  // Changing screen from inside a menu should not leave it open behind you.
+  useEffect(() => { closeMenus(); }, [activeTab]);
 
   const unreadCount = notifications.filter(n => n.unread).length;
   const pendingRegistrations = registrationRequests.filter(r => r.status === 'pending').length;
@@ -79,7 +114,7 @@ export const Navbar = () => {
 
         {/* Right: Controls. `shrink-0` keeps the avatar — the only route to the
             admin menu on a phone — reachable no matter how long the name is. */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0" ref={menusRef}>
           <div className="hidden sm:block">
             <RoleBadge role={currentRole} />
           </div>
@@ -108,7 +143,7 @@ export const Navbar = () => {
           {/* Notifications */}
           <div className="relative">
             <button
-              onClick={() => { setShowNotifications(!showNotifications); setShowUserMenu(false); }}
+              onClick={() => { const opening = !showNotifications; setShowNotifications(opening); setShowUserMenu(false); if (opening) markNotificationsRead(); }}
               className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition relative"
               aria-label={t('nav.notifications')}
             >

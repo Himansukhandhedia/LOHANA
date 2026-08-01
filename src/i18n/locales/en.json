@@ -653,7 +653,10 @@
     "inDays": "In {{count}} days",
     "sendWishes": "Send Wishes",
     "wished": "Wished",
-    "wishCount": "{{count}} wished"
+    "wishCount": "{{count}} wished",
+    "and": "and",
+    "announceBirthday": "{{samaj}} is celebrating the birthday of {{names}} from the {{family}}.",
+    "announceAnniversary": "{{samaj}} is celebrating the wedding anniversary of {{names}} from the {{family}}."
   },
   "ribbon": {
     "label": "Latest news"

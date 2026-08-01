@@ -84,7 +84,11 @@ export const buildCelebrations = (members = [], today = new Date(), windowDays =
       out.push({
         id: `${m.id}-${type}`,
         memberId: m.id,
+        memberIds: [m.id],
         name: m.full_name,
+        names: [m.full_name],
+        familyId: m.family_id ?? null,
+        familyName: m.family_name ?? null,
         type,
         date: iso,
         daysUntil: days,
@@ -93,16 +97,32 @@ export const buildCelebrations = (members = [], today = new Date(), windowDays =
     }
   }
 
-  const seen = new Set();
-  return out
-    .filter(c => {
-      if (c.type !== 'anniversary') return true;
-      const key = `${c.date}|${c.name.trim().toLowerCase()}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => a.daysUntil - b.daysUntil || a.name.localeCompare(b.name));
+  // A married couple each carry the same wedding date in the same household.
+  // That is one anniversary with two names — "Ramesh & Meena" — not two
+  // separate entries, and both should be wishable from the single row.
+  const merged = [];
+  const byCouple = new Map();
+
+  for (const c of out) {
+    if (c.type !== 'anniversary') {
+      merged.push(c);
+      continue;
+    }
+    const key = `${c.date}|${c.familyId ?? c.memberId}`;
+    const existing = byCouple.get(key);
+    if (existing) {
+      if (!existing.names.includes(c.name)) {
+        existing.names.push(c.name);
+        existing.memberIds.push(c.memberId);
+      }
+    } else {
+      const copy = { ...c, names: [...c.names], memberIds: [...c.memberIds] };
+      byCouple.set(key, copy);
+      merged.push(copy);
+    }
+  }
+
+  return merged.sort((a, b) => a.daysUntil - b.daysUntil || a.name.localeCompare(b.name));
 };
 
 /** Only those falling today — the ones worth a prominent banner. */

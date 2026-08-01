@@ -653,7 +653,10 @@
     "inDays": "{{count}} दिनों में",
     "sendWishes": "शुभकामनाएँ भेजें",
     "wished": "शुभकामनाएँ भेजीं",
-    "wishCount": "{{count}} शुभकामनाएँ"
+    "wishCount": "{{count}} शुभकामनाएँ",
+    "and": "एवं",
+    "announceBirthday": "{{samaj}} {{family}} के {{names}} का जन्मदिन मना रहा है।",
+    "announceAnniversary": "{{samaj}} {{family}} के {{names}} की विवाह वर्षगाँठ मना रहा है।"
   },
   "ribbon": {
     "label": "ताज़ा समाचार"
