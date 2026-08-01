@@ -49,6 +49,8 @@ export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authScreen, setAuthScreen] = useState('login');
+  // True from the moment a reset link is opened until a new password is saved.
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
 
   // The role the user is *viewing as*. Never exceeds their real role.
   const [currentRole, setCurrentRole] = useState('user');
@@ -137,8 +139,14 @@ export const AuthProvider = ({ children }) => {
 
     bootstrap();
 
-    const unsubscribe = api.auth.onAuthStateChange(async (nextSession) => {
+    const unsubscribe = api.auth.onAuthStateChange(async (nextSession, event) => {
       if (cancelled) return;
+
+      // Arriving from a reset link signs the member in silently. Without this
+      // flag they would land on the feed with no way to choose a new password
+      // — which is exactly what the old redirect to /reset-password did.
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+
       setSession(nextSession);
       if (nextSession?.user) {
         await loadProfile(nextSession.user.id);
@@ -296,6 +304,15 @@ export const AuthProvider = ({ children }) => {
     await api.auth.signIn(email, password);
   }, []);
 
+  /**
+   * Saves the new password chosen on the recovery screen and clears the flag,
+   * dropping the member into the app already signed in.
+   */
+  const completePasswordRecovery = useCallback(async (newPassword) => {
+    await api.auth.updatePassword(newPassword);
+    setPasswordRecovery(false);
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await api.auth.signOut();
@@ -303,6 +320,7 @@ export const AuthProvider = ({ children }) => {
       notify(err.message);
     }
     setAuthScreen('login');
+    setPasswordRecovery(false);
   }, [notify]);
 
   const register = useCallback(async (formData) => {
@@ -529,6 +547,8 @@ export const AuthProvider = ({ children }) => {
       authLoading,
       session,
       authScreen,
+      passwordRecovery,
+      completePasswordRecovery,
       setAuthScreen,
       login,
       logout,
@@ -604,6 +624,7 @@ export const AuthProvider = ({ children }) => {
     }),
     [
       isAuthenticated, accountStatus, authLoading, session, authScreen, login, logout, register,
+      passwordRecovery, completePasswordRecovery,
       logoImage, updateLogoImage, currentUser, maxRole, currentRole, authorizedRoles, switchRole,
       updateUserRole, data, activeTab, notifications, dataLoading, dataError, refresh,
       reloadProfile, reloadingProfile, toast, uploadMemberPhoto, isHouseholdHead,

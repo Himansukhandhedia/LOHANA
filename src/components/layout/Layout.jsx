@@ -18,6 +18,7 @@ import { AdminReportsView } from '../../views/AdminReportsView';
 import { AdminUserManagementView } from '../../views/AdminUserManagementView';
 import { LoginView } from '../../views/LoginView';
 import { RegisterView } from '../../views/RegisterView';
+import { ResetPasswordView } from '../../views/ResetPasswordView';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 
 const FullScreenMessage = ({ icon: Icon, title, children, spin = false }) => (
@@ -37,6 +38,7 @@ export const Layout = () => {
     accountStatus,
     authScreen,
     setAuthScreen,
+    passwordRecovery,
     login,
     register,
     activeTab,
@@ -65,6 +67,10 @@ export const Layout = () => {
       </FullScreenMessage>
     );
   }
+
+  // Takes priority over every other screen: the member arrived from a reset
+  // link and must choose a new password before anything else happens.
+  if (passwordRecovery) return <ResetPasswordView />;
 
   if (accountStatus === 'loading') {
     return (

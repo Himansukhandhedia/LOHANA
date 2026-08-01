@@ -637,5 +637,15 @@
   },
   "wishes": {
     "received": "{{count}} members wished"
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "subtitle": "Enter a new password for your account. You will stay signed in afterwards.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "submit": "Save New Password",
+    "cancel": "Cancel and sign out",
+    "doneTitle": "Password updated",
+    "doneBody": "Your new password is saved. You can use it the next time you sign in."
   }
 }

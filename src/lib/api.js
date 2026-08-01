@@ -46,8 +46,13 @@ export const auth = {
     return data.session;
   },
 
+  /**
+   * `event` is passed through, not swallowed: PASSWORD_RECOVERY is the only
+   * signal that a session came from a reset link rather than a normal login,
+   * and the app has to show a "set a new password" screen instead of the feed.
+   */
   onAuthStateChange(callback) {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(session));
+    const { data } = supabase.auth.onAuthStateChange((event, session) => callback(session, event));
     return () => data.subscription.unsubscribe();
   },
 
