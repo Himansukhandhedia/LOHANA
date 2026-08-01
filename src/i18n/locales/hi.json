@@ -166,8 +166,10 @@
       "urlLabel": "वेबसाइट URL (वैकल्पिक)",
       "descriptionLabel": "विवरण",
       "descriptionPlaceholder": "कार्य समय, सेवाएँ, कार्यालय विवरण…",
-      "save": "निर्देशिका आइटम सहेजें"
-    }
+      "save": "निर्देशिका आइटम सहेजें",
+      "editTitle": "निर्देशिका प्रविष्टि संपादित करें"
+    },
+    "edit": "संपादित करें"
   },
   "validation": {
     "fieldRequired": "{{field}} आवश्यक है",
@@ -637,7 +639,8 @@
     "directoryAdded": "निर्देशिका प्रविष्टि जुड़ी।",
     "directoryDeleted": "निर्देशिका प्रविष्टि हटाई गई।",
     "photoAdded": "फ़ोटोग्राफ़ जोड़ा गया।",
-    "photoRemoved": "फ़ोटोग्राफ़ हटाया गया।"
+    "photoRemoved": "फ़ोटोग्राफ़ हटाया गया।",
+    "directoryUpdated": "निर्देशिका प्रविष्टि अपडेट हुई।"
   },
   "celebrations": {
     "todayHeading": "आज का उत्सव",

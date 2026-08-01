@@ -579,6 +579,17 @@ export const createDirectoryItem = (item) =>
     'add this directory entry'
   );
 
+export const updateDirectoryItem = (id, fields) =>
+  unwrap(
+    supabase
+      .from('community_directory')
+      .update(nullifyEmpty(fields))
+      .eq('id', id)
+      .select()
+      .single(),
+    'update this directory entry'
+  );
+
 export const deleteDirectoryItem = (id) =>
   unwrap(
     supabase.from('community_directory').delete().eq('id', id),

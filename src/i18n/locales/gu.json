@@ -166,8 +166,10 @@
       "urlLabel": "વેબસાઇટ URL (વૈકલ્પિક)",
       "descriptionLabel": "વર્ણન",
       "descriptionPlaceholder": "કામકાજના કલાકો, સેવાઓ, ઓફિસની વિગત…",
-      "save": "ડિરેક્ટરી આઇટમ સાચવો"
-    }
+      "save": "ડિરેક્ટરી આઇટમ સાચવો",
+      "editTitle": "ડિરેક્ટરી એન્ટ્રી સંપાદિત કરો"
+    },
+    "edit": "સંપાદિત કરો"
   },
   "validation": {
     "fieldRequired": "{{field}} આવશ્યક છે",
@@ -637,7 +639,8 @@
     "directoryAdded": "ડિરેક્ટરી એન્ટ્રી ઉમેરાઈ.",
     "directoryDeleted": "ડિરેક્ટરી એન્ટ્રી કાઢી નાખી.",
     "photoAdded": "ફોટોગ્રાફ ઉમેરાયો.",
-    "photoRemoved": "ફોટોગ્રાફ કાઢી નાખ્યો."
+    "photoRemoved": "ફોટોગ્રાફ કાઢી નાખ્યો.",
+    "directoryUpdated": "ડિરેક્ટરી એન્ટ્રી અપડેટ થઈ."
   },
   "celebrations": {
     "todayHeading": "આજની ઉજવણી",

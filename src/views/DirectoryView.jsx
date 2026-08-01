@@ -5,13 +5,14 @@ import { toDialable, formatPhone } from '../lib/phone';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { PhoneCall, Building2, Globe, Users, ExternalLink, ShieldAlert, Plus, Trash2, X, Search, Shield, Flame, Stethoscope, GraduationCap, Landmark, Zap, Bus } from 'lucide-react';
+import { PhoneCall, Building2, Globe, Users, ExternalLink, ShieldAlert, Plus, Trash2, X, Search, Shield, Flame, Stethoscope, GraduationCap, Landmark, Zap, Bus, Pencil } from 'lucide-react';
 
 export const DirectoryView = () => {
   const { t } = useTranslation();
-  const { directory, currentRole, addDirectoryItem, deleteDirectoryItem } = useAuth();
+  const { directory, currentRole, addDirectoryItem, updateDirectoryItem, deleteDirectoryItem } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
   const [seeding, setSeeding] = useState(false);
 
   // Form State
@@ -99,23 +100,57 @@ export const DirectoryView = () => {
     return <Icon className={`w-5 h-5 ${tone}`} />;
   };
 
-  const handleAddSubmit = (e) => {
-    e.preventDefault();
-    if (!title) return;
-    addDirectoryItem({
-      title,
-      category,
-      contact_number: contactNumber,
-      link_url: linkUrl,
-      description,
-      is_emergency: isEmergency || category === 'emergency',
-    });
+  const resetForm = () => {
     setTitle('');
+    setCategory('emergency');
     setContactNumber('');
     setLinkUrl('');
     setDescription('');
     setIsEmergency(false);
-    setShowAddModal(false);
+  };
+
+  const openAdd = () => {
+    setEditingItem(null);
+    resetForm();
+    setShowAddModal(true);
+  };
+
+  /** Loads an existing entry into the same form the add flow uses. */
+  const openEdit = (item) => {
+    setEditingItem(item);
+    setTitle(item.title || '');
+    setCategory(item.category || 'emergency');
+    setContactNumber(item.contact_number || '');
+    setLinkUrl(item.link_url || '');
+    setDescription(item.description || '');
+    setIsEmergency(Boolean(item.is_emergency));
+    setShowAddModal(true);
+  };
+
+  const handleAddSubmit = async (e) => {
+    e.preventDefault();
+    if (!title) return;
+
+    const payload = {
+      title,
+      category,
+      // Normalised on the way in, so a hand-typed 02642… is stored in the
+      // same dialable form as everything the seed added.
+      contact_number: contactNumber ? toDialable(contactNumber) : null,
+      link_url: linkUrl,
+      description,
+      is_emergency: isEmergency || URGENT_CATEGORIES.has(category),
+    };
+
+    const ok = editingItem
+      ? await updateDirectoryItem(editingItem.id, payload)
+      : await addDirectoryItem(payload);
+
+    if (ok) {
+      setShowAddModal(false);
+      setEditingItem(null);
+      resetForm();
+    }
   };
 
   return (
@@ -137,7 +172,7 @@ export const DirectoryView = () => {
 
         {canManageDirectory && (
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={openAdd}
             className="bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-1.5 shrink-0 transition hover:scale-105 active:scale-95 border border-emerald-400/30"
           >
             <Plus className="w-4 h-4" />
@@ -242,6 +277,28 @@ export const DirectoryView = () => {
                     <PhoneCall className="w-3.5 h-3.5" /> {t('directory.call')}
                   </a>
                 )}
+
+                {/* Emergency entries are the ones most worth correcting, so
+                    they get the same edit/delete controls as the rest. */}
+                {canManageDirectory && (
+                  <div className="flex flex-col gap-1 shrink-0">
+                    <button
+                      onClick={() => openEdit(item)}
+                      aria-label={t('directory.edit')}
+                      title={t('directory.edit')}
+                      className="text-rose-400 hover:text-indigo-600 p-1 rounded-lg hover:bg-white/60 dark:hover:bg-slate-800 transition"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => deleteDirectoryItem(item.id)}
+                      aria-label={t('gallery.remove')}
+                      className="text-rose-400 hover:text-rose-600 p-1 rounded-lg hover:bg-white/60 dark:hover:bg-slate-800 transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -277,12 +334,23 @@ export const DirectoryView = () => {
                   </div>
 
                   {canManageDirectory && (
+                    <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      onClick={() => openEdit(item)}
+                      aria-label={t('directory.edit')}
+                      title={t('directory.edit')}
+                      className="text-slate-400 hover:text-indigo-500 p-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       onClick={() => deleteDirectoryItem(item.id)}
+                      aria-label={t('gallery.remove')}
                       className="text-slate-400 hover:text-rose-500 p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
+                    </div>
                   )}
                 </div>
 
@@ -324,10 +392,10 @@ export const DirectoryView = () => {
           <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700">
               <h3 className="font-extrabold text-slate-900 dark:text-white text-lg flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-emerald-500" /> {t('directory.modal.title')}
+                <Building2 className="w-5 h-5 text-emerald-500" /> {editingItem ? t('directory.modal.editTitle') : t('directory.modal.title')}
               </h3>
               <button
-                onClick={() => setShowAddModal(false)}
+                onClick={() => { setShowAddModal(false); setEditingItem(null); }}
                 className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700"
               >
                 <X className="w-5 h-5" />
@@ -408,7 +476,7 @@ export const DirectoryView = () => {
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => { setShowAddModal(false); setEditingItem(null); }}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                 >
                   {t('common.cancel')}

@@ -166,8 +166,10 @@
       "urlLabel": "Website URL (Optional)",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Operating hours, services, office details…",
-      "save": "Save Directory Item"
-    }
+      "save": "Save Directory Item",
+      "editTitle": "Edit directory entry"
+    },
+    "edit": "Edit"
   },
   "validation": {
     "fieldRequired": "{{field}} is required",
@@ -637,7 +639,8 @@
     "directoryAdded": "Directory entry added.",
     "directoryDeleted": "Directory entry deleted.",
     "photoAdded": "Photograph added.",
-    "photoRemoved": "Photograph removed."
+    "photoRemoved": "Photograph removed.",
+    "directoryUpdated": "Directory entry updated."
   },
   "celebrations": {
     "todayHeading": "Celebrating today",

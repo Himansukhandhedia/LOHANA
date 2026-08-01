@@ -500,6 +500,11 @@ export const AuthProvider = ({ children }) => {
     [mutate]
   );
 
+  const updateDirectoryItem = useCallback(
+    (id, fields) => mutate(() => api.updateDirectoryItem(id, fields), i18n.t('messages.directoryUpdated')),
+    [mutate]
+  );
+
   const deleteDirectoryItem = useCallback(
     (id) => mutate(() => api.deleteDirectoryItem(id), i18n.t('messages.directoryDeleted')),
     [mutate]
@@ -609,6 +614,7 @@ export const AuthProvider = ({ children }) => {
       // Directory
       directory: data.directory,
       addDirectoryItem,
+      updateDirectoryItem,
       deleteDirectoryItem,
       // Community-wide datasets (admin reporting)
       allFamilies: data.allFamilies,
@@ -631,7 +637,7 @@ export const AuthProvider = ({ children }) => {
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
       deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,
       sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
-      createEvent, submitRSVP, addDirectoryItem, deleteDirectoryItem,
+      createEvent, submitRSVP, addDirectoryItem, updateDirectoryItem, deleteDirectoryItem,
     ]
   );
 
