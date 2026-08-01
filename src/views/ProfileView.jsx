@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/common/RoleBadge';
 import { DeclarationModal } from '../components/common/DeclarationModal';
 import { MemberWishes } from '../components/common/MemberWishes';
+import { EmergencyContactsPanel } from '../components/common/EmergencyContactsPanel';
+import { MemberIdCard } from '../components/common/MemberIdCard';
 import {
   validateFamilyMemberForm,
   calculateAge,
@@ -16,7 +18,7 @@ import {
   optionLabel,
 } from '../lib/validators';
 import { DEFAULT_AVATAR_URL } from '../lib/supabase';
-import { Home, Users, Plus, Award, GraduationCap, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock } from 'lucide-react';
+import { Home, Users, Plus, Award, GraduationCap, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock, IdCard } from 'lucide-react';
 
 const EMPTY_FORM = {
   full_name: '',
@@ -52,6 +54,7 @@ export const ProfileView = () => {
   const [showMemberModal, setShowMemberModal] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [showDeclaration, setShowDeclaration] = useState(false);
+  const [idCardMember, setIdCardMember] = useState(null);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -330,8 +333,18 @@ export const ProfileView = () => {
                 <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
                   {canEditMember(member) ? (
                     <>
-                      <button onClick={() => openEditModal(member)} className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
+                      <button onClick={() => openEditModal(member)} className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title={t('directory.edit')}>
                         <Edit className="w-4 h-4" />
+                      </button>
+                      {/* Every member gets a card, the head included — they
+                          carry one too. Not gated behind the delete rule. */}
+                      <button
+                        onClick={() => setIdCardMember(member)}
+                        title={t('idCard.open')}
+                        aria-label={t('idCard.open')}
+                        className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition"
+                      >
+                        <IdCard className="w-4 h-4" />
                       </button>
                       {isHouseholdHead && member.relation !== 'Self (Head)' && (
                         <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title={t('profile.delete')}>
@@ -689,8 +702,19 @@ export const ProfileView = () => {
         </div>
       )}
 
+      {/* Emergency numbers the ID card QR resolves to. */}
+      <EmergencyContactsPanel />
+
       {/* Declaration Read-Only Modal */}
       <DeclarationModal isOpen={showDeclaration} onClose={() => setShowDeclaration(false)} readOnly />
+
+      {idCardMember && (
+        <MemberIdCard
+          member={idCardMember}
+          familyName={family?.family_name}
+          onClose={() => setIdCardMember(null)}
+        />
+      )}
     </div>
   );
 };

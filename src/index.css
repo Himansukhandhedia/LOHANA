@@ -123,6 +123,23 @@
   }
 }
 
+/* ---- Printing a member ID card ----
+   Everything except the card is hidden, and the card is pinned to the top
+   left at roughly credit-card size so it can be cut out and laminated. */
+@media print {
+  body * { visibility: hidden; }
+  .print-card, .print-card * { visibility: visible; }
+  .print-card {
+    position: absolute;
+    top: 10mm;
+    left: 10mm;
+    width: 86mm;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1;
+  }
+  .print\:hidden { display: none !important; }
+}
+
 /* Global settings for PWA */
 html, body {
   overscroll-behavior-y: none;

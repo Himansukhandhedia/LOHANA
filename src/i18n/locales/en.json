@@ -640,7 +640,10 @@
     "directoryDeleted": "Directory entry deleted.",
     "photoAdded": "Photograph added.",
     "photoRemoved": "Photograph removed.",
-    "directoryUpdated": "Directory entry updated."
+    "directoryUpdated": "Directory entry updated.",
+    "emergencyAdded": "Emergency contact added.",
+    "emergencyUpdated": "Emergency contact updated.",
+    "emergencyRemoved": "Emergency contact removed."
   },
   "celebrations": {
     "todayHeading": "Celebrating today",
@@ -704,5 +707,29 @@
     "alreadySeeded": "Standard helplines are already listed.",
     "addBharuch": "Add Bharuch district contacts",
     "addBharuchHint": "{{count}} hospitals, schools, police points, helplines and offices transcribed from bharuch.nic.in and the Bharuch SP site. Verify the critical ones before the samaj relies on them — government listings go stale."
+  },
+  "emergency": {
+    "heading": "Family Emergency Contacts",
+    "hint": "Shown to anyone who scans a member's ID card. Add more than one — if the person carrying the card is the one in trouble, their own number is the one that will not be answered.",
+    "add": "Add contact",
+    "addTitle": "Add emergency contact",
+    "editTitle": "Edit emergency contact",
+    "name": "Name",
+    "namePlaceholder": "e.g. Ramesh Khandhedia",
+    "relation": "Relation",
+    "relationPlaceholder": "e.g. Father",
+    "phone": "Mobile number",
+    "priority": "Order",
+    "empty": "No emergency contact recorded for this household yet.",
+    "emptyHead": "No emergency contacts yet. Add at least two so a call always reaches someone."
+  },
+  "idCard": {
+    "title": "Member ID card",
+    "print": "Print",
+    "memberCard": "Member Card",
+    "qrAlt": "QR code linking to emergency information",
+    "scanHint": "Scan for emergency info",
+    "printHint": "Print at 100% scale, then cut along the card edge. The QR always shows current emergency contacts.",
+    "open": "ID card"
   }
 }

@@ -25,6 +25,7 @@ const EMPTY_DATA = {
   celebrationDates: [],
   wishes: [],
   galleryPhotos: [],
+  emergencyContacts: [],
   allAwards: [],
 };
 
@@ -202,6 +203,7 @@ export const AuthProvider = ({ children }) => {
         celebrationDates,
         wishes,
         galleryPhotos,
+        emergencyContacts,
       ] = await Promise.all([
         familyId ? api.getFamily(familyId) : Promise.resolve(null),
         familyId ? api.listFamilyMembers(familyId) : Promise.resolve([]),
@@ -221,6 +223,7 @@ export const AuthProvider = ({ children }) => {
         api.listCelebrationDates(),
         api.listWishes(),
         api.listGalleryPhotos(),
+        api.listEmergencyContacts(familyId),
       ]);
 
       setData({
@@ -241,6 +244,7 @@ export const AuthProvider = ({ children }) => {
         celebrationDates: celebrationDates || [],
         wishes: wishes || [],
         galleryPhotos: galleryPhotos || [],
+        emergencyContacts: emergencyContacts || [],
       });
     } catch (err) {
       setDataError(err.message);
@@ -461,6 +465,28 @@ export const AuthProvider = ({ children }) => {
 
   const uploadGalleryImage = useCallback((file) => api.uploadGalleryPhoto(file), []);
 
+  // ------------------------------------------
+  // EMERGENCY CONTACTS (household head only)
+  // ------------------------------------------
+
+  const addEmergencyContact = useCallback(
+    (contact) => mutate(
+      () => api.createEmergencyContact({ ...contact, family_id: currentUser?.family_id }),
+      i18n.t('messages.emergencyAdded')
+    ),
+    [mutate, currentUser?.family_id]
+  );
+
+  const editEmergencyContact = useCallback(
+    (id, fields) => mutate(() => api.updateEmergencyContact(id, fields), i18n.t('messages.emergencyUpdated')),
+    [mutate]
+  );
+
+  const removeEmergencyContact = useCallback(
+    (id) => mutate(() => api.deleteEmergencyContact(id), i18n.t('messages.emergencyRemoved')),
+    [mutate]
+  );
+
   const createBroadcast = useCallback(
     (broadcastData) => mutate(() => api.createBroadcast(broadcastData, currentUser), i18n.t('messages.broadcastPosted')),
     [currentUser, mutate]
@@ -657,6 +683,10 @@ export const AuthProvider = ({ children }) => {
       addGalleryPhoto,
       removeGalleryPhoto,
       uploadGalleryImage,
+      emergencyContacts: data.emergencyContacts,
+      addEmergencyContact,
+      editEmergencyContact,
+      removeEmergencyContact,
     }),
     [
       isAuthenticated, accountStatus, authLoading, session, authScreen, login, logout, register,
@@ -667,6 +697,7 @@ export const AuthProvider = ({ children }) => {
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
       deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,
       sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
+      addEmergencyContact, editEmergencyContact, removeEmergencyContact,
       createEvent, submitRSVP, addDirectoryItem, updateDirectoryItem, deleteDirectoryItem,
     ]
   );

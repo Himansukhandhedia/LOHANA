@@ -264,6 +264,48 @@ export const listCelebrationDates = async () => {
 };
 
 // ==========================================
+// EMERGENCY CONTACTS
+// ==========================================
+
+/**
+ * The household's emergency numbers, most important first.
+ *
+ * Several rather than one, deliberately: if the person carrying the ID card
+ * is the one in trouble, their own number is exactly the one that will not
+ * be answered.
+ */
+export const listEmergencyContacts = (familyId) =>
+  familyId
+    ? unwrap(
+        supabase
+          .from('emergency_contacts')
+          .select('*')
+          .eq('family_id', familyId)
+          .order('priority')
+          .order('created_at'),
+        'load emergency contacts'
+      )
+    : Promise.resolve([]);
+
+export const createEmergencyContact = (contact) =>
+  unwrap(
+    supabase.from('emergency_contacts').insert(nullifyEmpty(contact)).select().single(),
+    'add this emergency contact'
+  );
+
+export const updateEmergencyContact = (id, fields) =>
+  unwrap(
+    supabase.from('emergency_contacts').update(nullifyEmpty(fields)).eq('id', id).select().single(),
+    'update this emergency contact'
+  );
+
+export const deleteEmergencyContact = (id) =>
+  unwrap(
+    supabase.from('emergency_contacts').delete().eq('id', id),
+    'remove this emergency contact'
+  );
+
+// ==========================================
 // WISHES
 // ==========================================
 
