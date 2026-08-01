@@ -146,9 +146,16 @@
     "visitLink": "Visit Link",
     "categories": {
       "emergency": "Emergency Helpline",
+      "police": "Police",
+      "fire": "Fire Brigade",
+      "hospital": "Hospital / Ambulance",
+      "school": "School / College",
+      "government": "Government Office",
+      "utility": "Electricity / Gas / Water",
+      "transport": "Transport",
       "committee": "Committee Desk",
-      "website": "Website / Portal",
-      "facility": "Community Hall / Facility"
+      "facility": "Community Hall / Facility",
+      "website": "Website / Portal"
     },
     "modal": {
       "title": "Add Directory Record",
@@ -672,5 +679,22 @@
     "cancel": "Cancel and sign out",
     "doneTitle": "Password updated",
     "doneBody": "Your new password is saved. You can use it the next time you sign in."
+  },
+  "seedContacts": {
+    "allEmergency": "All Emergencies (ERSS)",
+    "police": "Police",
+    "fire": "Fire Brigade",
+    "ambulance": "Ambulance (108)",
+    "medicalAmbulance": "Medical Ambulance (102)",
+    "womenHelpline": "Women Helpline",
+    "childHelpline": "Childline",
+    "cyberFraud": "Cyber Fraud Helpline",
+    "gasLeak": "LPG Gas Leak Emergency",
+    "electricity": "Electricity Complaint",
+    "nationalNote": "Nationally standardised helpline",
+    "addStandard": "Add standard helplines",
+    "addStandardHint": "Adds the national emergency numbers (112, 100, 101, 108…). Local Ankleshwar and Bharuch numbers must be added by hand from a verified source.",
+    "seeded": "Standard helplines added.",
+    "alreadySeeded": "Standard helplines are already listed."
   }
 }

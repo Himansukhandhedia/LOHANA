@@ -1,14 +1,16 @@
 import { matchesAny } from '../lib/textSearch';
+import { DIRECTORY_CATEGORIES, URGENT_CATEGORIES, STANDARD_HELPLINES } from '../lib/directoryCategories';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { PhoneCall, Building2, Globe, Users, ExternalLink, ShieldAlert, Plus, Trash2, X, Search } from 'lucide-react';
+import { PhoneCall, Building2, Globe, Users, ExternalLink, ShieldAlert, Plus, Trash2, X, Search, Shield, Flame, Stethoscope, GraduationCap, Landmark, Zap, Bus } from 'lucide-react';
 
 export const DirectoryView = () => {
   const { t } = useTranslation();
   const { directory, currentRole, addDirectoryItem, deleteDirectoryItem } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   // Form State
   const [title, setTitle] = useState('');
@@ -24,14 +26,50 @@ export const DirectoryView = () => {
     matchesAny([item.title, item.description, item.category], searchTerm)
   );
 
-  const emergencyItems = filteredDirectory.filter(i => i.is_emergency || i.category === 'emergency');
-  const generalItems = filteredDirectory.filter(i => !i.is_emergency && i.category !== 'emergency');
+  // Match on the number so a renamed or re-translated entry is not re-seeded.
+  const existingNumbers = new Set(
+    (directory || []).map(i => String(i.contact_number || '').replace(/\D/g, '')).filter(Boolean)
+  );
+  const hasStandardHelplines = STANDARD_HELPLINES.every(h => existingNumbers.has(h.number));
+
+  const seedStandardHelplines = async () => {
+    setSeeding(true);
+    try {
+      for (const h of STANDARD_HELPLINES) {
+        if (existingNumbers.has(h.number)) continue;
+        await addDirectoryItem({
+          title: t(`seedContacts.${h.key}`),
+          category: h.category,
+          contact_number: h.number,
+          description: t('seedContacts.nationalNote'),
+          is_emergency: URGENT_CATEGORIES.has(h.category),
+        });
+      }
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  const isUrgent = (i) => i.is_emergency || URGENT_CATEGORIES.has(i.category);
+  const emergencyItems = filteredDirectory.filter(isUrgent);
+  const generalItems = filteredDirectory.filter(i => !isUrgent(i));
+
+  const CATEGORY_ICONS = {
+    emergency: [PhoneCall, 'text-rose-500'],
+    police: [Shield, 'text-blue-600'],
+    fire: [Flame, 'text-orange-500'],
+    hospital: [Stethoscope, 'text-rose-500'],
+    school: [GraduationCap, 'text-sky-500'],
+    government: [Landmark, 'text-amber-600'],
+    utility: [Zap, 'text-yellow-500'],
+    transport: [Bus, 'text-teal-500'],
+    committee: [Users, 'text-emerald-500'],
+    website: [Globe, 'text-indigo-500'],
+  };
 
   const getIcon = (iconName, category) => {
-    if (category === 'emergency') return <PhoneCall className="w-5 h-5 text-rose-500" />;
-    if (category === 'website') return <Globe className="w-5 h-5 text-indigo-500" />;
-    if (category === 'committee') return <Users className="w-5 h-5 text-emerald-500" />;
-    return <Building2 className="w-5 h-5 text-slate-500" />;
+    const [Icon, tone] = CATEGORY_ICONS[category] || [Building2, 'text-slate-500'];
+    return <Icon className={`w-5 h-5 ${tone}`} />;
   };
 
   const handleAddSubmit = (e) => {
@@ -80,6 +118,30 @@ export const DirectoryView = () => {
           </button>
         )}
       </div>
+
+      {/* One-click seed of the nationally standardised helplines. Offered only
+          while they are absent, and only to someone who can manage entries. */}
+      {canManageDirectory && !hasStandardHelplines && (
+        <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-indigo-500/5 p-4 flex items-start gap-3">
+          <ShieldAlert className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+              {t('seedContacts.addStandard')}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+              {t('seedContacts.addStandardHint')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={seedStandardHelplines}
+            disabled={seeding}
+            className="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition disabled:opacity-60"
+          >
+            {seeding ? '…' : t('directory.addEntry')}
+          </button>
+        </div>
+      )}
 
       {/* Search Input */}
       <div className="relative">
@@ -245,10 +307,9 @@ export const DirectoryView = () => {
                     onChange={e => setCategory(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
-                    <option value="emergency">{t('directory.categories.emergency')}</option>
-                    <option value="committee">{t('directory.categories.committee')}</option>
-                    <option value="website">{t('directory.categories.website')}</option>
-                    <option value="facility">{t('directory.categories.facility')}</option>
+                    {DIRECTORY_CATEGORIES.map(c => (
+                      <option key={c} value={c}>{t(`directory.categories.${c}`)}</option>
+                    ))}
                   </select>
                 </div>
 
