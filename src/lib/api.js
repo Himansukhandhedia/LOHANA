@@ -307,24 +307,33 @@ export const sendWish = async ({ memberId, occasion, year = new Date().getFullYe
 
 /** Signs uploaded gallery objects; rows carrying an external URL pass through. */
 const withSignedGallery = async (photos) => {
-  const paths = [...new Set((photos || []).map(p => p.photo_path).filter(Boolean))];
-  if (!paths.length) return photos || [];
+  const list = photos || [];
+  const paths = [...new Set(list.map(p => p.photo_path).filter(Boolean))];
 
-  const { data, error } = await supabase.storage
-    .from(GALLERY_BUCKET)
-    .createSignedUrls(paths, PHOTO_URL_TTL_SECONDS);
+  let urlByPath = new Map();
 
-  if (error) return photos;
+  // Only ask storage to sign anything when there is an upload to sign. Rows
+  // holding an external URL still have to come back with `display_url` set,
+  // so this cannot short-circuit the mapping below — returning early here is
+  // what left <img src={undefined}> rendering a broken-image placeholder.
+  if (paths.length) {
+    const { data, error } = await supabase.storage
+      .from(GALLERY_BUCKET)
+      .createSignedUrls(paths, PHOTO_URL_TTL_SECONDS);
 
-  const urlByPath = new Map(
-    (data || []).filter(e => e.signedUrl).map(e => [e.path, e.signedUrl])
-  );
+    if (!error) {
+      urlByPath = new Map(
+        (data || []).filter(e => e.signedUrl).map(e => [e.path, e.signedUrl])
+      );
+    }
+  }
 
-  return photos.map(p =>
-    p.photo_path && urlByPath.has(p.photo_path)
-      ? { ...p, display_url: urlByPath.get(p.photo_path) }
-      : { ...p, display_url: p.image_url }
-  );
+  // Every row leaves with `display_url` resolved, or an explicit null the UI
+  // can render a placeholder for — never undefined.
+  return list.map(p => ({
+    ...p,
+    display_url: (p.photo_path && urlByPath.get(p.photo_path)) || p.image_url || null,
+  }));
 };
 
 export const listGalleryPhotos = async () =>

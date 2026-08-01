@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Images, Plus, Trash2, X, Upload, Loader2, AlertCircle } from 'lucide-react';
+import { Images, Plus, Trash2, X, Upload, Loader2, AlertCircle, ImageOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 /**
@@ -94,15 +94,24 @@ export const PhotoGallery = () => {
             <figure key={p.id} className="relative shrink-0 w-40 group">
               <button
                 type="button"
-                onClick={() => setLightbox(p)}
+                onClick={() => p.display_url && setLightbox(p)}
                 className="block w-full h-28 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-700"
               >
-                <img
-                  src={p.display_url}
-                  alt={p.caption || t('gallery.heading')}
-                  loading="lazy"
-                  className="w-full h-full object-cover hover:scale-105 transition duration-300"
-                />
+                {p.display_url ? (
+                  <img
+                    src={p.display_url}
+                    alt={p.caption || t('gallery.heading')}
+                    loading="lazy"
+                    className="w-full h-full object-cover hover:scale-105 transition duration-300"
+                    // A dead external URL should read as "missing", not as a
+                    // torn-page icon with the caption spilling out beside it.
+                    onError={e => { e.currentTarget.style.display = 'none'; }}
+                  />
+                ) : (
+                  <span className="w-full h-full flex items-center justify-center text-slate-400">
+                    <ImageOff className="w-6 h-6" />
+                  </span>
+                )}
               </button>
               {p.caption && (
                 <figcaption className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-300 truncate">
