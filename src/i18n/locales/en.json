@@ -290,7 +290,7 @@
     "account": {
       "heading": "Account & Contact",
       "fullName": "Full Name (Family Head)",
-      "fullNamePlaceholder": "e.g. Rajesh Shah",
+      "fullNamePlaceholder": "e.g. Rajesh Thakkar",
       "email": "Email Address",
       "emailPlaceholder": "your.email@example.com",
       "mobile": "Mobile Number",
@@ -305,7 +305,7 @@
       "otherSurname": "Enter Other Surname",
       "otherSurnamePlaceholder": "e.g. Custom Surname",
       "identifier": "Household Identifier",
-      "identifierPlaceholder": "e.g. Rajesh Shah Household"
+      "identifierPlaceholder": "e.g. Rajesh Thakkar Household"
     },
     "address": {
       "heading": "Residential Address",
@@ -546,7 +546,7 @@
     "selectCategory": "Select category…",
     "selectLevel": "Select level…",
     "selectSubject": "Select subject…",
-    "namePlaceholder": "e.g. Aarav Shah",
+    "namePlaceholder": "e.g. Aarav Anadkat",
     "agePlaceholder": "17",
     "phonePlaceholder": "+91 98200 12345",
     "emailPlaceholder": "member@example.com",

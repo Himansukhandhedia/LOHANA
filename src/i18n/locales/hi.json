@@ -290,7 +290,7 @@
     "account": {
       "heading": "अकाउंट एवं संपर्क",
       "fullName": "पूरा नाम (परिवार मुखिया)",
-      "fullNamePlaceholder": "उदा. राजेश शाह",
+      "fullNamePlaceholder": "उदा. राजेश ठक्कर",
       "email": "ईमेल पता",
       "emailPlaceholder": "your.email@example.com",
       "mobile": "मोबाइल नंबर",
@@ -305,7 +305,7 @@
       "otherSurname": "अन्य उपनाम लिखें",
       "otherSurnamePlaceholder": "उदा. अन्य उपनाम",
       "identifier": "परिवार की पहचान",
-      "identifierPlaceholder": "उदा. राजेश शाह परिवार"
+      "identifierPlaceholder": "उदा. राजेश ठक्कर परिवार"
     },
     "address": {
       "heading": "निवास का पता",
@@ -546,7 +546,7 @@
     "selectCategory": "श्रेणी चुनें…",
     "selectLevel": "स्तर चुनें…",
     "selectSubject": "विषय चुनें…",
-    "namePlaceholder": "उदा. आरव शाह",
+    "namePlaceholder": "उदा. आरव आणदकट",
     "agePlaceholder": "17",
     "phonePlaceholder": "+91 98200 12345",
     "emailPlaceholder": "member@example.com",

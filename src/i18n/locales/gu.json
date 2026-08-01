@@ -290,7 +290,7 @@
     "account": {
       "heading": "એકાઉન્ટ અને સંપર્ક",
       "fullName": "પૂરું નામ (ઘરના વડા)",
-      "fullNamePlaceholder": "દા.ત. રાજેશ શાહ",
+      "fullNamePlaceholder": "દા.ત. રાજેશ ઠક્કર",
       "email": "ઈમેલ સરનામું",
       "emailPlaceholder": "your.email@example.com",
       "mobile": "મોબાઇલ નંબર",
@@ -305,7 +305,7 @@
       "otherSurname": "અન્ય અટક લખો",
       "otherSurnamePlaceholder": "દા.ત. અન્ય અટક",
       "identifier": "ઘરની ઓળખ",
-      "identifierPlaceholder": "દા.ત. રાજેશ શાહ પરિવાર"
+      "identifierPlaceholder": "દા.ત. રાજેશ ઠક્કર પરિવાર"
     },
     "address": {
       "heading": "રહેઠાણનું સરનામું",
@@ -546,7 +546,7 @@
     "selectCategory": "કેટેગરી પસંદ કરો…",
     "selectLevel": "સ્તર પસંદ કરો…",
     "selectSubject": "વિષય પસંદ કરો…",
-    "namePlaceholder": "દા.ત. આરવ શાહ",
+    "namePlaceholder": "દા.ત. આરવ આણદકટ",
     "agePlaceholder": "17",
     "phonePlaceholder": "+91 98200 12345",
     "emailPlaceholder": "member@example.com",

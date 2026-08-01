@@ -20,21 +20,22 @@ export const optionLabel = (group, value) =>
 export const fieldLabel = (name) => i18n.t(`fields.${name}`, { defaultValue: name });
 
 export const COMMUNITY_SURNAMES = [
-  'Khandhedia',
-  'Shah',
-  'Patel',
-  'Mehta',
-  'Thakkar',
-  'Unadkat',
+  // Lohana surnames of the Ankleshwar samaj. `Other` keeps the list open —
+  // nobody should be unable to register because their name is missing here.
+  'Anadkat',
   'Ghelani',
-  'Majithia',
-  'Ruparel',
   'Karia',
-  'Pujara',
+  'Khandhedia',
+  'Khimani',
+  'Majithia',
   'Popat',
+  'Pujara',
+  'Ruparel',
   'Somaiya',
+  'Somani',
+  'Tanna',
+  'Thakkar',
   'Vora',
-  'Joshi',
   'Other',
 ];
 
