@@ -1,5 +1,6 @@
 import { matchesAny } from '../lib/textSearch';
 import { DIRECTORY_CATEGORIES, URGENT_CATEGORIES, STANDARD_HELPLINES } from '../lib/directoryCategories';
+import { BHARUCH_CONTACTS } from '../lib/bharuchContacts';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -32,23 +33,46 @@ export const DirectoryView = () => {
   );
   const hasStandardHelplines = STANDARD_HELPLINES.every(h => existingNumbers.has(h.number));
 
-  const seedStandardHelplines = async () => {
+  const digitsOf = (n) => String(n || '').replace(/\D/g, '');
+
+  /** Adds only entries whose number is not already listed. */
+  const seedEntries = async (entries) => {
     setSeeding(true);
     try {
-      for (const h of STANDARD_HELPLINES) {
-        if (existingNumbers.has(h.number)) continue;
+      for (const e of entries) {
+        if (existingNumbers.has(digitsOf(e.number))) continue;
         await addDirectoryItem({
-          title: t(`seedContacts.${h.key}`),
-          category: h.category,
-          contact_number: h.number,
-          description: t('seedContacts.nationalNote'),
-          is_emergency: URGENT_CATEGORIES.has(h.category),
+          title: e.title,
+          category: e.category,
+          contact_number: e.number,
+          description: e.description,
+          link_url: e.link_url || null,
+          is_emergency: URGENT_CATEGORIES.has(e.category),
         });
       }
     } finally {
       setSeeding(false);
     }
   };
+
+  const seedStandardHelplines = () =>
+    seedEntries(STANDARD_HELPLINES.map(h => ({
+      title: t(`seedContacts.${h.key}`),
+      category: h.category,
+      number: h.number,
+      description: t('seedContacts.nationalNote'),
+    })));
+
+  const seedBharuchContacts = () =>
+    seedEntries(BHARUCH_CONTACTS.map(c => ({
+      ...c,
+      // Provenance travels with the entry so an admin can tell later whether
+      // a number came from the samaj directory or a government listing.
+      description: [c.description, c.source].filter(Boolean).join(' · '),
+      link_url: c.link,
+    })));
+
+  const hasBharuchContacts = BHARUCH_CONTACTS.every(c => existingNumbers.has(digitsOf(c.number)));
 
   const isUrgent = (i) => i.is_emergency || URGENT_CATEGORIES.has(i.category);
   const emergencyItems = filteredDirectory.filter(isUrgent);
@@ -137,6 +161,31 @@ export const DirectoryView = () => {
             onClick={seedStandardHelplines}
             disabled={seeding}
             className="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition disabled:opacity-60"
+          >
+            {seeding ? '…' : t('directory.addEntry')}
+          </button>
+        </div>
+      )}
+
+      {/* Bharuch district listings, transcribed from official government
+          pages. Separate from the national helplines above because these are
+          local, larger, and worth verifying before the samaj leans on them. */}
+      {canManageDirectory && !hasBharuchContacts && (
+        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-500/5 p-4 flex items-start gap-3">
+          <Landmark className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+              {t('seedContacts.addBharuch')}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+              {t('seedContacts.addBharuchHint', { count: BHARUCH_CONTACTS.length })}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={seedBharuchContacts}
+            disabled={seeding}
+            className="shrink-0 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition disabled:opacity-60"
           >
             {seeding ? '…' : t('directory.addEntry')}
           </button>

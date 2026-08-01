@@ -695,6 +695,8 @@
     "addStandard": "Add standard helplines",
     "addStandardHint": "Adds the national emergency numbers (112, 100, 101, 108…). Local Ankleshwar and Bharuch numbers must be added by hand from a verified source.",
     "seeded": "Standard helplines added.",
-    "alreadySeeded": "Standard helplines are already listed."
+    "alreadySeeded": "Standard helplines are already listed.",
+    "addBharuch": "Add Bharuch district contacts",
+    "addBharuchHint": "{{count}} hospitals, schools, police points, helplines and offices transcribed from bharuch.nic.in and the Bharuch SP site. Verify the critical ones before the samaj relies on them — government listings go stale."
   }
 }
