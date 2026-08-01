@@ -1,6 +1,7 @@
 import { matchesAny } from '../lib/textSearch';
 import { DIRECTORY_CATEGORIES, URGENT_CATEGORIES, STANDARD_HELPLINES } from '../lib/directoryCategories';
 import { BHARUCH_CONTACTS } from '../lib/bharuchContacts';
+import { toDialable, formatPhone } from '../lib/phone';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -27,13 +28,15 @@ export const DirectoryView = () => {
     matchesAny([item.title, item.description, item.category], searchTerm)
   );
 
-  // Match on the number so a renamed or re-translated entry is not re-seeded.
-  const existingNumbers = new Set(
-    (directory || []).map(i => String(i.contact_number || '').replace(/\D/g, '')).filter(Boolean)
-  );
-  const hasStandardHelplines = STANDARD_HELPLINES.every(h => existingNumbers.has(h.number));
+  // Compare on the dialable form, not the raw string. Stored numbers are
+  // normalised to +91…, so matching raw digits would never find `02642 243515`
+  // against a saved `+912642243515` — the seed would duplicate on every visit.
+  const digitsOf = (n) => toDialable(n).replace(/\D/g, '');
 
-  const digitsOf = (n) => String(n || '').replace(/\D/g, '');
+  const existingNumbers = new Set(
+    (directory || []).map(i => digitsOf(i.contact_number)).filter(Boolean)
+  );
+  const hasStandardHelplines = STANDARD_HELPLINES.every(h => existingNumbers.has(digitsOf(h.number)));
 
   /** Adds only entries whose number is not already listed. */
   const seedEntries = async (entries) => {
@@ -44,7 +47,7 @@ export const DirectoryView = () => {
         await addDirectoryItem({
           title: e.title,
           category: e.category,
-          contact_number: e.number,
+          contact_number: toDialable(e.number),
           description: e.description,
           link_url: e.link_url || null,
           is_emergency: URGENT_CATEGORIES.has(e.category),
@@ -233,7 +236,7 @@ export const DirectoryView = () => {
 
                 {item.contact_number && (
                   <a
-                    href={`tel:${item.contact_number}`}
+                    href={`tel:${toDialable(item.contact_number)}`}
                     className="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-md shadow-rose-600/20 active:scale-95 transition"
                   >
                     <PhoneCall className="w-3.5 h-3.5" /> {t('directory.call')}
@@ -291,10 +294,10 @@ export const DirectoryView = () => {
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/60">
                 {item.contact_number && (
                   <a
-                    href={`tel:${item.contact_number}`}
+                    href={`tel:${toDialable(item.contact_number)}`}
                     className="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition"
                   >
-                    <PhoneCall className="w-3.5 h-3.5 text-emerald-500" /> {item.contact_number}
+                    <PhoneCall className="w-3.5 h-3.5 text-emerald-500" /> {formatPhone(item.contact_number)}
                   </a>
                 )}
 
