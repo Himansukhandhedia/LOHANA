@@ -64,14 +64,6 @@ export const HomeView = () => {
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
 
-      {/* Scrolling headlines; clicking one jumps to it in the feed below. */}
-      <NewsRibbon />
-
-      {/* Renders nothing when there is nothing to celebrate today or soon. */}
-      <CelebrationsCard />
-
-      <PhotoGallery />
-      
       {/* Top Banner & Action */}
       <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 -mt-4 -mr-4 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
@@ -102,6 +94,13 @@ export const HomeView = () => {
           )}
         </div>
       </div>
+
+      {/* Headlines sit under the heading, not above it — the page identifies
+          itself first. Clicking one jumps to that post in the feed below. */}
+      <NewsRibbon />
+
+      {/* Renders nothing at all when there is nothing to celebrate. */}
+      <CelebrationsCard />
 
       {/* Category Filters */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -193,6 +192,8 @@ export const HomeView = () => {
           </div>
         )}
       </div>
+
+      <PhotoGallery />
 
       {/* Post Broadcast Modal */}
       {showAddModal && (
