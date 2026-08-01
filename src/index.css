@@ -80,7 +80,9 @@
     from { transform: translateX(0); }
     to   { transform: translateX(-100%); }
   }
-  .animate-ribbon { animation: ribbon 40s linear infinite; }
+  /* Duration is set inline from the measured track width so the text always
+     moves at the same speed — a fixed duration makes a short ribbon crawl. */
+  .animate-ribbon { animation: ribbon var(--ribbon-duration, 30s) linear infinite; }
   .group:hover .animate-ribbon,
   .animate-ribbon:hover { animation-play-state: paused; }
 

@@ -1,10 +1,20 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Megaphone, Pin } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 /** Most recent items to scroll. Beyond this the loop grows too long to notice. */
 const RIBBON_LIMIT = 8;
+
+/**
+ * Scroll speed in pixels per second.
+ *
+ * The duration has to be derived from the measured width rather than fixed:
+ * `translateX(-100%)` moves the track by its own width, so a fixed duration
+ * means two headlines crawl while eight race. At 60px/s a headline stays
+ * readable and the strip is obviously moving either way.
+ */
+const RIBBON_SPEED_PX_PER_SEC = 60;
 
 /**
  * Scrolling headline strip: pinned announcements first, then the newest.
@@ -15,6 +25,8 @@ const RIBBON_LIMIT = 8;
 export const NewsRibbon = () => {
   const { t } = useTranslation();
   const { broadcasts } = useAuth();
+  const trackRef = useRef(null);
+  const [duration, setDuration] = useState(30);
 
   const items = useMemo(() => {
     const list = [...(broadcasts || [])];
@@ -24,6 +36,25 @@ export const NewsRibbon = () => {
     });
     return list.slice(0, RIBBON_LIMIT);
   }, [broadcasts]);
+
+  // Measure after paint, and again whenever the width changes — switching to
+  // Gujarati or rotating a phone both change how wide the headlines run.
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el) return undefined;
+
+    const recalc = () => {
+      const width = el.scrollWidth;
+      if (width > 0) setDuration(Math.max(12, width / RIBBON_SPEED_PX_PER_SEC));
+    };
+
+    recalc();
+
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(recalc);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [items]);
 
   if (items.length === 0) return null;
 
@@ -51,7 +82,11 @@ export const NewsRibbon = () => {
   // The list is rendered twice so the loop has no visible seam; the duplicate
   // is hidden from assistive tech.
   const Track = ({ ariaHidden }) => (
-    <div className="flex shrink-0 items-center animate-ribbon" aria-hidden={ariaHidden || undefined}>
+    <div
+      ref={ariaHidden ? undefined : trackRef}
+      className="flex shrink-0 items-center animate-ribbon"
+      aria-hidden={ariaHidden || undefined}
+    >
       {items.map(b => <Item key={`${ariaHidden ? 'dup-' : ''}${b.id}`} b={b} />)}
     </div>
   );
@@ -68,7 +103,10 @@ export const NewsRibbon = () => {
       </span>
 
       {/* `group` + hover pause: a member can stop the scroll to read or click. */}
-      <div className="group flex py-2.5 pl-24 sm:pl-36">
+      <div
+        className="group flex py-2.5 pl-24 sm:pl-36"
+        style={{ '--ribbon-duration': `${duration}s` }}
+      >
         <Track />
         <Track ariaHidden />
       </div>
