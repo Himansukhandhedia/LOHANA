@@ -643,7 +643,8 @@
     "directoryUpdated": "Directory entry updated.",
     "emergencyAdded": "Emergency contact added.",
     "emergencyUpdated": "Emergency contact updated.",
-    "emergencyRemoved": "Emergency contact removed."
+    "emergencyRemoved": "Emergency contact removed.",
+    "alertResolved": "Alert marked as handled."
   },
   "celebrations": {
     "todayHeading": "Celebrating today",
@@ -731,5 +732,13 @@
     "scanHint": "Scan for emergency info",
     "printHint": "Print at 100% scale, then cut along the card edge. The QR always shows current emergency contacts.",
     "open": "ID card"
+  },
+  "panic": {
+    "heading": "Emergency alert",
+    "needsHelp": "{{name}} needs help",
+    "reportedBy": "reported by {{name}}",
+    "openMap": "Open location",
+    "markHandled": "Mark handled",
+    "aMember": "A community member"
   }
 }

@@ -122,6 +122,8 @@ export const EmergencyCardView = ({ token }) => {
           )}
         </div>
 
+        <PanicButton token={token} memberName={card.full_name} />
+
         {/* National numbers, in case the household's own contacts do not answer. */}
         <div className="grid grid-cols-3 gap-2">
           {[['112', 'All emergencies'], ['108', 'Ambulance'], ['101', 'Fire']].map(([num, label]) => (

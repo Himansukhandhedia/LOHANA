@@ -26,6 +26,7 @@ const EMPTY_DATA = {
   wishes: [],
   galleryPhotos: [],
   emergencyContacts: [],
+  panicAlerts: [],
   allAwards: [],
 };
 
@@ -204,6 +205,7 @@ export const AuthProvider = ({ children }) => {
         wishes,
         galleryPhotos,
         emergencyContacts,
+        panicAlerts,
       ] = await Promise.all([
         familyId ? api.getFamily(familyId) : Promise.resolve(null),
         familyId ? api.listFamilyMembers(familyId) : Promise.resolve([]),
@@ -224,6 +226,7 @@ export const AuthProvider = ({ children }) => {
         api.listWishes(),
         api.listGalleryPhotos(),
         api.listEmergencyContacts(familyId),
+        api.listPanicAlerts(),
       ]);
 
       setData({
@@ -245,6 +248,7 @@ export const AuthProvider = ({ children }) => {
         wishes: wishes || [],
         galleryPhotos: galleryPhotos || [],
         emergencyContacts: emergencyContacts || [],
+        panicAlerts: panicAlerts || [],
       });
     } catch (err) {
       setDataError(err.message);
@@ -482,6 +486,12 @@ export const AuthProvider = ({ children }) => {
     [mutate]
   );
 
+  /** Marks an alert handled; the banner clears for everyone on next load. */
+  const resolvePanicAlert = useCallback(
+    (id) => mutate(() => api.resolvePanicAlert(id), i18n.t('messages.alertResolved')),
+    [mutate]
+  );
+
   const removeEmergencyContact = useCallback(
     (id) => mutate(() => api.deleteEmergencyContact(id), i18n.t('messages.emergencyRemoved')),
     [mutate]
@@ -557,6 +567,20 @@ export const AuthProvider = ({ children }) => {
       // Quota exceeded (large data: URL) — the logo simply won't persist.
     }
   }, []);
+
+  // Live panic alerts: an open client is pushed the row the instant it lands,
+  // rather than waiting for the next refresh. Falls back to the polled list
+  // above if realtime is unavailable, so nothing is ever only-realtime.
+  useEffect(() => {
+    if (!isApproved) return undefined;
+    return api.subscribePanicAlerts(alert => {
+      setData(prev =>
+        prev.panicAlerts.some(a => a.id === alert.id)
+          ? prev
+          : { ...prev, panicAlerts: [alert, ...prev.panicAlerts] }
+      );
+    });
+  }, [isApproved]);
 
   // ------------------------------------------
   // DERIVED NOTIFICATIONS
@@ -684,6 +708,8 @@ export const AuthProvider = ({ children }) => {
       removeGalleryPhoto,
       uploadGalleryImage,
       emergencyContacts: data.emergencyContacts,
+      panicAlerts: data.panicAlerts,
+      resolvePanicAlert,
       addEmergencyContact,
       editEmergencyContact,
       removeEmergencyContact,
@@ -697,7 +723,7 @@ export const AuthProvider = ({ children }) => {
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
       deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,
       sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
-      addEmergencyContact, editEmergencyContact, removeEmergencyContact,
+      addEmergencyContact, editEmergencyContact, removeEmergencyContact, resolvePanicAlert,
       createEvent, submitRSVP, addDirectoryItem, updateDirectoryItem, deleteDirectoryItem,
     ]
   );

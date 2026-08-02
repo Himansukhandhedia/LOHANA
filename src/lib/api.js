@@ -264,6 +264,49 @@ export const listCelebrationDates = async () => {
 };
 
 // ==========================================
+// PANIC ALERTS
+// ==========================================
+
+/** Open alerts plus recent history, newest first. */
+export const listPanicAlerts = () =>
+  unwrap(
+    supabase
+      .from('panic_alerts')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50),
+    'load emergency alerts'
+  );
+
+/** Any member may mark one handled — the responder is not always an admin. */
+export const resolvePanicAlert = async (id) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  return unwrap(
+    supabase
+      .from('panic_alerts')
+      .update({ resolved_at: new Date().toISOString(), resolved_by: user?.id ?? null })
+      .eq('id', id)
+      .select()
+      .single(),
+    'update this alert'
+  );
+};
+
+/**
+ * Live subscription so an open client is pushed the alert immediately.
+ * Returns an unsubscribe function.
+ */
+export const subscribePanicAlerts = (onInsert) => {
+  const channel = supabase
+    .channel('panic-alerts')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'panic_alerts' }, payload => {
+      onInsert(payload.new);
+    })
+    .subscribe();
+  return () => supabase.removeChannel(channel);
+};
+
+// ==========================================
 // EMERGENCY CONTACTS
 // ==========================================
 

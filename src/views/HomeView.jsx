@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { CelebrationsCard } from '../components/common/CelebrationsCard';
+import { PanicAlertBanner } from '../components/common/PanicAlertBanner';
 import { NewsRibbon } from '../components/common/NewsRibbon';
 import { PhotoGallery } from '../components/common/PhotoGallery';
 import { RoleBadge } from '../components/common/RoleBadge';
@@ -63,6 +64,9 @@ export const HomeView = () => {
 
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
+
+      {/* Above everything, including the page heading: somebody needs help. */}
+      <PanicAlertBanner />
 
       {/* Top Banner & Action */}
       <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
