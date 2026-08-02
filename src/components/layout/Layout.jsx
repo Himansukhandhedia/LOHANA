@@ -13,6 +13,7 @@ import { DirectoryView } from '../../views/DirectoryView';
 import { ProfileView } from '../../views/ProfileView';
 import { AwardsHistoryView } from '../../views/AwardsHistoryView';
 import { AdminApprovalView } from '../../views/AdminApprovalView';
+import { CommitteeView } from '../../views/CommitteeView';
 import { AdminDashboardView } from '../../views/AdminDashboardView';
 import { AdminReportsView } from '../../views/AdminReportsView';
 import { AdminUserManagementView } from '../../views/AdminUserManagementView';
@@ -104,6 +105,8 @@ export const Layout = () => {
         return <ProfileView />;
       case 'awards':
         return <AwardsHistoryView />;
+      case 'committee':
+        return <CommitteeView />;
       case 'admin-approvals':
         return <AdminApprovalView />;
       case 'admin-dashboard':

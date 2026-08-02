@@ -2,6 +2,7 @@ import i18n from '../i18n';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../lib/api';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { initPushNotifications } from '../lib/pushNotifications';
 
 const AuthContext = createContext();
 
@@ -27,6 +28,8 @@ const EMPTY_DATA = {
   galleryPhotos: [],
   emergencyContacts: [],
   panicAlerts: [],
+  committee: [],
+  volunteers: [],
   allAwards: [],
 };
 
@@ -206,6 +209,8 @@ export const AuthProvider = ({ children }) => {
         galleryPhotos,
         emergencyContacts,
         panicAlerts,
+        committee,
+        volunteers,
       ] = await Promise.all([
         familyId ? api.getFamily(familyId) : Promise.resolve(null),
         familyId ? api.listFamilyMembers(familyId) : Promise.resolve([]),
@@ -227,6 +232,8 @@ export const AuthProvider = ({ children }) => {
         api.listGalleryPhotos(),
         api.listEmergencyContacts(familyId),
         api.listPanicAlerts(),
+        api.listCommitteePositions(),
+        api.listVolunteers(),
       ]);
 
       setData({
@@ -249,6 +256,8 @@ export const AuthProvider = ({ children }) => {
         galleryPhotos: galleryPhotos || [],
         emergencyContacts: emergencyContacts || [],
         panicAlerts: panicAlerts || [],
+        committee: committee || [],
+        volunteers: volunteers || [],
       });
     } catch (err) {
       setDataError(err.message);
@@ -486,6 +495,35 @@ export const AuthProvider = ({ children }) => {
     [mutate]
   );
 
+  // ------------------------------------------
+  // COMMITTEE & VOLUNTEERS
+  // ------------------------------------------
+
+  const addCommitteePosition = useCallback(
+    (position) => mutate(() => api.createCommitteePosition(position), i18n.t('messages.committeeSaved')),
+    [mutate]
+  );
+
+  const editCommitteePosition = useCallback(
+    (id, fields) => mutate(() => api.updateCommitteePosition(id, fields), i18n.t('messages.committeeSaved')),
+    [mutate]
+  );
+
+  const removeCommitteePosition = useCallback(
+    (id) => mutate(() => api.deleteCommitteePosition(id), i18n.t('messages.committeeRemoved')),
+    [mutate]
+  );
+
+  const saveVolunteer = useCallback(
+    (fields) => mutate(() => api.saveVolunteer(fields), i18n.t('messages.volunteerSaved')),
+    [mutate]
+  );
+
+  const withdrawVolunteer = useCallback(
+    () => mutate(() => api.withdrawVolunteer(), i18n.t('messages.volunteerWithdrawn')),
+    [mutate]
+  );
+
   /** Marks an alert handled; the banner clears for everyone on next load. */
   const resolvePanicAlert = useCallback(
     (id) => mutate(() => api.resolvePanicAlert(id), i18n.t('messages.alertResolved')),
@@ -567,6 +605,19 @@ export const AuthProvider = ({ children }) => {
       // Quota exceeded (large data: URL) — the logo simply won't persist.
     }
   }, []);
+
+  // Native push registration. Completely inert until Firebase/APNs are
+  // configured — see src/lib/pushNotifications.js — so it is safe to ship now.
+  useEffect(() => {
+    if (!isApproved) return undefined;
+    let cleanup = () => {};
+    initPushNotifications({
+      // A push arriving while the app is open shows no OS banner, so refresh
+      // and let the in-app alert banner surface it.
+      onAlert: () => refreshRef.current?.(),
+    }).then(fn => { cleanup = fn; });
+    return () => cleanup();
+  }, [isApproved]);
 
   // Live panic alerts: an open client is pushed the row the instant it lands,
   // rather than waiting for the next refresh. Falls back to the polled list
@@ -709,6 +760,14 @@ export const AuthProvider = ({ children }) => {
       uploadGalleryImage,
       emergencyContacts: data.emergencyContacts,
       panicAlerts: data.panicAlerts,
+      committee: data.committee,
+      addCommitteePosition,
+      editCommitteePosition,
+      removeCommitteePosition,
+      volunteers: data.volunteers,
+      myVolunteer: (data.volunteers || []).find(v => v.profile_id === currentUser?.id) || null,
+      saveVolunteer,
+      withdrawVolunteer,
       resolvePanicAlert,
       addEmergencyContact,
       editEmergencyContact,
@@ -724,6 +783,7 @@ export const AuthProvider = ({ children }) => {
       deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,
       sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
       addEmergencyContact, editEmergencyContact, removeEmergencyContact, resolvePanicAlert,
+      addCommitteePosition, editCommitteePosition, removeCommitteePosition, saveVolunteer, withdrawVolunteer,
       createEvent, submitRSVP, addDirectoryItem, updateDirectoryItem, deleteDirectoryItem,
     ]
   );

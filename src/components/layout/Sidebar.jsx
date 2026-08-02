@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Newspaper, Calendar, Trophy, BookOpen, UserCheck,
+  Newspaper, Calendar, Trophy, BookOpen, UserCheck, Landmark,
   ShieldCheck, BarChart3, FileSpreadsheet, Users,
 } from 'lucide-react';
 
@@ -29,6 +29,7 @@ export const Sidebar = () => {
     { id: 'events', label: t('tabs.events'), icon: Calendar, badge: events.filter(e => e.is_active).length },
     { id: 'awards', label: t('tabs.awards'), icon: Trophy, badge: awardsHistory.length },
     { id: 'directory', label: t('tabs.directory'), icon: BookOpen, badge: null },
+    { id: 'committee', label: t('nav.committee'), icon: Landmark, badge: null },
     { id: 'profile', label: t('tabs.household'), icon: UserCheck, badge: null },
   ];
 

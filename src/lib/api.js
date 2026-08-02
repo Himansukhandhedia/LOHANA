@@ -264,6 +264,111 @@ export const listCelebrationDates = async () => {
 };
 
 // ==========================================
+// COMMITTEE STRUCTURE
+// ==========================================
+
+export const listCommitteePositions = () =>
+  unwrap(
+    supabase
+      .from('committee_positions')
+      .select('*')
+      .order('rank')
+      .order('title'),
+    'load the committee'
+  );
+
+export const createCommitteePosition = (position) =>
+  unwrap(
+    supabase.from('committee_positions').insert(nullifyEmpty(position)).select().single(),
+    'add this committee position'
+  );
+
+export const updateCommitteePosition = (id, fields) =>
+  unwrap(
+    supabase.from('committee_positions').update(nullifyEmpty(fields)).eq('id', id).select().single(),
+    'update this committee position'
+  );
+
+export const deleteCommitteePosition = (id) =>
+  unwrap(
+    supabase.from('committee_positions').delete().eq('id', id),
+    'remove this committee position'
+  );
+
+// ==========================================
+// VOLUNTEERS
+// ==========================================
+
+export const listVolunteers = () =>
+  unwrap(
+    supabase.from('volunteers').select('*').eq('is_active', true),
+    'load volunteers'
+  );
+
+/**
+ * One registration per member — upsert rather than insert, so a member
+ * editing their offer updates it instead of tripping the unique constraint.
+ */
+export const saveVolunteer = async (fields) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error(i18n.t('messages.noPermission'));
+
+  return unwrap(
+    supabase
+      .from('volunteers')
+      .upsert(
+        { ...nullifyEmpty(fields), profile_id: user.id, updated_at: new Date().toISOString() },
+        { onConflict: 'profile_id' }
+      )
+      .select()
+      .single(),
+    'save your volunteer details'
+  );
+};
+
+export const withdrawVolunteer = async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  return unwrap(
+    supabase.from('volunteers').delete().eq('profile_id', user.id),
+    'withdraw your volunteer registration'
+  );
+};
+
+// ==========================================
+// PUSH DEVICE TOKENS
+// ==========================================
+
+/**
+ * Records the device so an alert can reach it.
+ *
+ * Called by the native apps after Firebase/APNs hand over a token. Harmless
+ * to call repeatedly — the unique constraint on `token` makes it idempotent,
+ * and re-registering refreshes `last_seen_at`.
+ */
+export const registerDeviceToken = async (token, platform) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !token) return null;
+
+  return unwrap(
+    supabase
+      .from('device_tokens')
+      .upsert(
+        { profile_id: user.id, token, platform, last_seen_at: new Date().toISOString() },
+        { onConflict: 'token' }
+      )
+      .select()
+      .single(),
+    'register this device'
+  );
+};
+
+export const unregisterDeviceToken = (token) =>
+  token
+    ? unwrap(supabase.from('device_tokens').delete().eq('token', token), 'unregister this device')
+    : Promise.resolve(null);
+
+// ==========================================
 // PANIC ALERTS
 // ==========================================
 
