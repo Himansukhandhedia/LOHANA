@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import { Printer, X, Droplets, Loader2 } from 'lucide-react';
 import { COMMUNITY_NAME, COMMUNITY_SHORT_NAME, JALARAM_BAPA_IMAGE_URL } from '../../lib/supabase';
+import { emergencyCardUrl } from '../../lib/publicUrl';
 
 /**
  * Printable member ID card, roughly credit-card sized.
@@ -16,11 +17,12 @@ export const MemberIdCard = ({ member, familyName, onClose }) => {
   const { t } = useTranslation();
   const [qr, setQr] = useState(null);
 
-  const cardUrl = `${window.location.origin}/id/${member?.id_token || ''}`;
+  const cardUrl = emergencyCardUrl(member?.id_token);
 
   useEffect(() => {
     let cancelled = false;
-    if (!member?.id_token) return undefined;
+    // No usable public address means no honest QR to draw.
+    if (!cardUrl) return undefined;
 
     QRCode.toDataURL(cardUrl, {
       width: 320,
@@ -109,9 +111,17 @@ export const MemberIdCard = ({ member, familyName, onClose }) => {
             <div className="shrink-0 text-center">
               {qr ? (
                 <img src={qr} alt={t('idCard.qrAlt')} className="w-[74px] h-[74px]" />
-              ) : (
+              ) : cardUrl ? (
                 <span className="w-[74px] h-[74px] flex items-center justify-center">
                   <Loader2 className="w-5 h-5 text-slate-300 animate-spin" />
+                </span>
+              ) : (
+                // Spinning forever would read as "still loading" and end with a
+                // blank square on a printed card. Say what is actually wrong.
+                <span className="w-[74px] h-[74px] flex items-center justify-center rounded border border-dashed border-amber-400 bg-amber-50 p-1">
+                  <span className="text-[6px] font-bold text-amber-700 leading-tight text-center">
+                    {t('idCard.qrUnavailable')}
+                  </span>
                 </span>
               )}
               <p className="text-[6.5px] text-slate-500 mt-0.5 leading-tight max-w-[74px]">

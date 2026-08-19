@@ -734,6 +734,7 @@
     "print": "Print",
     "memberCard": "Member Card",
     "qrAlt": "QR code linking to emergency information",
+    "qrUnavailable": "QR unavailable — public web address not set",
     "scanHint": "Scan for emergency info",
     "printHint": "Print at 100% scale, then cut along the card edge. The QR always shows current emergency contacts.",
     "open": "ID card"
