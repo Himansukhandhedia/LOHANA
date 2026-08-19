@@ -446,7 +446,8 @@
     "criteriaMaxFamily": "प्रति परिवार {{value}} प्रविष्टियाँ तक",
     "criteriaAwards": "{{value}} पुरस्कार दिए जाएँगे",
     "closesOn": "{{date}} तक",
-    "closed": "बंद"
+    "closed": "बंद",
+    "locationUnspecified": "निर्दिष्ट नहीं"
   },
   "awards": {
     "badge": "समाज सम्मान पंजिका",
@@ -689,7 +690,9 @@
     "committeeSaved": "कमिटी पद सहेजा गया।",
     "committeeRemoved": "कमिटी पद हटाया गया।",
     "volunteerSaved": "धन्यवाद — आपका स्वयंसेवक विवरण सहेजा गया।",
-    "volunteerWithdrawn": "स्वयंसेवक पंजीकरण वापस लिया गया।"
+    "volunteerWithdrawn": "स्वयंसेवक पंजीकरण वापस लिया गया।",
+    "schemaOutOfDate": "इस सुविधा हेतु डेटाबेस अपडेट आवश्यक है जो अभी लागू नहीं हुआ. प्रशासक से लंबित माइग्रेशन चलाने को कहें.",
+    "missingRequired": "आवश्यक विवरण खाली रह गया: {{detail}}"
   },
   "celebrations": {
     "todayHeading": "आज का उत्सव",

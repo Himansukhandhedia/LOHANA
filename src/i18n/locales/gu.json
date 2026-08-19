@@ -446,7 +446,8 @@
     "criteriaMaxFamily": "કુટુંબ દીઠ {{value}} પ્રવેશ સુધી",
     "criteriaAwards": "{{value}} એવોર્ડ આપવામાં આવશે",
     "closesOn": "{{date}} સુધી",
-    "closed": "બંધ"
+    "closed": "બંધ",
+    "locationUnspecified": "દર્શાવ્યું નથી"
   },
   "awards": {
     "badge": "સમાજ સન્માન નોંધપોથી",
@@ -689,7 +690,9 @@
     "committeeSaved": "કમિટી હોદ્દો સાચવ્યો.",
     "committeeRemoved": "કમિટી હોદ્દો કાઢી નાખ્યો.",
     "volunteerSaved": "આભાર — તમારી સ્વયંસેવક વિગત સાચવાઈ.",
-    "volunteerWithdrawn": "સ્વયંસેવક નોંધણી પાછી ખેંચી."
+    "volunteerWithdrawn": "સ્વયંસેવક નોંધણી પાછી ખેંચી.",
+    "schemaOutOfDate": "આ સુવિધા માટે ડેટાબેઝ અપડેટ જરૂરી છે જે હજી લાગુ કરાયું નથી. એડમિનિસ્ટ્રેટરને બાકી માઇગ્રેશન ચલાવવા જણાવો.",
+    "missingRequired": "જરૂરી વિગત ખાલી રહી ગઈ છે: {{detail}}"
   },
   "celebrations": {
     "todayHeading": "આજની ઉજવણી",

@@ -446,7 +446,8 @@
     "criteriaMaxFamily": "Up to {{value}} entries per family",
     "criteriaAwards": "{{value}} awards will be given",
     "closesOn": "Closes {{date}}",
-    "closed": "Closed"
+    "closed": "Closed",
+    "locationUnspecified": "Not specified"
   },
   "awards": {
     "badge": "Community Recognition Ledger",
@@ -689,7 +690,9 @@
     "committeeSaved": "Committee position saved.",
     "committeeRemoved": "Committee position removed.",
     "volunteerSaved": "Thank you — your volunteer details are saved.",
-    "volunteerWithdrawn": "Volunteer registration withdrawn."
+    "volunteerWithdrawn": "Volunteer registration withdrawn.",
+    "schemaOutOfDate": "This feature needs a database update that has not been applied yet. Ask the administrator to run the pending migration.",
+    "missingRequired": "A required field was left empty: {{detail}}"
   },
   "celebrations": {
     "todayHeading": "Celebrating today",

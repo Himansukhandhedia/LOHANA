@@ -143,9 +143,13 @@ export const EventsView = () => {
       title: eventTitle,
       description: eventDesc,
       event_date: new Date(eventDate).toISOString(),
-      location: eventLocation || null,
+      // location is NOT NULL in the schema, and a poll has no venue to give.
+      location: eventLocation.trim() || t('events.locationUnspecified'),
       form_type: formType,
-      submission_closes_at: closesAt ? new Date(closesAt).toISOString() : null,
+      // Only sent when actually set. Naming the column at all fails the whole
+      // insert on a database where migration 013 has not been applied, so an
+      // organiser creating an ordinary event must not depend on it.
+      ...(closesAt ? { submission_closes_at: new Date(closesAt).toISOString() } : {}),
       form_config: {
         require_age_breakdown: requireAgeBreakdown,
         require_gender: requireGender,

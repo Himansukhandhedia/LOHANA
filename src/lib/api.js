@@ -32,6 +32,16 @@ const friendlyMessage = (error, action) => {
   if (error?.code === '23505') {
     return i18n.t('messages.duplicate');
   }
+  // PostgREST could not find a column. Almost always a migration that has been
+  // written but not run — worth saying so rather than showing the raw name.
+  if (error?.code === 'PGRST204' || /could not find the .* column/i.test(raw)) {
+    return i18n.t('messages.schemaOutOfDate');
+  }
+  // NOT NULL violation. The raw message names the column, which is more use to
+  // whoever is filling the form in than "something went wrong".
+  if (error?.code === '23502') {
+    return i18n.t('messages.missingRequired', { detail: raw });
+  }
   if (/failed to fetch|networkerror/i.test(raw)) {
     return i18n.t('messages.network');
   }
