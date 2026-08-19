@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { optionLabel } from '../lib/validators';
 import { EventAnalyticsModal } from '../components/events/EventAnalyticsModal';
-import { Calendar, Users, Award, MapPin, CheckCircle, Plus, FileText, Upload, ChevronRight, X, Sparkles, PieChart, Vote, BarChart3, CheckSquare } from 'lucide-react';
+import { Calendar, Clock, Users, Award, MapPin, CheckCircle, Plus, FileText, Upload, ChevronRight, X, Sparkles, PieChart, Vote, BarChart3, CheckSquare } from 'lucide-react';
 
 export const EventsView = () => {
   const { t } = useTranslation();
@@ -31,6 +31,18 @@ export const EventsView = () => {
   const [eventTitle, setEventTitle] = useState('');
   const [eventDesc, setEventDesc] = useState('');
   const [eventDate, setEventDate] = useState('');
+  // Optional. A dinner closes RSVPs, a poll closes voting, an award closes
+  // entries — all the same field, labelled for the kind of event.
+  const [closesAt, setClosesAt] = useState('');
+  // Award eligibility, entered once when the award is announced so families
+  // can see what qualifies before they enter, instead of asking the committee.
+  const [minPercentage, setMinPercentage] = useState('');
+  const [eligibleStandards, setEligibleStandards] = useState('');
+  const [eligibleBoards, setEligibleBoards] = useState('');
+  const [examYear, setExamYear] = useState('');
+  const [maxPerFamily, setMaxPerFamily] = useState('');
+  const [awardsCount, setAwardsCount] = useState('');
+  const [extraRules, setExtraRules] = useState('');
   const [eventLocation, setEventLocation] = useState('');
   const [formType, setFormType] = useState('attendance_checklist');
   const [requireAgeBreakdown, setRequireAgeBreakdown] = useState(true);
@@ -118,16 +130,22 @@ export const EventsView = () => {
 
   const handleCreateEventSubmit = (e) => {
     e.preventDefault();
-    if (!eventTitle || !eventDesc) return;
+    if (!eventTitle || !eventDesc || !eventDate) return;
 
     const pollOptionsArray = pollOptionsText.split('\n').map(o => o.trim()).filter(Boolean);
+
+    // Split on commas so "10, 12, Graduation" becomes three entries rather
+    // than one string nobody can filter on.
+    const listOf = (text) => text.split(',').map(v => v.trim()).filter(Boolean);
+    const numberOr = (text) => (text.trim() === '' ? null : Number(text));
 
     createEvent({
       title: eventTitle,
       description: eventDesc,
-      event_date: eventDate || new Date(Date.now() + 864000000).toISOString(),
-      location: eventLocation || 'Main Community Center',
+      event_date: new Date(eventDate).toISOString(),
+      location: eventLocation || null,
       form_type: formType,
+      submission_closes_at: closesAt ? new Date(closesAt).toISOString() : null,
       form_config: {
         require_age_breakdown: requireAgeBreakdown,
         require_gender: requireGender,
@@ -135,13 +153,30 @@ export const EventsView = () => {
         poll_question: pollQuestion || eventTitle,
         poll_options: pollOptionsArray,
         dietary_options: ['Pure Vegetarian', 'Jain Special', 'Diabetic Special'],
+        criteria: formType === 'student_awards' ? {
+          min_percentage: numberOr(minPercentage),
+          standards: listOf(eligibleStandards),
+          boards: listOf(eligibleBoards),
+          exam_year: numberOr(examYear),
+          max_per_family: numberOr(maxPerFamily),
+          awards_count: numberOr(awardsCount),
+          extra_rules: extraRules.trim() || null,
+        } : null,
       },
     });
 
     setEventTitle('');
     setEventDesc('');
     setEventDate('');
+    setClosesAt('');
     setEventLocation('');
+    setMinPercentage('');
+    setEligibleStandards('');
+    setEligibleBoards('');
+    setExamYear('');
+    setMaxPerFamily('');
+    setAwardsCount('');
+    setExtraRules('');
     setShowCreateModal(false);
   };
 
@@ -212,6 +247,29 @@ export const EventsView = () => {
             weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
           });
 
+          const closesAtDate = evt.submission_closes_at ? new Date(evt.submission_closes_at) : null;
+          const hasClosed = Boolean(closesAtDate && closesAtDate.getTime() < Date.now());
+          const formattedCloses = closesAtDate
+            ? closesAtDate.toLocaleDateString(undefined, {
+                month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+              })
+            : null;
+
+          // Only the rules the organiser actually filled in are shown; a list
+          // padded with "any" and "no limit" reads as red tape.
+          const criteria = evt.form_config?.criteria || null;
+          const criteriaLines = criteria
+            ? [
+                criteria.min_percentage != null && t('events.criteriaMin', { value: criteria.min_percentage }),
+                criteria.standards?.length && t('events.criteriaStandards', { value: criteria.standards.join(', ') }),
+                criteria.boards?.length && t('events.criteriaBoards', { value: criteria.boards.join(', ') }),
+                criteria.exam_year != null && t('events.criteriaYear', { value: criteria.exam_year }),
+                criteria.max_per_family != null && t('events.criteriaMaxFamily', { value: criteria.max_per_family }),
+                criteria.awards_count != null && t('events.criteriaAwards', { value: criteria.awards_count }),
+                criteria.extra_rules,
+              ].filter(Boolean)
+            : [];
+
           return (
             <div
               key={evt.id}
@@ -244,10 +302,36 @@ export const EventsView = () => {
                   <h3 className="font-extrabold text-slate-900 dark:text-white text-lg">{evt.title}</h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">{evt.description}</p>
 
+                  {criteriaLines.length > 0 && (
+                    <div className="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/25 px-3 py-2 mt-1">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1">
+                        {t('events.criteriaCardTitle')}
+                      </p>
+                      <ul className="space-y-0.5">
+                        {criteriaLines.map((line, i) => (
+                          <li key={i} className="text-[11px] text-amber-800 dark:text-amber-200/90 leading-snug flex gap-1.5">
+                            <span aria-hidden="true">&bull;</span>
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-indigo-500" /> {formattedDate}
                     </span>
+                    {formattedCloses && (
+                      <span
+                        className={`flex items-center gap-1 font-semibold ${
+                          hasClosed ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {hasClosed ? t('events.closed') : t('events.closesOn', { date: formattedCloses })}
+                      </span>
+                    )}
                     <span className="flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-rose-500" /> {evt.location}
                     </span>
@@ -458,14 +542,45 @@ export const EventsView = () => {
 
             <form onSubmit={handleCreateEventSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Title *</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.titleLabel')} *</label>
                 <input type="text" required placeholder={t('events.modalTitlePlaceholder')} value={eventTitle} onChange={e => setEventTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Form Type *</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {t('events.whenLabel')} *
+                  </label>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={eventDate}
+                    onChange={e => setEventDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {formType === 'opinion_poll_feedback'
+                      ? t('events.closesPoll')
+                      : formType === 'student_awards'
+                        ? t('events.closesAward')
+                        : t('events.closesRsvp')}
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={closesAt}
+                    onChange={e => setClosesAt(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  />
+                  <p className="text-[10px] text-slate-400 mt-1">{t('events.closesHint')}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.formType')} *</label>
                   <select value={formType} onChange={e => setFormType(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                     <option value="attendance_checklist">{t('events.typeDinner')}</option>
@@ -480,11 +595,88 @@ export const EventsView = () => {
                 </div>
               </div>
 
+              {/* AWARD ELIGIBILITY — what qualifies someone to win */}
+              {formType === 'student_awards' && (
+                <div className="space-y-3 p-4 bg-amber-50/60 dark:bg-amber-950/25 rounded-2xl border border-amber-200 dark:border-amber-800/50">
+                  <h4 className="font-extrabold text-xs text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <Award className="w-4 h-4" /> {t('events.criteriaHeading')}
+                  </h4>
+                  <p className="text-[11px] text-amber-700/80 dark:text-amber-300/70 leading-relaxed">
+                    {t('events.criteriaIntro')}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.minPercentage')}</label>
+                      <input
+                        type="number" min="0" max="100" step="0.01" placeholder="75"
+                        value={minPercentage} onChange={e => setMinPercentage(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.examYearLabel')}</label>
+                      <input
+                        type="number" min="1950" max="2200" placeholder="2026"
+                        value={examYear} onChange={e => setExamYear(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.eligibleStandards')}</label>
+                    <input
+                      type="text" placeholder={t('events.standardsPlaceholder')}
+                      value={eligibleStandards} onChange={e => setEligibleStandards(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.eligibleBoards')}</label>
+                    <input
+                      type="text" placeholder={t('events.boardsPlaceholder')}
+                      value={eligibleBoards} onChange={e => setEligibleBoards(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.maxPerFamily')}</label>
+                      <input
+                        type="number" min="1" placeholder="2"
+                        value={maxPerFamily} onChange={e => setMaxPerFamily(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.awardsCount')}</label>
+                      <input
+                        type="number" min="1" placeholder="5"
+                        value={awardsCount} onChange={e => setAwardsCount(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.extraRules')}</label>
+                    <textarea
+                      rows={2} placeholder={t('events.extraRulesPlaceholder')}
+                      value={extraRules} onChange={e => setExtraRules(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* POLL CREATOR OPTIONS */}
               {formType === 'opinion_poll_feedback' ? (
                 <div className="space-y-3 p-4 bg-indigo-50/50 dark:bg-indigo-950/30 rounded-2xl border border-indigo-100 dark:border-indigo-800">
                   <h4 className="font-extrabold text-xs text-indigo-700 dark:text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Vote className="w-4 h-4" /> Voting Poll Configuration
+                    <Vote className="w-4 h-4" /> {t('events.pollConfig')}
                   </h4>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.pollQuestion')}</label>
@@ -503,21 +695,21 @@ export const EventsView = () => {
                   <h4 className="font-extrabold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">{t('events.configureData')}</h4>
                   <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" checked={requireAgeBreakdown} onChange={e => setRequireAgeBreakdown(e.target.checked)} className="rounded text-violet-600 focus:ring-violet-500" />
-                    Collect Member Age Demographics for seating
+                    {t('events.collectAge')}
                   </label>
                   <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" checked={requireGender} onChange={e => setRequireGender(e.target.checked)} className="rounded text-violet-600 focus:ring-violet-500" />
-                    Collect Member Gender Ratio for arrangements
+                    {t('events.collectGender')}
                   </label>
                   <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" checked={requireDietary} onChange={e => setRequireDietary(e.target.checked)} className="rounded text-violet-600 focus:ring-violet-500" />
-                    Collect Dietary Preferences (Pure Veg, Jain Special, Diabetic)
+                    {t('events.collectDietary')}
                   </label>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Description *</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.descriptionLabel')} *</label>
                 <textarea required rows={3} placeholder={t('events.detailsPlaceholder')} value={eventDesc} onChange={e => setEventDesc(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
@@ -525,7 +717,7 @@ export const EventsView = () => {
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
                 <button type="button" onClick={() => setShowCreateModal(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">{t('common.cancel')}</button>
                 <button type="submit" className="px-5 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 shadow-md">
-                  Publish Event / Poll
+                  {t('events.publish')}
                 </button>
               </div>
             </form>
