@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navbar } from './Navbar';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
+import { ActiveRoleBar } from './ActiveRoleBar';
 import { RoleSwitcher } from '../common/RoleSwitcher';
 import { Toast } from '../common/Toast';
 import { AccountStatusScreen } from '../common/AccountStatusScreen';
@@ -14,6 +15,7 @@ import { ProfileView } from '../../views/ProfileView';
 import { AwardsHistoryView } from '../../views/AwardsHistoryView';
 import { AdminApprovalView } from '../../views/AdminApprovalView';
 import { CommitteeView } from '../../views/CommitteeView';
+import { AwardsAdminView } from '../../views/AwardsAdminView';
 import { AdminDashboardView } from '../../views/AdminDashboardView';
 import { AdminReportsView } from '../../views/AdminReportsView';
 import { AdminUserManagementView } from '../../views/AdminUserManagementView';
@@ -109,6 +111,8 @@ export const Layout = () => {
         return <CommitteeView />;
       case 'admin-approvals':
         return <AdminApprovalView />;
+      case 'admin-awards':
+        return <AwardsAdminView />;
       case 'admin-dashboard':
         return <AdminDashboardView />;
       case 'admin-reports':
@@ -124,6 +128,7 @@ export const Layout = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-24 lg:pb-6">
       <Navbar />
+      <ActiveRoleBar />
 
       {loading && (
         <div className="h-0.5 bg-indigo-500/20 overflow-hidden">

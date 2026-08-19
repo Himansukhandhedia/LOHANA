@@ -41,6 +41,7 @@ export const Sidebar = () => {
 
   const adminItems = [
     { id: 'admin-approvals', label: t('nav.registrationApprovals'), icon: ShieldCheck, badge: pendingRegistrations, urgent: true },
+    { id: 'admin-awards', label: t('nav.awardProgrammes'), icon: Trophy, badge: null },
     { id: 'admin-dashboard', label: t('nav.analyticsDashboard'), icon: BarChart3, badge: null },
     { id: 'admin-reports', label: t('nav.reportsExcel'), icon: FileSpreadsheet, badge: null },
     { id: 'admin-users', label: t('nav.userRoleAccess'), icon: Users, badge: null },

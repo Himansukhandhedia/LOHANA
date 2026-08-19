@@ -3,14 +3,16 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Award, Trophy, Sparkles, GraduationCap, Dumbbell, Palette, HeartHandshake, Briefcase, Plus, Filter, Calendar, X, AlertCircle } from 'lucide-react';
 import { validateAwardForm, optionLabel } from '../lib/validators';
+import { AwardEntryForm } from '../components/events/AwardEntryForm';
 
 export const AwardsHistoryView = () => {
   const { t } = useTranslation();
-  const { awardsHistory, familyMembers, family, currentRole, isHouseholdHead, addAward } = useAuth();
+  const { awardsHistory, familyMembers, family, events, currentRole, isHouseholdHead, addAward } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedMember, setSelectedMember] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [errors, setErrors] = useState({});
+  const [entering, setEntering] = useState(null);
 
   // Add Award Form
   const [awardTitle, setAwardTitle] = useState('');
@@ -23,6 +25,14 @@ export const AwardsHistoryView = () => {
   // Awards are a household record: the head keeps it, admins may curate any
   // household's. Enforced by RLS too — this only hides a button that would fail.
   const canManageAwards = isHouseholdHead || ['super_admin', 'admin'].includes(currentRole);
+
+  // Award programmes still open for entry. Members meet awards here rather
+  // than in Events: a prize is not a gathering, and the committee runs it.
+  const openProgrammes = (events || []).filter(e => {
+    if (e.form_type !== 'student_awards' || !e.is_active || e.archived_at) return false;
+    if (e.submission_closes_at && new Date(e.submission_closes_at) < new Date()) return false;
+    return true;
+  });
 
   const categories = [
     { id: 'all', label: t('awards.allCategories'), icon: Trophy },
@@ -120,6 +130,45 @@ export const AwardsHistoryView = () => {
           </button>
         )}
       </div>
+
+      {/* Open for entry — the head of the family enters a child here. */}
+      {openProgrammes.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 px-1">
+            {t('awards.openForEntry')}
+          </p>
+          {openProgrammes.map(p => (
+            <div key={p.id}
+              className="rounded-2xl border border-amber-300 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-sm text-amber-900 dark:text-amber-100 truncate">{p.title}</h3>
+                <p className="text-[11px] text-amber-800/80 dark:text-amber-200/70 line-clamp-2">{p.description}</p>
+                {p.submission_closes_at && (
+                  <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-1">
+                    {t('events.closesOn', {
+                      date: new Date(p.submission_closes_at).toLocaleDateString(undefined, {
+                        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+                      }),
+                    })}
+                  </p>
+                )}
+              </div>
+              {isHouseholdHead ? (
+                <button
+                  onClick={() => setEntering(p)}
+                  className="shrink-0 px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                >
+                  <Trophy className="w-4 h-4" /> {t('awards.enterNow')}
+                </button>
+              ) : (
+                <p className="shrink-0 text-[11px] font-semibold text-amber-700/80 dark:text-amber-300/70 max-w-[13rem]">
+                  {t('awards.headOnly')}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
@@ -334,6 +383,10 @@ export const AwardsHistoryView = () => {
           </div>
         </div>
       )}
+      {entering && (
+        <AwardEntryForm event={entering} onClose={() => setEntering(null)} />
+      )}
+
     </div>
   );
 };

@@ -55,7 +55,8 @@
     "reportsExcel": "Reports & Excel Export",
     "registrationApprovals": "Registration Approvals",
     "signOut": "Sign Out",
-    "committee": "Committee & Volunteers"
+    "committee": "Committee & Volunteers",
+    "awardProgrammes": "Award Programmes"
   },
   "tabs": {
     "home": "Home",
@@ -96,7 +97,8 @@
   "roleSwitcher": {
     "title": "Role Perspective Switcher",
     "intro": "Select a role perspective to view or manage the platform:",
-    "switchRole": "Switch Role"
+    "switchRole": "Switch Role",
+    "actingAs": "Acting as"
   },
   "toast": {
     "dismiss": "Dismiss notification"
@@ -464,7 +466,10 @@
     "titlePlaceholder": "e.g. Youth Merit Award 2025",
     "byPlaceholder": "e.g. Community Executive Board",
     "descPlaceholder": "Describe the achievement…",
-    "allCategories": "All Categories"
+    "allCategories": "All Categories",
+    "openForEntry": "Open for entry",
+    "enterNow": "Enter a child",
+    "headOnly": "Only the head of the family can enter a child for an award."
   },
   "approvals": {
     "badge": "Administrator Panel",
@@ -1045,5 +1050,19 @@
     "declare": "Declare winner",
     "decline": "Not selected",
     "onProfile": "Added to profile"
+  },
+  "awardAdmin": {
+    "title": "Award programmes",
+    "subtitle": "Announce an award, set who may enter, and decide the winners.",
+    "create": "New award",
+    "publish": "Announce award",
+    "empty": "No award programmes yet.",
+    "emptyHint": "Announce one and families will see it on the Awards screen.",
+    "deniedBody": "Only the committee may announce awards.",
+    "ceremonyAt": "Ceremony date and time",
+    "closesHint": "Leave blank for no closing date. A past date blocks every entry.",
+    "titlePlaceholder": "e.g. Academic Merit Awards 2026",
+    "descriptionPlaceholder": "What the award is for, and how winners will be chosen.",
+    "locationPlaceholder": "Samaj Wadi, Ankleshwar"
   }
 }

@@ -253,7 +253,7 @@ export const EventsView = () => {
 
       {/* Events List */}
       <div className="space-y-4">
-        {events.map(evt => {
+        {events.filter(evt => evt.form_type !== 'student_awards').map(evt => {
           const userRsvp = rsvps.find(r => r.event_id === evt.id && r.family_id === family?.id);
           const isPoll = evt.form_type === 'opinion_poll_feedback';
           const isAward = evt.form_type === 'student_awards';
@@ -609,7 +609,6 @@ export const EventsView = () => {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                     <option value="attendance_checklist">{t('events.typeDinner')}</option>
                     <option value="opinion_poll_feedback">{t('events.typePoll')}</option>
-                    <option value="student_awards">{t('events.typeAwards')}</option>
                   </select>
                 </div>
                 <div>
