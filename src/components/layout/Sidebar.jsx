@@ -22,7 +22,13 @@ export const Sidebar = () => {
   } = useAuth();
 
   const isAdmin = ['super_admin', 'admin'].includes(currentRole);
-  const pendingRegistrations = registrationRequests.filter(r => r.status === 'pending').length;
+  // Auto-approved joins are already inside the community, but nobody has looked
+  // at them yet — that is still work waiting for an admin, so it belongs in the
+  // same badge as the pending queue.
+  const pendingRegistrations = registrationRequests.filter(
+    r => r.status === 'pending'
+      || (r.auto_approved && !r.review_acknowledged_at && r.status !== 'rejected')
+  ).length;
 
   const communityItems = [
     { id: 'home', label: t('tabs.home'), icon: Newspaper, badge: broadcasts.length },

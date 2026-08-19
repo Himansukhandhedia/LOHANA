@@ -451,7 +451,11 @@
     "reasonLabel": "Reason for Rejection (optional)",
     "reasonPlaceholder": "e.g. Duplicate registration, not a community member…",
     "confirmReject": "Confirm Rejection",
-    "village": "Village: "
+    "village": "Village: ",
+    "reviewTitle": "{{count}} joined without committee approval",
+    "reviewBody": "Their email was already on a household roster, so they were admitted automatically. They can see the directory now. Keep them, or revoke their access.",
+    "reviewKeep": "Keep",
+    "reviewRevoke": "Revoke access"
   },
   "adminDash": {
     "badge": "Executive Control Center",
@@ -629,6 +633,7 @@
     "roleUpdated": "Role updated.",
     "regApproved": "Registration approved.",
     "regRejected": "Registration rejected.",
+    "regReviewed": "Registration marked as reviewed.",
     "memberAdded": "Family member added.",
     "memberUpdated": "Family member updated.",
     "memberRemoved": "Family member removed.",

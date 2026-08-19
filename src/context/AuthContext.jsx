@@ -398,6 +398,11 @@ export const AuthProvider = ({ children }) => {
     [mutate]
   );
 
+  const acknowledgeAutoApproval = useCallback(
+    (id) => mutate(() => api.acknowledgeAutoApproval(id), i18n.t('messages.regReviewed')),
+    [mutate]
+  );
+
   // ------------------------------------------
   // FAMILY MEMBERS
   // ------------------------------------------
@@ -732,6 +737,7 @@ export const AuthProvider = ({ children }) => {
       registrationRequests: data.registrationRequests,
       approveRegistration,
       rejectRegistration,
+      acknowledgeAutoApproval,
       // Broadcasts
       broadcasts: data.broadcasts,
       createBroadcast,
@@ -780,7 +786,8 @@ export const AuthProvider = ({ children }) => {
       updateUserRole, data, activeTab, notifications, markNotificationsRead, dataLoading, dataError, refresh,
       reloadProfile, reloadingProfile, toast, uploadMemberPhoto, isHouseholdHead,
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
-      deleteAward, approveRegistration, rejectRegistration, createBroadcast, deleteBroadcast,
+      deleteAward, approveRegistration, rejectRegistration, acknowledgeAutoApproval,
+      createBroadcast, deleteBroadcast,
       sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
       addEmergencyContact, editEmergencyContact, removeEmergencyContact, resolvePanicAlert,
       addCommitteePosition, editCommitteePosition, removeCommitteePosition, saveVolunteer, withdrawVolunteer,

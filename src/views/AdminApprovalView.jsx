@@ -2,11 +2,14 @@ import { useTranslation } from 'react-i18next';
 import { matchesAny } from '../lib/textSearch';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { ShieldCheck, Clock, CheckCircle, XCircle, Filter, UserPlus, Search, AlertCircle, Eye, X, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, Clock, CheckCircle, XCircle, Filter, UserPlus, Search, AlertCircle, Eye, X, ArrowLeft, UserCheck, Home } from 'lucide-react';
 
 export const AdminApprovalView = () => {
   const { t } = useTranslation();
-  const { registrationRequests, approveRegistration, rejectRegistration, currentRole } = useAuth();
+  const {
+    registrationRequests, approveRegistration, rejectRegistration,
+    acknowledgeAutoApproval, currentRole,
+  } = useAuth();
   const [filterStatus, setFilterStatus] = useState('pending');
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [rejectionReason, setRejectionReason] = useState('');
@@ -29,6 +32,12 @@ export const AdminApprovalView = () => {
     .filter(r =>
       matchesAny([r.full_name, r.email, r.family_name, r.village, r.taluka], searchTerm)
     );
+
+  // Joined through the household-roster rule, so no committee decided it.
+  // They are already inside; this list exists so somebody looks at them.
+  const needsReview = registrationRequests.filter(
+    r => r.auto_approved && !r.review_acknowledged_at && r.status !== 'rejected'
+  );
 
   const statusCounts = {
     pending: registrationRequests.filter(r => r.status === 'pending').length,
@@ -83,6 +92,57 @@ export const AdminApprovalView = () => {
           {t('approvals.subtitle')}
         </p>
       </div>
+
+      {needsReview.length > 0 && (
+        <div className="rounded-2xl border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/30 p-4 space-y-3">
+          <div className="flex items-start gap-2">
+            <UserCheck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <h3 className="text-sm font-extrabold text-amber-800 dark:text-amber-200">
+                {t('approvals.reviewTitle', { count: needsReview.length })}
+              </h3>
+              <p className="text-xs text-amber-700 dark:text-amber-300/90 leading-relaxed mt-0.5">
+                {t('approvals.reviewBody')}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {needsReview.map(req => (
+              <div
+                key={req.id}
+                className="flex flex-wrap items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/40 px-3 py-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                    {req.full_name}
+                    <span className="ml-2 font-normal text-slate-500">{req.email}</span>
+                  </p>
+                  <p className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
+                    <Home className="w-3 h-3 shrink-0" /> {req.family_name}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => acknowledgeAutoApproval(req.id)}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition"
+                  >
+                    {t('approvals.reviewKeep')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openRejectModal(req)}
+                    className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition"
+                  >
+                    {t('approvals.reviewRevoke')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Summary Stats */}
       <div className="grid grid-cols-3 gap-3">

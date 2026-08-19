@@ -869,6 +869,17 @@ export const listRegistrationRequests = () =>
     'load registration requests'
   );
 
+/**
+ * Marks an auto-approved join as reviewed. The member is already in — this
+ * records that a human looked. Removing them instead is `rejectRegistration`,
+ * which clears their approval.
+ */
+export const acknowledgeAutoApproval = (requestId) =>
+  unwrap(
+    supabase.rpc('acknowledge_auto_approval', { request_id: requestId }),
+    'mark this registration as reviewed'
+  );
+
 /** Server-side RPC: creates the household, links the profile, marks approved. */
 export const approveRegistration = (requestId) =>
   unwrap(
