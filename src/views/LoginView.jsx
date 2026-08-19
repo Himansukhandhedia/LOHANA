@@ -5,6 +5,7 @@ import { COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
 import { auth } from '../lib/api';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { UserGuide } from '../components/common/UserGuide';
+import { ResendConfirmation } from '../components/common/ResendConfirmation';
 import { Eye, EyeOff, LogIn, UserPlus, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail, CheckSquare, Square, BookOpen } from 'lucide-react';
 
 export const LoginView = ({ onLogin, onSwitchToRegister }) => {
@@ -26,6 +27,7 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   // The walkthrough has to be reachable before anyone has an account — that is
   // exactly who needs it.
   const [showGuide, setShowGuide] = useState(false);
+  const [showResend, setShowResend] = useState(false);
 
   // Remember the email address only. A password belongs in the browser's
   // credential manager, never in localStorage where any script can read it.
@@ -272,6 +274,14 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
 
             <button
               type="button"
+              onClick={() => setShowResend(true)}
+              className="mt-3 text-xs font-semibold text-slate-400 hover:text-indigo-300 underline underline-offset-2 transition mx-auto block"
+            >
+              {t('resend.link')}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowGuide(true)}
               className="mt-4 w-full py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-bold flex items-center justify-center gap-2 transition"
             >
@@ -287,6 +297,10 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
       </div>
 
       {showGuide && <UserGuide onClose={() => setShowGuide(false)} />}
+
+      {showResend && (
+        <ResendConfirmation initialEmail={email} onClose={() => setShowResend(false)} />
+      )}
 
       {/* FORGOT PASSWORD RESET MODAL */}
       {showForgotModal && (

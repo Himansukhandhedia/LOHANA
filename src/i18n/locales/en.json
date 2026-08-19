@@ -622,6 +622,7 @@
     "wrongCredentials": "Incorrect email or password.",
     "confirmFirst": "Please confirm your email address first — check your inbox.",
     "emailExists": "An account with this email already exists. Try signing in instead.",
+    "emailAlreadyRegistered": "This email address is already registered. Sign in instead — or if you never received the confirmation email, use \"Didn't get the confirmation email?\" on the sign-in screen.",
     "noHousehold": "Your household has not been set up yet.",
     "notImage": "Please choose an image file (JPG, PNG, WEBP or HEIC).",
     "imageTooBig": "That photograph is larger than 5 MB. Please choose a smaller one.",
@@ -941,5 +942,15 @@
       "rsvpSaved": "Response submitted",
       "rsvpBody": "The organisers can now see your household's headcount."
     }
+  },
+  "resend": {
+    "title": "Confirmation email not received?",
+    "intro": "Enter the email address you registered with and we will send the confirmation link again.",
+    "send": "Send it again",
+    "back": "Back to sign in",
+    "sentTitle": "Sent again",
+    "sentBody": "If <1>{{email}}</1> is registered and not yet confirmed, the confirmation link is on its way.",
+    "spamHint": "Please check your Spam or Promotions folder as well — confirmation mail often lands there.",
+    "link": "Didn't get the confirmation email?"
   }
 }

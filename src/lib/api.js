@@ -107,8 +107,37 @@ export const auth = {
       }
       throw new Error(friendlyMessage(error, 'create your account'));
     }
+    // Supabase does not report an error when the address is already taken — it
+    // returns a decoy success so nobody can probe who is a member. The only
+    // tell is an empty identities array. Without this check the member is told
+    // their registration was submitted when nothing happened at all: no user
+    // is created, no confirmation email is sent, and no request reaches the
+    // committee for approval.
+    if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
+      throw new Error(i18n.t('messages.emailAlreadyRegistered'));
+    }
+
     // No session means the project requires email confirmation.
     return { user: data.user, needsEmailConfirmation: !data.session };
+  },
+
+  /**
+   * Sends the confirmation email again.
+   *
+   * Without this a member whose first email never arrives — spam filter, a
+   * mistyped address, a provider hiccup — is stuck forever: they cannot sign
+   * in until confirmed, and nothing in the app offers another copy.
+   *
+   * Supabase answers identically whether or not the address exists, so no
+   * error here reveals who is registered. Rate limits are enforced server
+   * side and surface as an ordinary message.
+   */
+  async resendConfirmation(email) {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+    });
+    if (error) throw new Error(friendlyMessage(error, 'resend the confirmation email'));
   },
 
   async signOut() {
