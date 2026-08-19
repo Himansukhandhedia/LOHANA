@@ -1030,7 +1030,8 @@
     "statusShortlisted": "Shortlisted",
     "statusAwarded": "Awarded",
     "statusDeclined": "Not selected",
-    "belowMinimum": "This result is below the {{value}}% minimum for this award. You may still enter, and the committee will decide."
+    "belowMinimum": "This result is below the {{value}}% minimum for this award. You may still enter, and the committee will decide.",
+    "noMembers": "No family members added yet. Add them in the Family screen first, then enter a child for this award."
   },
   "awardReview": {
     "open": "Entries",
