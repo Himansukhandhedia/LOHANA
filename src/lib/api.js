@@ -10,6 +10,7 @@
 import i18n from '../i18n';
 import { supabase } from './supabase';
 import { compressImage } from './imageCompression';
+import { authRedirectUrl } from './publicUrl';
 
 const unwrap = async (query, action) => {
   const { data, error } = await query;
@@ -84,6 +85,9 @@ export const auth = {
       email: formData.email.trim().toLowerCase(),
       password: formData.password,
       options: {
+        // Without this Supabase uses the project's Site URL, so the confirm
+        // link ignores the domain the member actually registered from.
+        emailRedirectTo: authRedirectUrl(),
         data: {
           full_name: formData.full_name,
           phone: formData.phone,
@@ -114,7 +118,7 @@ export const auth = {
 
   async resetPassword(email) {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: authRedirectUrl('/reset-password'),
     });
     if (error) throw new Error(friendlyMessage(error, 'send the reset email'));
   },

@@ -32,3 +32,18 @@ export const emergencyCardUrl = (token) => {
   const base = publicAppUrl();
   return base && token ? `${base}/id/${token}` : '';
 };
+
+/**
+ * Where Supabase should send a member back to after they click a link in an
+ * email. Returns undefined when there is no usable public address, which makes
+ * Supabase fall back to the project's Site URL — the right outcome inside the
+ * native apps, where the alternative would be mailing someone a link to
+ * https://localhost.
+ *
+ * Every auth email must point at ONE domain: Supabase rejects any redirect not
+ * on its allow-list, and silently substitutes the Site URL instead.
+ */
+export const authRedirectUrl = (path = '') => {
+  const base = publicAppUrl();
+  return base ? `${base}${path}` : undefined;
+};
