@@ -1,9 +1,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { eventsNeedingResponse } from '../../lib/eventVisibility';
+import { liveBroadcasts } from '../../lib/broadcastDisplay';
 import {
   Newspaper, Calendar, Trophy, BookOpen, UserCheck, Landmark,
-  ShieldCheck, BarChart3, FileSpreadsheet, Users,
+  ShieldCheck, BarChart3, FileSpreadsheet, Users, Megaphone, CalendarPlus,
 } from 'lucide-react';
 
 /**
@@ -11,17 +13,21 @@ import {
  * (and in the Capacitor builds); this replaces it from `lg` up, where a fixed
  * bar across the bottom of a wide window reads as unfinished.
  *
- * It also surfaces the admin destinations that were previously reachable only
- * from the avatar dropdown.
+ * The split is by authority, not by subject: Community is what every member
+ * reads and responds to, Administration is everything the committee writes.
+ * An announcement, an event, a poll and an award are all authored in the
+ * second list and met in the first.
  */
 export const Sidebar = () => {
   const { t } = useTranslation();
   const {
     activeTab, setActiveTab, currentRole,
-    events, broadcasts, awardsHistory, registrationRequests,
+    events, rsvps, family, broadcasts, registrationRequests,
   } = useAuth();
 
   const isAdmin = ['super_admin', 'admin'].includes(currentRole);
+  const isEditor = isAdmin || currentRole === 'content_manager';
+
   // Auto-approved joins are already inside the community, but nobody has looked
   // at them yet — that is still work waiting for an admin, so it belongs in the
   // same badge as the pending queue.
@@ -30,22 +36,34 @@ export const Sidebar = () => {
       || (r.auto_approved && !r.review_acknowledged_at && r.status !== 'rejected')
   ).length;
 
+  // A badge is a call to act, not a stock count. "Events: 6" meant six events
+  // existed and told nobody anything; this is what is waiting on this family.
+  const awaitingResponse = eventsNeedingResponse(events, rsvps, family?.id).length;
+
   const communityItems = [
-    { id: 'home', label: t('tabs.home'), icon: Newspaper, badge: broadcasts.length },
-    { id: 'events', label: t('tabs.events'), icon: Calendar, badge: events.filter(e => e.is_active).length },
-    { id: 'awards', label: t('tabs.awards'), icon: Trophy, badge: awardsHistory.length },
+    { id: 'home', label: t('tabs.home'), icon: Newspaper, badge: null },
+    { id: 'events', label: t('tabs.events'), icon: Calendar, badge: awaitingResponse, urgent: true },
+    { id: 'awards', label: t('tabs.awards'), icon: Trophy, badge: null },
     { id: 'directory', label: t('tabs.directory'), icon: BookOpen, badge: null },
     { id: 'committee', label: t('nav.committee'), icon: Landmark, badge: null },
     { id: 'profile', label: t('tabs.household'), icon: UserCheck, badge: null },
   ];
 
-  const adminItems = [
-    { id: 'admin-approvals', label: t('nav.registrationApprovals'), icon: ShieldCheck, badge: pendingRegistrations, urgent: true },
-    { id: 'admin-awards', label: t('nav.awardProgrammes'), icon: Trophy, badge: null },
-    { id: 'admin-dashboard', label: t('nav.analyticsDashboard'), icon: BarChart3, badge: null },
-    { id: 'admin-reports', label: t('nav.reportsExcel'), icon: FileSpreadsheet, badge: null },
-    { id: 'admin-users', label: t('nav.userRoleAccess'), icon: Users, badge: null },
-  ];
+  // Content managers write the feed but run nothing else, so they see the one
+  // administrative screen that is theirs rather than the whole section.
+  const adminItems = isAdmin
+    ? [
+        { id: 'admin-approvals', label: t('nav.registrationApprovals'), icon: ShieldCheck, badge: pendingRegistrations, urgent: true },
+        { id: 'admin-broadcasts', label: t('nav.announcements'), icon: Megaphone, badge: liveBroadcasts(broadcasts).length },
+        { id: 'admin-events', label: t('nav.eventsPolls'), icon: CalendarPlus, badge: null },
+        { id: 'admin-awards', label: t('nav.awardProgrammes'), icon: Trophy, badge: null },
+        { id: 'admin-dashboard', label: t('nav.analyticsDashboard'), icon: BarChart3, badge: null },
+        { id: 'admin-reports', label: t('nav.reportsExcel'), icon: FileSpreadsheet, badge: null },
+        { id: 'admin-users', label: t('nav.userRoleAccess'), icon: Users, badge: null },
+      ]
+    : [
+        { id: 'admin-broadcasts', label: t('nav.announcements'), icon: Megaphone, badge: liveBroadcasts(broadcasts).length },
+      ];
 
   const renderItem = (item) => {
     const Icon = item.icon;
@@ -95,7 +113,7 @@ export const Sidebar = () => {
           <div className="space-y-1">{communityItems.map(renderItem)}</div>
         </div>
 
-        {isAdmin && (
+        {isEditor && (
           <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
             {sectionLabel(t('sidebar.administration'))}
             <div className="space-y-1">{adminItems.map(renderItem)}</div>

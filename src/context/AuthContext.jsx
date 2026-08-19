@@ -3,6 +3,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import * as api from '../lib/api';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { initPushNotifications } from '../lib/pushNotifications';
+import { eventsNeedingResponse } from '../lib/eventVisibility';
+import { liveBroadcasts } from '../lib/broadcastDisplay';
 
 const AuthContext = createContext();
 
@@ -45,6 +47,23 @@ const ROLE_HIERARCHY = {
   admin: ['admin', 'content_manager', 'user'],
   content_manager: ['content_manager', 'user'],
   user: ['user'],
+};
+
+/**
+ * Which acting roles may open which administrative screen.
+ *
+ * Dropping to family head is meant to show the app exactly as a family head
+ * sees it, so an administrative screen must not sit there refusing to work.
+ * The member is taken home instead.
+ */
+const TAB_REQUIRES = {
+  'admin-approvals': ['super_admin', 'admin'],
+  'admin-broadcasts': ['super_admin', 'admin', 'content_manager'],
+  'admin-events': ['super_admin', 'admin'],
+  'admin-awards': ['super_admin', 'admin'],
+  'admin-dashboard': ['super_admin', 'admin'],
+  'admin-reports': ['super_admin', 'admin'],
+  'admin-users': ['super_admin', 'admin'],
 };
 
 export const AuthProvider = ({ children }) => {
@@ -373,9 +392,12 @@ export const AuthProvider = ({ children }) => {
 
   const switchRole = useCallback(
     (newRole) => {
-      if ((ROLE_HIERARCHY[maxRole] || ROLE_HIERARCHY.user).includes(newRole)) {
-        setCurrentRole(newRole);
-      }
+      if (!(ROLE_HIERARCHY[maxRole] || ROLE_HIERARCHY.user).includes(newRole)) return;
+      setCurrentRole(newRole);
+      setActiveTab((tab) => {
+        const allowed = TAB_REQUIRES[tab];
+        return allowed && !allowed.includes(newRole) ? 'home' : tab;
+      });
     },
     [maxRole]
   );
@@ -545,6 +567,11 @@ export const AuthProvider = ({ children }) => {
     [currentUser, mutate]
   );
 
+  const editBroadcast = useCallback(
+    (id, fields) => mutate(() => api.updateBroadcast(id, fields), i18n.t('messages.broadcastUpdated')),
+    [mutate]
+  );
+
   const deleteBroadcast = useCallback(
     (id) => mutate(() => api.deleteBroadcast(id), i18n.t('messages.broadcastDeleted')),
     [mutate]
@@ -577,6 +604,16 @@ export const AuthProvider = ({ children }) => {
   const createEvent = useCallback(
     (eventData) => mutate(() => api.createEvent(eventData, currentUser?.id), i18n.t('messages.eventCreated')),
     [currentUser?.id, mutate]
+  );
+
+  const editEvent = useCallback(
+    (id, fields) => mutate(() => api.updateEvent(id, fields), i18n.t('messages.eventUpdated')),
+    [mutate]
+  );
+
+  const removeEvent = useCallback(
+    (id) => mutate(() => api.deleteEvent(id), i18n.t('messages.eventDeleted')),
+    [mutate]
   );
 
   const submitRSVP = useCallback(
@@ -663,11 +700,27 @@ export const AuthProvider = ({ children }) => {
   // DERIVED NOTIFICATIONS
   // ------------------------------------------
   const notifications = useMemo(() => {
-    const items = data.broadcasts.slice(0, 3).map((b) => ({
+    const items = liveBroadcasts(data.broadcasts).slice(0, 3).map((b) => ({
       id: b.id,
       text: b.title,
       unread: !readNotifications.includes(b.id),
     }));
+
+    // An invitation nobody has answered is the one thing here that expires.
+    // It goes above the announcements and clears itself once the family
+    // responds, rather than sitting in the bell until it is dismissed.
+    eventsNeedingResponse(data.events, data.rsvps, data.family?.id)
+      .slice(0, 3)
+      .reverse()
+      .forEach((evt) => {
+        const id = `rsvp-${evt.id}`;
+        items.unshift({
+          id,
+          text: i18n.t('notifications.needsResponse', { title: evt.title }),
+          unread: !readNotifications.includes(id),
+        });
+      });
+
     if (isAdmin) {
       const pending = data.registrationRequests.filter((r) => r.status === 'pending').length;
       if (pending > 0) {
@@ -682,7 +735,7 @@ export const AuthProvider = ({ children }) => {
       }
     }
     return items;
-  }, [data.broadcasts, data.registrationRequests, isAdmin, readNotifications]);
+  }, [data.broadcasts, data.events, data.rsvps, data.family?.id, data.registrationRequests, isAdmin, readNotifications]);
 
   /** Called when the bell dropdown opens — clears the dot. */
   const markNotificationsRead = useCallback(() => {
@@ -762,10 +815,13 @@ export const AuthProvider = ({ children }) => {
       // Broadcasts
       broadcasts: data.broadcasts,
       createBroadcast,
+      editBroadcast,
       deleteBroadcast,
       // Events
       events: data.events,
       createEvent,
+      editEvent,
+      removeEvent,
       submitAwardEntry,
       editAwardEntry,
       withdrawAwardEntry,
@@ -812,12 +868,12 @@ export const AuthProvider = ({ children }) => {
       reloadProfile, reloadingProfile, toast, uploadMemberPhoto, isHouseholdHead,
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
       deleteAward, approveRegistration, rejectRegistration, acknowledgeAutoApproval,
-      createBroadcast, deleteBroadcast,
+      createBroadcast, editBroadcast, deleteBroadcast,
       submitAwardEntry, editAwardEntry, withdrawAwardEntry, declareWinner,
       sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
       addEmergencyContact, editEmergencyContact, removeEmergencyContact, resolvePanicAlert,
       addCommitteePosition, editCommitteePosition, removeCommitteePosition, saveVolunteer, withdrawVolunteer,
-      createEvent, submitRSVP, addDirectoryItem, updateDirectoryItem, deleteDirectoryItem,
+      createEvent, editEvent, removeEvent, submitRSVP, addDirectoryItem, updateDirectoryItem, deleteDirectoryItem,
     ]
   );
 

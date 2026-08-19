@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Megaphone, Pin } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { liveBroadcasts } from '../../lib/broadcastDisplay';
 
 /** Most recent items to scroll. Beyond this the loop grows too long to notice. */
 const RIBBON_LIMIT = 8;
@@ -28,14 +29,10 @@ export const NewsRibbon = () => {
   const trackRef = useRef(null);
   const [duration, setDuration] = useState(30);
 
-  const items = useMemo(() => {
-    const list = [...(broadcasts || [])];
-    list.sort((a, b) => {
-      if (Boolean(b.is_pinned) !== Boolean(a.is_pinned)) return b.is_pinned ? 1 : -1;
-      return new Date(b.created_at) - new Date(a.created_at);
-    });
-    return list.slice(0, RIBBON_LIMIT);
-  }, [broadcasts]);
+  // Scheduled, expired and archived notices are filtered out here for the
+  // same reason as in the feed: a headline for something nobody can scroll
+  // down and read is worse than no headline.
+  const items = useMemo(() => liveBroadcasts(broadcasts).slice(0, RIBBON_LIMIT), [broadcasts]);
 
   // Measure after paint, and again whenever the width changes — switching to
   // Gujarati or rotating a phone both change how wide the headlines run.

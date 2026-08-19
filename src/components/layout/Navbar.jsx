@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { COMMUNITY_NAME, DEFAULT_AVATAR_URL } from '../../lib/supabase';
 import { RoleBadge } from '../common/RoleBadge';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
-import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet, Users, Camera, Upload, Image as ImageIcon } from 'lucide-react';
+import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet, Users, Camera, Upload, Image as ImageIcon, Megaphone, CalendarPlus, Trophy } from 'lucide-react';
 
 export const Navbar = () => {
   const { t } = useTranslation();
@@ -52,6 +52,26 @@ export const Navbar = () => {
 
   const unreadCount = notifications.filter(n => n.unread).length;
   const pendingRegistrations = registrationRequests.filter(r => r.status === 'pending').length;
+
+  // Below `lg` the sidebar is hidden and this menu is the only way into
+  // Administration, so it carries every destination the sidebar carries.
+  // Content managers get the one screen that is theirs.
+  const isAdmin = ['super_admin', 'admin'].includes(currentRole);
+  const isEditor = isAdmin || currentRole === 'content_manager';
+
+  const adminLinks = isAdmin
+    ? [
+        { id: 'admin-approvals', label: t('nav.registrationApprovals'), icon: ShieldCheck, tone: 'text-amber-500', badge: pendingRegistrations },
+        { id: 'admin-broadcasts', label: t('nav.announcements'), icon: Megaphone, tone: 'text-indigo-500' },
+        { id: 'admin-events', label: t('nav.eventsPolls'), icon: CalendarPlus, tone: 'text-violet-500' },
+        { id: 'admin-awards', label: t('nav.awardProgrammes'), icon: Trophy, tone: 'text-amber-500' },
+        { id: 'admin-dashboard', label: t('nav.analyticsDashboard'), icon: BarChart3, tone: 'text-indigo-500' },
+        { id: 'admin-reports', label: t('nav.reportsExcel'), icon: FileSpreadsheet, tone: 'text-teal-500' },
+        { id: 'admin-users', label: t('nav.userRoleAccess'), icon: Users, tone: 'text-violet-500' },
+      ]
+    : [
+        { id: 'admin-broadcasts', label: t('nav.announcements'), icon: Megaphone, tone: 'text-indigo-500' },
+      ];
 
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
@@ -195,7 +215,7 @@ export const Navbar = () => {
             </button>
 
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-1">
+              <div className="absolute right-0 mt-2 w-60 max-h-[75vh] overflow-y-auto bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-1">
                 <div className="px-2 py-2 border-b border-slate-100 dark:border-slate-700 mb-1">
                   <p className="font-bold text-sm text-slate-900 dark:text-white">{currentUser.full_name}</p>
                   <p className="text-xs text-slate-500 truncate">{currentUser.email}</p>
@@ -208,36 +228,24 @@ export const Navbar = () => {
                   <UserCog className="w-4 h-4 text-indigo-500" /> {t('nav.householdProfile')}
                 </button>
 
-                {['super_admin', 'admin'].includes(currentRole) && (
-                  <>
-                    <button
-                      onClick={() => { setActiveTab('admin-users'); setShowUserMenu(false); }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
-                    >
-                      <Users className="w-4 h-4 text-violet-500" /> {t('nav.userRoleAccess')}
-                    </button>
-                    <button
-                      onClick={() => { setActiveTab('admin-dashboard'); setShowUserMenu(false); }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
-                    >
-                      <BarChart3 className="w-4 h-4 text-indigo-500" /> {t('nav.analyticsDashboard')}
-                    </button>
-                    <button
-                      onClick={() => { setActiveTab('admin-reports'); setShowUserMenu(false); }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
-                    >
-                      <FileSpreadsheet className="w-4 h-4 text-teal-500" /> {t('nav.reportsExcel')}
-                    </button>
-                    <button
-                      onClick={() => { setActiveTab('admin-approvals'); setShowUserMenu(false); }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-amber-500" /> {t('nav.registrationApprovals')}
-                      {pendingRegistrations > 0 && (
-                        <span className="ml-auto bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{pendingRegistrations}</span>
-                      )}
-                    </button>
-                  </>
+                {isEditor && (
+                  <div className="border-t border-slate-100 dark:border-slate-700 pt-1 mt-1">
+                    <p className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                      {t('sidebar.administration')}
+                    </p>
+                    {adminLinks.map(({ id, label, icon: Icon, tone, badge }) => (
+                      <button
+                        key={id}
+                        onClick={() => { setActiveTab(id); setShowUserMenu(false); }}
+                        className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-2"
+                      >
+                        <Icon className={`w-4 h-4 ${tone}`} /> {label}
+                        {badge > 0 && (
+                          <span className="ml-auto bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{badge}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 <div className="border-t border-slate-100 dark:border-slate-700 pt-1 mt-1">

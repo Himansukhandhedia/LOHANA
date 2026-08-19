@@ -3,7 +3,11 @@
     "cancel": "રદ કરો",
     "save": "સાચવો",
     "close": "બંધ કરો",
-    "loading": "લોડ થઈ રહ્યું છે…"
+    "loading": "લોડ થઈ રહ્યું છે…",
+    "edit": "સંપાદિત કરો",
+    "delete": "કાઢી નાખો",
+    "saveChanges": "ફેરફાર સાચવો",
+    "accessDenied": "પ્રવેશ નથી"
   },
   "language": {
     "label": "ભાષા",
@@ -56,7 +60,9 @@
     "registrationApprovals": "નોંધણી મંજૂરીઓ",
     "signOut": "સાઇન આઉટ",
     "committee": "કમિટી અને સ્વયંસેવકો",
-    "awardProgrammes": "એવોર્ડ કાર્યક્રમ"
+    "awardProgrammes": "એવોર્ડ કાર્યક્રમ",
+    "announcements": "જાહેરાતો",
+    "eventsPolls": "કાર્યક્રમ અને મતદાન"
   },
   "tabs": {
     "home": "મુખ્ય",
@@ -135,6 +141,42 @@
       "contentLabel": "સંદેશની વિગત *",
       "contentPlaceholder": "સંપૂર્ણ વિગત આપો…",
       "publish": "બ્રોડકાસ્ટ પ્રકાશિત કરો"
+    },
+    "greeting": "જય શ્રી કૃષ્ણ",
+    "greetingNamed": "જય શ્રી કૃષ્ણ, {{name}}",
+    "feedHeading": "સમાજના સમાચાર",
+    "noticeCount": "{{count}} સૂચનાઓ",
+    "openLink": "લિંક ખોલો",
+    "showingUntil": "{{date}} સુધી",
+    "summary": {
+      "waiting": "{{count}} તમારા જવાબની રાહ જુએ છે",
+      "celebrating": "આજે {{count}} ઉજવણી",
+      "next": "આગળ: {{title}}, {{date}}",
+      "allClear": "કંઈ બાકી નથી"
+    },
+    "action": {
+      "heading": "તમારા જવાબની રાહ",
+      "respond": "જવાબ આપો",
+      "vote": "મત આપો",
+      "enter": "પ્રવેશ કરો",
+      "today": "આજે",
+      "tomorrow": "આવતીકાલે",
+      "inDays": "{{count}} દિવસમાં"
+    },
+    "celebrations": {
+      "heading": "જન્મદિવસ અને લગ્નતિથિ",
+      "hint": "આગામી બે અઠવાડિયાં"
+    },
+    "upcoming": {
+      "heading": "આવનારા કાર્યક્રમ",
+      "seeAll": "બધા",
+      "answered": "તમે જવાબ આપ્યો છે"
+    },
+    "family": {
+      "heading": "તમારું કુટુંબ",
+      "unnamed": "તમારું કુટુંબ",
+      "memberCount": "{{count}} સભ્યો",
+      "youAreHead": "તમે કુટુંબના વડા છો"
     }
   },
   "directory": {
@@ -449,7 +491,12 @@
     "criteriaAwards": "{{value}} એવોર્ડ આપવામાં આવશે",
     "closesOn": "{{date}} સુધી",
     "closed": "બંધ",
-    "locationUnspecified": "દર્શાવ્યું નથી"
+    "locationUnspecified": "દર્શાવ્યું નથી",
+    "waitingHeading": "તમારા જવાબની રાહ",
+    "upcomingHeading": "આવનારા કાર્યક્રમ",
+    "pastHeading": "ગત કાર્યક્રમો",
+    "noneUpcoming": "હાલમાં કોઈ કાર્યક્રમ નિર્ધારિત નથી.",
+    "years": "વર્ષ"
   },
   "awards": {
     "badge": "સમાજ સન્માન નોંધપોથી",
@@ -702,7 +749,10 @@
     "awardEntryRemoved": "પ્રવેશ પાછો ખેંચાયો.",
     "awardDeclared": "એવોર્ડ જાહેર થયો અને પ્રોફાઇલમાં ઉમેરાયો.",
     "notImageOrPdf": "કૃપા કરીને છબી અથવા PDF ફાઇલ પસંદ કરો.",
-    "fileTooBig": "આ ફાઇલ ૧૦ MB કરતાં મોટી છે. કૃપા કરીને નાની પસંદ કરો."
+    "fileTooBig": "આ ફાઇલ ૧૦ MB કરતાં મોટી છે. કૃપા કરીને નાની પસંદ કરો.",
+    "broadcastUpdated": "જાહેરાત અપડેટ થઈ.",
+    "eventUpdated": "કાર્યક્રમ અપડેટ થયો.",
+    "eventDeleted": "કાર્યક્રમ કાઢી નાખ્યો."
   },
   "celebrations": {
     "todayHeading": "આજની ઉજવણી",
@@ -718,7 +768,9 @@
     "wishCount": "{{count}} શુભેચ્છા",
     "and": "અને",
     "announceBirthday": "{{samaj}} {{family}}ના {{names}}નો જન્મદિવસ ઉજવી રહ્યો છે.",
-    "announceAnniversary": "{{samaj}} {{family}}ના {{names}}ની લગ્નતિથિ ઉજવી રહ્યો છે."
+    "announceAnniversary": "{{samaj}} {{family}}ના {{names}}ની લગ્નતિથિ ઉજવી રહ્યો છે.",
+    "noneHeading": "હાલમાં કોઈ જન્મદિવસ કે લગ્નતિથિ નથી",
+    "noneHint": "આગામી {{days}} દિવસમાં આવતી તારીખો અહીં દેખાશે."
   },
   "ribbon": {
     "label": "તાજા સમાચાર"
@@ -1064,5 +1116,92 @@
     "titlePlaceholder": "દા.ત. શૈક્ષણિક મેરિટ એવોર્ડ ૨૦૨૬",
     "descriptionPlaceholder": "એવોર્ડ શેના માટે છે, અને વિજેતા કેવી રીતે પસંદ થશે.",
     "locationPlaceholder": "સમાજ વાડી, અંકલેશ્વર"
+  },
+  "notifications": {
+    "needsResponse": "તમારા જવાબની રાહ છે: {{title}}"
+  },
+  "adminBroadcasts": {
+    "title": "જાહેરાતો",
+    "subtitle": "સમાજ જુએ છે તે સૂચનાઓ લખો, સમય નક્કી કરો અને પૂરી કરો.",
+    "create": "નવી જાહેરાત",
+    "newTitle": "નવી જાહેરાત",
+    "editTitle": "જાહેરાત સંપાદિત કરો",
+    "deniedBody": "ફક્ત સમિતિ જ જાહેરાત લખી શકે છે.",
+    "empty": "અહીં કંઈ નથી.",
+    "emptyHint": "જાહેરાત લખો, દરેક કુટુંબના હોમ પેજ પર દેખાશે.",
+    "filter": {
+      "all": "બધું",
+      "live": "દેખાય છે",
+      "scheduled": "નિર્ધારિત",
+      "expired": "પૂરું",
+      "archived": "સંગ્રહિત"
+    },
+    "banner": "બેનર",
+    "bannerHeading": "બેનર",
+    "bannerIntro": "ફોટા વગરની સૂચનાને દોરેલું બેનર મળે છે. આપોઆપ રાખો તો શ્રેણી પ્રમાણે પસંદ થાય, જેથી સળંગ બે સૂચનાઓ સરખી ન લાગે.",
+    "condolenceLocked": "શ્રદ્ધાંજલિ હંમેશા સાદું બેનર જ વાપરે છે, અહીં ગમે તે પસંદ કરો.",
+    "variants": {
+      "auto": "આપોઆપ",
+      "indigo": "ગળી",
+      "violet": "જાંબલી",
+      "teal": "મોરપીંછ",
+      "saffron": "કેસરી",
+      "gold": "સોનેરી",
+      "emerald": "લીલું",
+      "rose": "ગુલાબી",
+      "maroon": "મરૂન",
+      "slate": "ભૂખરું"
+    },
+    "previewTitle": "તમારું શીર્ષક અહીં દેખાશે",
+    "pinToTop": "ઉપર પિન કરો",
+    "pin": "પિન કરો",
+    "unpin": "પિન હટાવો",
+    "archive": "સંગ્રહ કરો",
+    "restore": "પાછું લાવો",
+    "posted": "{{date}} ના રોજ મૂક્યું",
+    "showsFrom": "{{date}} થી દેખાશે",
+    "showsUntil": "{{date}} સુધી દેખાશે",
+    "hasLink": "લિંક છે",
+    "hasPhoto": "ફોટો છે",
+    "imageHint": "ખાલી રાખો તો દોરેલું બેનર વપરાશે.",
+    "linkLabel": "લિંક (વૈકલ્પિક)",
+    "linkHint": "ફોર્મ, નકશો, નોંધણી પાનું.",
+    "scheduleHeading": "સમય નિર્ધારણ",
+    "publishAt": "ક્યારથી દેખાડવું",
+    "publishHint": "ખાલી રાખો તો તરત દેખાશે.",
+    "showFor": "કેટલો સમય દેખાડવું",
+    "showForHint": "એવોર્ડની સૂચના સામાન્ય રીતે એક મહિનો ચાલે છે.",
+    "windows": {
+      "forever": "સંગ્રહ ન કરો ત્યાં સુધી",
+      "week": "એક અઠવાડિયું",
+      "fortnight": "બે અઠવાડિયાં",
+      "month": "એક મહિનો",
+      "quarter": "ત્રણ મહિના",
+      "custom": "તારીખ પસંદ કરો"
+    },
+    "confirmDelete": "\"{{title}}\" કાયમ માટે કાઢી નાખવું? સંગ્રહ કરવાથી તે ફીડમાંથી હટે છે પણ ખોવાતું નથી."
+  },
+  "adminEvents": {
+    "title": "કાર્યક્રમ અને મતદાન",
+    "subtitle": "કાર્યક્રમ કે મતદાન બનાવો, જવાબો જુઓ, અને પૂરું થાય ત્યારે બંધ કરો.",
+    "create": "નવો કાર્યક્રમ",
+    "newTitle": "નવો કાર્યક્રમ કે મતદાન",
+    "editTitle": "કાર્યક્રમ સંપાદિત કરો",
+    "deniedBody": "ફક્ત સમિતિ જ કાર્યક્રમ બનાવી શકે છે.",
+    "empty": "હજી કોઈ કાર્યક્રમ નથી.",
+    "emptyHint": "એક બનાવો, દરેક કુટુંબને તેમના હોમ પેજ પર દેખાશે.",
+    "state": {
+      "open": "ખુલ્લું",
+      "closed": "બંધ",
+      "past": "થઈ ગયું",
+      "archived": "સંગ્રહિત",
+      "withdrawn": "પાછું ખેંચ્યું"
+    },
+    "responses": "{{families}} કુટુંબ · {{people}} વ્યક્તિ",
+    "reopen": "ફરી ખોલો",
+    "closeNow": "હમણાં બંધ કરો",
+    "republish": "ફરી પ્રકાશિત કરો",
+    "pollOptionsHint": "દરેક લીટીએ એક વિકલ્પ.",
+    "confirmDelete": "\"{{title}}\" કાઢી નાખવું? આથી {{count}} જવાબ પણ કાઢી નખાશે. તે રાખવા હોય તો સંગ્રહ કરો."
   }
 }

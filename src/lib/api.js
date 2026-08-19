@@ -757,6 +757,17 @@ export const createBroadcast = (broadcast, author) =>
     'post this announcement'
   );
 
+/**
+ * Edits an announcement in place: correcting a typo, pinning it, changing how
+ * long it shows, or archiving it. Archiving is an update rather than a delete
+ * because a notice the samaj has already read is a record, not a mistake.
+ */
+export const updateBroadcast = (id, fields) =>
+  unwrap(
+    supabase.from('broadcasts').update(fields).eq('id', id).select().single(),
+    'update this announcement'
+  );
+
 export const deleteBroadcast = (id) =>
   unwrap(
     supabase.from('broadcasts').delete().eq('id', id),
@@ -908,6 +919,20 @@ export const declareAwardWinner = (submissionId, title, category, awardedBy, not
       p_note: note ?? null,
     }),
     'declare this award'
+  );
+
+/**
+ * Edits an event: a moved venue, a corrected time, closing entries early, or
+ * archiving it once it is over.
+ *
+ * Deleting takes the RSVPs with it — `ON DELETE CASCADE` on `rsvps.event_id` —
+ * so an organiser who simply wants an old dinner off the list should archive
+ * it and keep the headcount that was collected.
+ */
+export const updateEvent = (id, fields) =>
+  unwrap(
+    supabase.from('events').update(fields).eq('id', id).select().single(),
+    'update this event'
   );
 
 export const deleteEvent = (id) =>

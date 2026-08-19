@@ -3,7 +3,11 @@
     "cancel": "Cancel",
     "save": "Save",
     "close": "Close",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "saveChanges": "Save changes",
+    "accessDenied": "Access denied"
   },
   "language": {
     "label": "Language",
@@ -56,7 +60,9 @@
     "registrationApprovals": "Registration Approvals",
     "signOut": "Sign Out",
     "committee": "Committee & Volunteers",
-    "awardProgrammes": "Award Programmes"
+    "awardProgrammes": "Award Programmes",
+    "announcements": "Announcements",
+    "eventsPolls": "Events & Polls"
   },
   "tabs": {
     "home": "Home",
@@ -135,6 +141,42 @@
       "contentLabel": "Message Content *",
       "contentPlaceholder": "Provide complete details…",
       "publish": "Publish Broadcast"
+    },
+    "greeting": "Jai Shri Krishna",
+    "greetingNamed": "Jai Shri Krishna, {{name}}",
+    "feedHeading": "Community news",
+    "noticeCount": "{{count}} notices",
+    "openLink": "Open link",
+    "showingUntil": "Until {{date}}",
+    "summary": {
+      "waiting": "{{count}} waiting for your reply",
+      "celebrating": "{{count}} celebrating today",
+      "next": "Next: {{title}}, {{date}}",
+      "allClear": "Nothing pending"
+    },
+    "action": {
+      "heading": "Waiting for your reply",
+      "respond": "Reply",
+      "vote": "Vote",
+      "enter": "Enter",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "inDays": "In {{count}} days"
+    },
+    "celebrations": {
+      "heading": "Birthdays & anniversaries",
+      "hint": "Next two weeks"
+    },
+    "upcoming": {
+      "heading": "Coming up",
+      "seeAll": "All",
+      "answered": "You have replied"
+    },
+    "family": {
+      "heading": "Your family",
+      "unnamed": "Your family",
+      "memberCount": "{{count}} members",
+      "youAreHead": "You are the head"
     }
   },
   "directory": {
@@ -449,7 +491,12 @@
     "criteriaAwards": "{{value}} awards will be given",
     "closesOn": "Closes {{date}}",
     "closed": "Closed",
-    "locationUnspecified": "Not specified"
+    "locationUnspecified": "Not specified",
+    "waitingHeading": "Waiting for your reply",
+    "upcomingHeading": "Upcoming",
+    "pastHeading": "Past events",
+    "noneUpcoming": "No events are scheduled right now.",
+    "years": "yrs"
   },
   "awards": {
     "badge": "Community Recognition Ledger",
@@ -702,7 +749,10 @@
     "awardEntryRemoved": "Entry withdrawn.",
     "awardDeclared": "Award declared and added to the profile.",
     "notImageOrPdf": "Please choose an image or a PDF file.",
-    "fileTooBig": "That file is larger than 10 MB. Please choose a smaller one."
+    "fileTooBig": "That file is larger than 10 MB. Please choose a smaller one.",
+    "broadcastUpdated": "Announcement updated.",
+    "eventUpdated": "Event updated.",
+    "eventDeleted": "Event deleted."
   },
   "celebrations": {
     "todayHeading": "Celebrating today",
@@ -718,7 +768,9 @@
     "wishCount": "{{count}} wished",
     "and": "and",
     "announceBirthday": "{{samaj}} is celebrating the birthday of {{names}} from the {{family}}.",
-    "announceAnniversary": "{{samaj}} is celebrating the wedding anniversary of {{names}} from the {{family}}."
+    "announceAnniversary": "{{samaj}} is celebrating the wedding anniversary of {{names}} from the {{family}}.",
+    "noneHeading": "No birthdays or anniversaries just now",
+    "noneHint": "Dates falling in the next {{days}} days appear here."
   },
   "ribbon": {
     "label": "Latest news"
@@ -1064,5 +1116,92 @@
     "titlePlaceholder": "e.g. Academic Merit Awards 2026",
     "descriptionPlaceholder": "What the award is for, and how winners will be chosen.",
     "locationPlaceholder": "Samaj Wadi, Ankleshwar"
+  },
+  "notifications": {
+    "needsResponse": "Your reply is awaited: {{title}}"
+  },
+  "adminBroadcasts": {
+    "title": "Announcements",
+    "subtitle": "Write, schedule and retire the notices the samaj sees.",
+    "create": "New announcement",
+    "newTitle": "New announcement",
+    "editTitle": "Edit announcement",
+    "deniedBody": "Only the committee may write announcements.",
+    "empty": "Nothing here.",
+    "emptyHint": "Write an announcement and it appears on every family’s home page.",
+    "filter": {
+      "all": "All",
+      "live": "Showing",
+      "scheduled": "Scheduled",
+      "expired": "Finished",
+      "archived": "Archived"
+    },
+    "banner": "Banner",
+    "bannerHeading": "Banner",
+    "bannerIntro": "A notice without a photograph is given a drawn banner. Left on automatic, the category picks one, so two notices in a row never look the same.",
+    "condolenceLocked": "An obituary always uses the sober banner, whatever is chosen here.",
+    "variants": {
+      "auto": "Automatic",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "teal": "Teal",
+      "saffron": "Saffron",
+      "gold": "Gold",
+      "emerald": "Emerald",
+      "rose": "Rose",
+      "maroon": "Maroon",
+      "slate": "Grey"
+    },
+    "previewTitle": "Your headline appears here",
+    "pinToTop": "Pin to the top",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "archive": "Archive",
+    "restore": "Restore",
+    "posted": "Posted {{date}}",
+    "showsFrom": "Shows from {{date}}",
+    "showsUntil": "Shows until {{date}}",
+    "hasLink": "Has a link",
+    "hasPhoto": "Has a photograph",
+    "imageHint": "Leave blank to use the drawn banner.",
+    "linkLabel": "Link (optional)",
+    "linkHint": "A form, a map, a registration page.",
+    "scheduleHeading": "Scheduling",
+    "publishAt": "Start showing",
+    "publishHint": "Leave blank to show it straight away.",
+    "showFor": "Show for",
+    "showForHint": "An award notice usually runs for a month.",
+    "windows": {
+      "forever": "Until archived",
+      "week": "One week",
+      "fortnight": "Two weeks",
+      "month": "One month",
+      "quarter": "Three months",
+      "custom": "Pick a date"
+    },
+    "confirmDelete": "Delete \"{{title}}\" permanently? Archiving takes it off the feed without losing it."
+  },
+  "adminEvents": {
+    "title": "Events & Polls",
+    "subtitle": "Create a gathering or a poll, watch the replies come in, and close it when it is done.",
+    "create": "New event",
+    "newTitle": "New event or poll",
+    "editTitle": "Edit event",
+    "deniedBody": "Only the committee may create events.",
+    "empty": "No events yet.",
+    "emptyHint": "Create one and every family sees it on their home page.",
+    "state": {
+      "open": "Open",
+      "closed": "Closed",
+      "past": "Held",
+      "archived": "Archived",
+      "withdrawn": "Withdrawn"
+    },
+    "responses": "{{families}} families · {{people}} people",
+    "reopen": "Reopen entries",
+    "closeNow": "Close entries now",
+    "republish": "Republish",
+    "pollOptionsHint": "One option per line.",
+    "confirmDelete": "Delete \"{{title}}\"? This also deletes {{count}} replies. Archive it instead to keep them."
   }
 }

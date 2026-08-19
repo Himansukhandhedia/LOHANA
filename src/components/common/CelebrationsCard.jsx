@@ -15,7 +15,7 @@ import { buildCelebrations, UPCOMING_WINDOW_DAYS } from '../../lib/celebrations'
  * An anniversary carries both spouses' names, merged upstream in
  * `buildCelebrations`, so it reads "Ramesh & Meena" rather than twice over.
  */
-export const CelebrationsCard = () => {
+export const CelebrationsCard = ({ keepSpace = false }) => {
   const { t, i18n } = useTranslation();
   const { celebrationDates, wishes, sendWish, currentUser } = useAuth();
   const [showUpcoming, setShowUpcoming] = useState(false);
@@ -43,7 +43,24 @@ export const CelebrationsCard = () => {
     };
   }, [celebrationDates]);
 
-  if (today.length === 0 && upcoming.length === 0) return null;
+  // The home page gives birthdays and anniversaries a section of their own, so
+  // it asks for the space to be held even on a quiet fortnight — a heading
+  // that vanishes is a heading nobody learns to look for. Everywhere else the
+  // card still disappears rather than announcing that nothing is happening.
+  if (today.length === 0 && upcoming.length === 0) {
+    if (!keepSpace) return null;
+    return (
+      <section className="rounded-3xl border border-amber-200 dark:border-amber-900/40 bg-gradient-to-br from-amber-500/5 to-transparent px-5 py-6 text-center">
+        <PartyPopper className="w-7 h-7 mx-auto text-amber-500/70 mb-2" />
+        <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          {t('celebrations.noneHeading')}
+        </p>
+        <p className="text-[11px] text-slate-400 mt-1">
+          {t('celebrations.noneHint', { days: UPCOMING_WINDOW_DAYS })}
+        </p>
+      </section>
+    );
+  }
 
   /** Joined names: "Ramesh" or "Ramesh & Meena". */
   const displayNames = (c) =>

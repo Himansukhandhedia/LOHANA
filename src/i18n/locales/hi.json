@@ -3,7 +3,11 @@
     "cancel": "रद्द करें",
     "save": "सहेजें",
     "close": "बंद करें",
-    "loading": "लोड हो रहा है…"
+    "loading": "लोड हो रहा है…",
+    "edit": "संपादित करें",
+    "delete": "हटाएँ",
+    "saveChanges": "परिवर्तन सहेजें",
+    "accessDenied": "पहुँच नहीं"
   },
   "language": {
     "label": "भाषा",
@@ -56,7 +60,9 @@
     "registrationApprovals": "पंजीकरण अनुमोदन",
     "signOut": "साइन आउट",
     "committee": "कमिटी एवं स्वयंसेवक",
-    "awardProgrammes": "पुरस्कार कार्यक्रम"
+    "awardProgrammes": "पुरस्कार कार्यक्रम",
+    "announcements": "घोषणाएँ",
+    "eventsPolls": "कार्यक्रम और मतदान"
   },
   "tabs": {
     "home": "मुख्य",
@@ -135,6 +141,42 @@
       "contentLabel": "संदेश विवरण *",
       "contentPlaceholder": "पूरा विवरण दें…",
       "publish": "ब्रॉडकास्ट प्रकाशित करें"
+    },
+    "greeting": "जय श्री कृष्ण",
+    "greetingNamed": "जय श्री कृष्ण, {{name}}",
+    "feedHeading": "समाज समाचार",
+    "noticeCount": "{{count}} सूचनाएँ",
+    "openLink": "लिंक खोलें",
+    "showingUntil": "{{date}} तक",
+    "summary": {
+      "waiting": "{{count}} आपके उत्तर की प्रतीक्षा में",
+      "celebrating": "आज {{count}} उत्सव",
+      "next": "अगला: {{title}}, {{date}}",
+      "allClear": "कुछ भी शेष नहीं"
+    },
+    "action": {
+      "heading": "आपके उत्तर की प्रतीक्षा",
+      "respond": "उत्तर दें",
+      "vote": "मत दें",
+      "enter": "प्रविष्टि करें",
+      "today": "आज",
+      "tomorrow": "कल",
+      "inDays": "{{count}} दिनों में"
+    },
+    "celebrations": {
+      "heading": "जन्मदिन और विवाह वर्षगाँठ",
+      "hint": "अगले दो सप्ताह"
+    },
+    "upcoming": {
+      "heading": "आगामी कार्यक्रम",
+      "seeAll": "सभी",
+      "answered": "आपने उत्तर दिया है"
+    },
+    "family": {
+      "heading": "आपका परिवार",
+      "unnamed": "आपका परिवार",
+      "memberCount": "{{count}} सदस्य",
+      "youAreHead": "आप परिवार के मुखिया हैं"
     }
   },
   "directory": {
@@ -449,7 +491,12 @@
     "criteriaAwards": "{{value}} पुरस्कार दिए जाएँगे",
     "closesOn": "{{date}} तक",
     "closed": "बंद",
-    "locationUnspecified": "निर्दिष्ट नहीं"
+    "locationUnspecified": "निर्दिष्ट नहीं",
+    "waitingHeading": "आपके उत्तर की प्रतीक्षा",
+    "upcomingHeading": "आगामी कार्यक्रम",
+    "pastHeading": "पिछले कार्यक्रम",
+    "noneUpcoming": "अभी कोई कार्यक्रम निर्धारित नहीं है.",
+    "years": "वर्ष"
   },
   "awards": {
     "badge": "समाज सम्मान पंजिका",
@@ -702,7 +749,10 @@
     "awardEntryRemoved": "प्रविष्टि वापस ली गई.",
     "awardDeclared": "पुरस्कार घोषित और प्रोफ़ाइल में जोड़ा गया.",
     "notImageOrPdf": "कृपया छवि या PDF फ़ाइल चुनें.",
-    "fileTooBig": "यह फ़ाइल १० MB से बड़ी है. कृपया छोटी चुनें."
+    "fileTooBig": "यह फ़ाइल १० MB से बड़ी है. कृपया छोटी चुनें.",
+    "broadcastUpdated": "घोषणा अपडेट हुई.",
+    "eventUpdated": "कार्यक्रम अपडेट हुआ.",
+    "eventDeleted": "कार्यक्रम हटा दिया गया."
   },
   "celebrations": {
     "todayHeading": "आज का उत्सव",
@@ -718,7 +768,9 @@
     "wishCount": "{{count}} शुभकामनाएँ",
     "and": "एवं",
     "announceBirthday": "{{samaj}} {{family}} के {{names}} का जन्मदिन मना रहा है।",
-    "announceAnniversary": "{{samaj}} {{family}} के {{names}} की विवाह वर्षगाँठ मना रहा है।"
+    "announceAnniversary": "{{samaj}} {{family}} के {{names}} की विवाह वर्षगाँठ मना रहा है।",
+    "noneHeading": "अभी कोई जन्मदिन या वर्षगाँठ नहीं",
+    "noneHint": "अगले {{days}} दिनों में आने वाली तिथियाँ यहाँ दिखेंगी."
   },
   "ribbon": {
     "label": "ताज़ा समाचार"
@@ -1064,5 +1116,92 @@
     "titlePlaceholder": "जैसे शैक्षणिक मेरिट पुरस्कार २०२६",
     "descriptionPlaceholder": "पुरस्कार किसलिए है, और विजेता कैसे चुने जाएँगे.",
     "locationPlaceholder": "समाज वाडी, अंकलेश्वर"
+  },
+  "notifications": {
+    "needsResponse": "आपके उत्तर की प्रतीक्षा है: {{title}}"
+  },
+  "adminBroadcasts": {
+    "title": "घोषणाएँ",
+    "subtitle": "समाज जो सूचनाएँ देखता है, उन्हें लिखें, समय तय करें और समाप्त करें.",
+    "create": "नई घोषणा",
+    "newTitle": "नई घोषणा",
+    "editTitle": "घोषणा संपादित करें",
+    "deniedBody": "केवल समिति ही घोषणा लिख सकती है.",
+    "empty": "यहाँ कुछ नहीं है.",
+    "emptyHint": "घोषणा लिखें, वह हर परिवार के होम पेज पर दिखेगी.",
+    "filter": {
+      "all": "सभी",
+      "live": "दिख रही",
+      "scheduled": "निर्धारित",
+      "expired": "समाप्त",
+      "archived": "संग्रहीत"
+    },
+    "banner": "बैनर",
+    "bannerHeading": "बैनर",
+    "bannerIntro": "फोटो रहित सूचना को बनाया हुआ बैनर मिलता है. स्वचालित रखें तो श्रेणी के अनुसार चुना जाता है, जिससे लगातार दो सूचनाएँ एक जैसी न दिखें.",
+    "condolenceLocked": "श्रद्धांजलि हमेशा सादा बैनर ही उपयोग करती है, यहाँ जो भी चुनें.",
+    "variants": {
+      "auto": "स्वचालित",
+      "indigo": "नीलम",
+      "violet": "बैंगनी",
+      "teal": "मयूर",
+      "saffron": "केसरिया",
+      "gold": "सुनहरा",
+      "emerald": "हरा",
+      "rose": "गुलाबी",
+      "maroon": "मैरून",
+      "slate": "धूसर"
+    },
+    "previewTitle": "आपका शीर्षक यहाँ दिखेगा",
+    "pinToTop": "ऊपर पिन करें",
+    "pin": "पिन करें",
+    "unpin": "पिन हटाएँ",
+    "archive": "संग्रह करें",
+    "restore": "वापस लाएँ",
+    "posted": "{{date}} को प्रकाशित",
+    "showsFrom": "{{date}} से दिखेगी",
+    "showsUntil": "{{date}} तक दिखेगी",
+    "hasLink": "लिंक है",
+    "hasPhoto": "फोटो है",
+    "imageHint": "खाली छोड़ें तो बनाया हुआ बैनर लगेगा.",
+    "linkLabel": "लिंक (वैकल्पिक)",
+    "linkHint": "फॉर्म, नक्शा, पंजीकरण पृष्ठ.",
+    "scheduleHeading": "समय निर्धारण",
+    "publishAt": "कब से दिखाएँ",
+    "publishHint": "खाली छोड़ें तो तुरंत दिखेगी.",
+    "showFor": "कितने समय तक दिखाएँ",
+    "showForHint": "पुरस्कार की सूचना आमतौर पर एक महीना चलती है.",
+    "windows": {
+      "forever": "संग्रह होने तक",
+      "week": "एक सप्ताह",
+      "fortnight": "दो सप्ताह",
+      "month": "एक महीना",
+      "quarter": "तीन महीने",
+      "custom": "तिथि चुनें"
+    },
+    "confirmDelete": "\"{{title}}\" स्थायी रूप से हटाएँ? संग्रह करने से वह फ़ीड से हटती है पर खोती नहीं."
+  },
+  "adminEvents": {
+    "title": "कार्यक्रम और मतदान",
+    "subtitle": "कार्यक्रम या मतदान बनाएँ, उत्तर देखें, और पूरा होने पर बंद करें.",
+    "create": "नया कार्यक्रम",
+    "newTitle": "नया कार्यक्रम या मतदान",
+    "editTitle": "कार्यक्रम संपादित करें",
+    "deniedBody": "केवल समिति ही कार्यक्रम बना सकती है.",
+    "empty": "अभी कोई कार्यक्रम नहीं.",
+    "emptyHint": "एक बनाएँ, हर परिवार को उनके होम पेज पर दिखेगा.",
+    "state": {
+      "open": "खुला",
+      "closed": "बंद",
+      "past": "हो चुका",
+      "archived": "संग्रहीत",
+      "withdrawn": "वापस लिया"
+    },
+    "responses": "{{families}} परिवार · {{people}} व्यक्ति",
+    "reopen": "फिर खोलें",
+    "closeNow": "अभी बंद करें",
+    "republish": "फिर प्रकाशित करें",
+    "pollOptionsHint": "प्रति पंक्ति एक विकल्प.",
+    "confirmDelete": "\"{{title}}\" हटाएँ? इससे {{count}} उत्तर भी हट जाएँगे. उन्हें रखना हो तो संग्रह करें."
   }
 }

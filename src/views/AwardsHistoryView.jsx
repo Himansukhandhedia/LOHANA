@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Award, Trophy, Sparkles, GraduationCap, Dumbbell, Palette, HeartHandshake, Briefcase, Plus, Filter, Calendar, X, AlertCircle } from 'lucide-react';
 import { validateAwardForm, optionLabel } from '../lib/validators';
 import { AwardEntryForm } from '../components/events/AwardEntryForm';
+import { takeNavIntent } from '../lib/navIntent';
+import { openAwardProgrammes } from '../lib/eventVisibility';
 
 export const AwardsHistoryView = () => {
   const { t } = useTranslation();
@@ -28,11 +30,20 @@ export const AwardsHistoryView = () => {
 
   // Award programmes still open for entry. Members meet awards here rather
   // than in Events: a prize is not a gathering, and the committee runs it.
-  const openProgrammes = (events || []).filter(e => {
-    if (e.form_type !== 'student_awards' || !e.is_active || e.archived_at) return false;
-    if (e.submission_closes_at && new Date(e.submission_closes_at) < new Date()) return false;
-    return true;
-  });
+  // The rule is shared with the home page so the two cannot disagree about
+  // whether a programme is still taking entries.
+  const openProgrammes = openAwardProgrammes(events);
+
+  // Sent here from the home page's "waiting for you" list: open the entry
+  // form for that programme rather than making the head find it again.
+  useEffect(() => {
+    if (!events?.length) return;
+    const intent = takeNavIntent('awards');
+    if (!intent?.id || !isHouseholdHead) return;
+    const programme = openProgrammes.find(p => p.id === intent.id);
+    if (programme) setEntering(programme);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events]);
 
   const categories = [
     { id: 'all', label: t('awards.allCategories'), icon: Trophy },
