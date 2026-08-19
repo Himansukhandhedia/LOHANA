@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mobile:sync": "npm run build && npx cap sync",
+    "mobile:android": "npm run mobile:sync && npx cap open android",
+    "mobile:ios": "npm run mobile:sync && npx cap open ios",
+    "mobile:assets": "npx @capacitor/assets generate --iconBackgroundColor \"#0f172a\" --splashBackgroundColor \"#0f172a\""
   },
   "dependencies": {
     "@capacitor/android": "^8.4.2",

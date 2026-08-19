@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Navbar } from './Navbar';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
-import { ActiveRoleBar } from './ActiveRoleBar';
 import { RoleSwitcher } from '../common/RoleSwitcher';
 import { Toast } from '../common/Toast';
 import { AccountStatusScreen } from '../common/AccountStatusScreen';
@@ -134,7 +133,6 @@ export const Layout = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-24 lg:pb-6">
       <Navbar />
-      <ActiveRoleBar />
 
       {loading && (
         <div className="h-0.5 bg-indigo-500/20 overflow-hidden">

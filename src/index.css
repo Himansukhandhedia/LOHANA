@@ -178,3 +178,57 @@ input:focus, select:focus, textarea:focus {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(99, 102, 241, 0.4);
 }
+
+/* ============================================================
+   Printing a report
+   ============================================================
+   A committee still works from paper: the catering count goes to the kitchen
+   and the chase list goes to whoever is making the phone calls. Printing the
+   app as it stands wastes half a page on navigation and drops every bar chart
+   to white-on-white, so the report screen marks itself `print-sheet` and
+   everything else is taken off the page. */
+@media print {
+  .no-print { display: none !important; }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Lift the report out of the app shell so it starts at the top of the page
+     rather than below where the header used to be. */
+  .print-sheet {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-sheet * {
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+
+  /* Borders survive; fills do not. Chrome drops background colours by default,
+     so a bar drawn as a filled div would print as nothing at all. */
+  .print-sheet .print-card {
+    border: 1px solid #cbd5e1 !important;
+    background: #fff !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-sheet .print-bar {
+    border: 1px solid #475569 !important;
+    background: #475569 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet table { break-inside: auto; }
+  .print-sheet tr { break-inside: avoid; page-break-inside: avoid; }
+  .print-sheet thead { display: table-header-group; }
+
+  @page { margin: 12mm; }
+}

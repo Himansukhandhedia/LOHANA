@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { optionLabel } from '../lib/validators';
 import { takeNavIntent } from '../lib/navIntent';
+import { QuestionField } from '../components/events/QuestionField';
+import { familyQuestions, memberQuestions, familyAnswer, memberAnswer } from '../lib/eventForm';
 import {
   eventsNeedingResponse, upcomingEvents, pastEvents, rsvpFor, hasClosed, isOpenForResponse, daysAway,
 } from '../lib/eventVisibility';
@@ -31,9 +32,12 @@ export const EventsView = () => {
   // RSVP form state
   const [selectedMemberIds, setSelectedMemberIds] = useState([]);
   const [attendingCount, setAttendingCount] = useState(1);
-  const [dietaryPreference, setDietaryPreference] = useState('Pure Vegetarian');
   const [comments, setComments] = useState('');
   const [selectedPollOption, setSelectedPollOption] = useState('');
+  // Whatever this event asks. `answers` is keyed by question id; per-person
+  // answers are nested one level deeper, under the member id.
+  const [answers, setAnswers] = useState({});
+  const [memberAnswers, setMemberAnswers] = useState({});
 
   const waiting = useMemo(
     () => eventsNeedingResponse(events, rsvps, family?.id),
@@ -51,19 +55,40 @@ export const EventsView = () => {
   const openRSVPModal = (evt) => {
     setSelectedEvent(evt);
     const existing = rsvpFor(evt, rsvps, family?.id);
-    if (existing) {
-      setSelectedMemberIds(existing.attendee_member_ids || []);
-      setAttendingCount(existing.attending_count || 1);
-      setDietaryPreference(existing.response_data?.dietary_preference || 'Pure Vegetarian');
-      setComments(existing.response_data?.comments || '');
-      setSelectedPollOption(existing.response_data?.selected_poll_option || evt.form_config?.poll_options?.[0] || '');
-    } else {
+
+    if (!existing) {
       setSelectedMemberIds(familyMembers.map(m => m.id));
       setAttendingCount(familyMembers.length || 1);
-      setDietaryPreference('Pure Vegetarian');
       setComments('');
       setSelectedPollOption(evt.form_config?.poll_options?.[0] || '');
+      setAnswers({});
+      setMemberAnswers({});
+      return;
     }
+
+    setSelectedMemberIds(existing.attendee_member_ids || []);
+    setAttendingCount(existing.attending_count || 1);
+    setComments(existing.response_data?.comments || '');
+    setSelectedPollOption(existing.response_data?.selected_poll_option || evt.form_config?.poll_options?.[0] || '');
+
+    // Read back through the same helpers the report uses, so a household that
+    // replied before the builder existed reopens its own answer rather than a
+    // blank form that would overwrite it.
+    const restored = {};
+    for (const question of familyQuestions(evt)) {
+      const v = familyAnswer(existing, question);
+      if (v !== undefined) restored[question.id] = v;
+    }
+    setAnswers(restored);
+
+    const perMember = {};
+    for (const id of existing.attendee_member_ids || []) {
+      for (const question of memberQuestions(evt)) {
+        const v = memberAnswer(existing, question, id);
+        if (v !== undefined) perMember[id] = { ...(perMember[id] || {}), [question.id]: v };
+      }
+    }
+    setMemberAnswers(perMember);
   };
 
   // Arriving from the home page's "waiting for you" list: open that event's
@@ -103,7 +128,16 @@ export const EventsView = () => {
             event_id: selectedEvent.id,
             attending_count: attendingCount,
             attendee_member_ids: selectedMemberIds,
-            response_data: { dietary_preference: dietaryPreference, comments },
+            response_data: {
+              answers,
+              // Only the people actually coming. Leaving an answer behind for
+              // somebody who was unticked would put them in the kitchen's
+              // count without ever appearing on the attendee sheet.
+              memberAnswers: Object.fromEntries(
+                Object.entries(memberAnswers).filter(([id]) => selectedMemberIds.includes(id))
+              ),
+              comments,
+            },
           }
     );
 
@@ -256,7 +290,19 @@ export const EventsView = () => {
   );
 
   const selectedIsPoll = selectedEvent?.form_type === 'opinion_poll_feedback';
-  const wantsDietary = selectedEvent?.form_config?.require_dietary !== false;
+  const askedOfFamily = selectedEvent ? familyQuestions(selectedEvent) : [];
+  const askedOfEach = selectedEvent ? memberQuestions(selectedEvent) : [];
+
+  const setAnswer = (id, value) => setAnswers(prev => ({ ...prev, [id]: value }));
+  const setMemberAnswer = (memberId, id, value) =>
+    setMemberAnswers(prev => ({ ...prev, [memberId]: { ...(prev[memberId] || {}), [id]: value } }));
+
+  /** Every required question, asked of everyone it is asked of, answered. */
+  const isBlank = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
+  const missingRequired = selectedEvent && !selectedIsPoll && (
+    askedOfFamily.some(q => q.required && isBlank(answers[q.id]))
+    || askedOfEach.some(q => q.required && selectedMemberIds.some(id => isBlank(memberAnswers[id]?.[q.id])))
+  );
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -402,31 +448,56 @@ export const EventsView = () => {
                     </div>
                   </div>
 
-                  <div className={`grid gap-3 ${wantsDietary ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.headcount')}</label>
-                      <input
-                        type="number" min="1" value={attendingCount}
-                        onChange={e => setAttendingCount(parseInt(e.target.value, 10) || 1)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-center"
-                      />
-                    </div>
-
-                    {/* Only asked when the organiser said they were counting it. */}
-                    {wantsDietary && (
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.dietary')}</label>
-                        <select
-                          value={dietaryPreference} onChange={e => setDietaryPreference(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        >
-                          {(selectedEvent.form_config?.dietary_options || ['Pure Vegetarian', 'Jain Special', 'Diabetic Special']).map(opt => (
-                            <option key={opt} value={opt}>{optionLabel('diet', opt)}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.headcount')}</label>
+                    <input
+                      type="number" min="1" value={attendingCount}
+                      onChange={e => setAttendingCount(parseInt(e.target.value, 10) || 1)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-center"
+                    />
                   </div>
+
+                  {/* Whatever this event asks of the household as a whole. */}
+                  {askedOfFamily.map(question => (
+                    <QuestionField
+                      key={question.id}
+                      question={question}
+                      value={answers[question.id]}
+                      onChange={v => setAnswer(question.id, v)}
+                    />
+                  ))}
+
+                  {/* Asked of each person coming — a meal choice made once for
+                      the whole family is no use to a kitchen where one member
+                      is fasting and another is diabetic. */}
+                  {askedOfEach.length > 0 && selectedMemberIds.length > 0 && (
+                    <div className="space-y-3">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        {t('events.forEachPerson')}
+                      </p>
+                      {selectedMemberIds.map(id => {
+                        const member = familyMembers.find(m => m.id === id);
+                        if (!member) return null;
+                        return (
+                          <div key={id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                            <p className="text-xs font-extrabold text-slate-900 dark:text-white">
+                              {member.full_name}
+                              <span className="font-normal text-slate-400"> · {member.relation}</span>
+                            </p>
+                            {askedOfEach.map(question => (
+                              <QuestionField
+                                key={question.id}
+                                question={question}
+                                compact
+                                value={memberAnswers[id]?.[question.id]}
+                                onChange={v => setMemberAnswer(id, question.id, v)}
+                              />
+                            ))}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.seating')}</label>
@@ -445,7 +516,8 @@ export const EventsView = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={hasClosed(selectedEvent)}
+                  disabled={hasClosed(selectedEvent) || missingRequired}
+                  title={missingRequired ? t('events.answerRequired') : undefined}
                   className="px-6 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 shadow-md"
                 >
                   {selectedIsPoll ? t('events.castVote') : t('events.confirmSubmit')}

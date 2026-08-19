@@ -7,7 +7,9 @@
     "edit": "Edit",
     "delete": "Delete",
     "saveChanges": "Save changes",
-    "accessDenied": "Access denied"
+    "accessDenied": "Access denied",
+    "yes": "Yes",
+    "no": "No"
   },
   "language": {
     "label": "Language",
@@ -103,8 +105,7 @@
   "roleSwitcher": {
     "title": "Role Perspective Switcher",
     "intro": "Select a role perspective to view or manage the platform:",
-    "switchRole": "Switch Role",
-    "actingAs": "Acting as"
+    "switchRole": "Switch Role"
   },
   "toast": {
     "dismiss": "Dismiss notification"
@@ -496,7 +497,9 @@
     "upcomingHeading": "Upcoming",
     "pastHeading": "Past events",
     "noneUpcoming": "No events are scheduled right now.",
-    "years": "yrs"
+    "years": "yrs",
+    "forEachPerson": "For each person coming",
+    "answerRequired": "Please answer every question marked with a star."
   },
   "awards": {
     "badge": "Community Recognition Ledger",
@@ -1202,6 +1205,205 @@
     "closeNow": "Close entries now",
     "republish": "Republish",
     "pollOptionsHint": "One option per line.",
-    "confirmDelete": "Delete \"{{title}}\"? This also deletes {{count}} replies. Archive it instead to keep them."
+    "confirmDelete": "Delete \"{{title}}\"? This also deletes {{count}} replies. Archive it instead to keep them.",
+    "openReport": "Report"
+  },
+  "eventKit": {
+    "pickHeading": "What kind of event is this?",
+    "pickIntro": "Pick the closest one. Every question it sets up can be reworded, changed or deleted on the next screen.",
+    "builderHeading": "What the form asks",
+    "builderIntro": "These are your questions, not the app’s. Reword them, change the choices, ask them of each person instead of each family, or delete them entirely — an event that asks nothing is a perfectly good event.",
+    "addQuestion": "Add a question",
+    "noQuestions": "This form asks nothing extra.",
+    "noQuestionsHint": "Families will only say who is coming.",
+    "untitled": "Untitled question",
+    "questionLabel": "Question",
+    "questionPlaceholder": "e.g. Which meal will you take?",
+    "answerType": "Answer",
+    "askedOf": "Asked of",
+    "perFamily": "Each family",
+    "perPerson": "Each person",
+    "required": "Required",
+    "mustAnswer": "An answer is required",
+    "helpText": "Note under the question (optional)",
+    "helpPlaceholder": "e.g. Farali food will be served separately",
+    "choices": "Choices",
+    "addChoice": "Add choice",
+    "choicePlaceholder": "Type a choice",
+    "suggestions": "Tap to add:",
+    "optionCount": "{{count}} choices",
+    "alreadyAnswered": "{{count}} families have already replied. Rewording a choice does not change the answers already given against the old wording, so a renamed choice will show as two rows in the report.",
+    "types": {
+      "single": "One choice",
+      "multi": "Several choices",
+      "count": "A number",
+      "yesno": "Yes or no",
+      "text": "Free text"
+    },
+    "templates": {
+      "bhojan": {
+        "name": "Community meal",
+        "hint": "Lunch or dinner at the wadi — meal preference per person, sittings, seating help."
+      },
+      "religious": {
+        "name": "Katha, satsang or puja",
+        "hint": "Attendance, prasad boxes, and who can give seva."
+      },
+      "festival": {
+        "name": "Navratri or festival night",
+        "hint": "Passes needed, parking, competition entries."
+      },
+      "trip": {
+        "name": "Picnic or pilgrimage",
+        "hint": "Bus or own vehicle, seats needed, boarding point, meals."
+      },
+      "medical": {
+        "name": "Medical camp",
+        "hint": "Which check-ups each person wants, and a preferred slot."
+      },
+      "blood": {
+        "name": "Blood donation camp",
+        "hint": "Who is willing, blood group, and recent donations."
+      },
+      "sports": {
+        "name": "Sports or youth event",
+        "hint": "Which events each entrant is in, and T-shirt size."
+      },
+      "education": {
+        "name": "Education or career guidance",
+        "hint": "Standard and field of interest for each student."
+      },
+      "poll": {
+        "name": "Opinion poll",
+        "hint": "One question, one answer per family, counted as votes."
+      },
+      "custom": {
+        "name": "Start from nothing",
+        "hint": "A blank form. Add exactly the questions you want."
+      }
+    },
+    "q": {
+      "meal": "Which meal will you take?",
+      "sitting": "Which sitting suits you?",
+      "seatingHelp": "Does anyone need seating near the front?",
+      "prasadBoxes": "How many prasad boxes?",
+      "seva": "Can you give seva?",
+      "passes": "How many passes do you need?",
+      "parking": "Parking needed",
+      "competition": "Entering the competition?",
+      "travel": "How will you travel?",
+      "busSeats": "How many seats in the samaj bus?",
+      "boarding": "Boarding point",
+      "checkups": "Which check-ups?",
+      "slot": "Preferred time",
+      "willDonate": "Willing to donate?",
+      "bloodGroup": "Blood group",
+      "donatedRecently": "Donated in the last three months?",
+      "sportsEntry": "Which events are you entering?",
+      "shirtSize": "T-shirt size",
+      "standard": "Standard or year",
+      "interest": "Field of interest"
+    },
+    "opt": {
+      "meal": {
+        "regular": "Regular",
+        "jain": "Jain (no onion, garlic or root vegetables)",
+        "noOnionGarlic": "Without onion and garlic",
+        "farali": "Farali (fasting)",
+        "diabetic": "Diabetic — no sugar",
+        "mild": "Mild and low oil",
+        "childPortion": "Child portion",
+        "none": "No meal needed"
+      },
+      "seva": {
+        "kitchen": "Kitchen",
+        "serving": "Serving",
+        "parking": "Parking",
+        "decoration": "Decoration",
+        "cleaning": "Cleaning",
+        "registration": "Registration desk"
+      },
+      "checkup": {
+        "bp": "Blood pressure",
+        "sugar": "Blood sugar",
+        "eye": "Eye",
+        "dental": "Dental",
+        "ecg": "ECG",
+        "bone": "Bone density",
+        "general": "General check-up"
+      },
+      "travel": {
+        "samajBus": "Samaj bus",
+        "ownVehicle": "Own vehicle",
+        "willArrange": "Will arrange separately"
+      },
+      "sitting": {
+        "first": "First sitting",
+        "second": "Second sitting",
+        "either": "Either"
+      },
+      "parking": {
+        "twoWheeler": "Two-wheeler",
+        "fourWheeler": "Four-wheeler",
+        "none": "None"
+      },
+      "slot": {
+        "morning": "Morning",
+        "afternoon": "Afternoon"
+      }
+    }
+  },
+  "report": {
+    "badge": "Event report",
+    "back": "Back to events",
+    "print": "Print",
+    "exportSummary": "Summary (Excel)",
+    "exportSheet": "Attendee sheet (Excel)",
+    "exportChase": "Download this list",
+    "replied": "Families replied",
+    "ofFamilies": "of {{total}} · {{pct}}%",
+    "yetToReply": "Yet to reply",
+    "chaseThem": "Worth a phone call",
+    "attending": "People attending",
+    "unnamed": "{{count}} not named",
+    "allNamed": "Everyone named",
+    "namedPeople": "Named by families",
+    "namedHint": "Only these appear in the breakdowns",
+    "unnamedNote": "{{count}} people were counted in the headcount but not named, so they are missing from the gender and age breakdowns. The totals above are still correct.",
+    "splitBy": "Break down by",
+    "dimensions": {
+      "none": "Nothing",
+      "gender": "Gender",
+      "ageBand": "Age group",
+      "village": "Village"
+    },
+    "byGender": "Gender of attendees",
+    "byAge": "Age groups attending",
+    "gender": {
+      "Male": "Male",
+      "Female": "Female",
+      "Other": "Other",
+      "unknown": "Not recorded"
+    },
+    "ageBands": {
+      "child": "Children (0–12)",
+      "teen": "Teens (13–19)",
+      "youth": "Youth (20–35)",
+      "adult": "Adults (36–59)",
+      "senior": "Seniors (60+)",
+      "unknown": "Age not recorded"
+    },
+    "countsPeople": "counts people",
+    "countsFamilies": "counts families",
+    "coveringPeople": "covering {{count}} people",
+    "notAnswered": "{{count}} did not answer this",
+    "nothingYet": "No replies yet.",
+    "fromFamilies": "from {{count}} families",
+    "chaseList": "Yet to reply ({{count}})",
+    "attendeeSheet": "Attendee sheet ({{count}} rows)",
+    "familyName": "Family",
+    "village": "Village",
+    "phone": "Phone",
+    "unknown": "Not recorded"
   }
 }

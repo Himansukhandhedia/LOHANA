@@ -1,25 +1,37 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { EventAnalyticsModal } from '../components/events/EventAnalyticsModal';
+import { EventReport } from '../components/events/EventReport';
+import { QuestionBuilder } from '../components/events/QuestionBuilder';
+import { EVENT_TEMPLATES, buildTemplateQuestions } from '../lib/eventTemplates';
+import { questionsOf } from '../lib/eventForm';
 import { toLocalInput, fromLocalInput } from '../lib/datetimeInput';
 import { isAwardProgramme, hasClosed } from '../lib/eventVisibility';
 import {
   Calendar, Plus, X, Users, Vote, MapPin, Clock, BarChart3, Pencil, Trash2,
   Archive, ArchiveRestore, ShieldAlert, CheckCircle2, PieChart, Lock,
+  Utensils, Flame, PartyPopper, Bus, HeartPulse, Droplet, Trophy, GraduationCap, Sparkles,
 } from 'lucide-react';
 
 /**
  * Administration → Events & Polls.
  *
- * The form builder used to sit behind a "+" on the events screen, where every
- * member saw a button eleven-twelfths of them could not press. Creating an
- * event is an administrative act; it belongs with the other administrative
- * acts, and the events screen is now purely somewhere to respond.
+ * Creating an event is an administrative act, so it lives with the other
+ * administrative acts rather than behind a "+" on the screen every member
+ * reads. The events screen is now purely somewhere to reply.
  *
- * Award programmes are not listed here. They are run from Award Programmes,
- * with their own eligibility rules, entry forms and judging.
+ * What an event asks is entirely the organiser's. A template lays out the
+ * questions that kind of gathering usually needs, and every one of them can
+ * then be reworded, re-optioned, made per-person, or deleted outright. There
+ * is no question the app insists on asking.
+ *
+ * Award programmes are not listed here — they have their own screen, with
+ * eligibility rules, entry forms and judging.
  */
+
+const TEMPLATE_ICONS = {
+  Utensils, Flame, PartyPopper, Bus, HeartPulse, Droplet, Trophy, GraduationCap, Vote, Sparkles,
+};
 
 const EMPTY_FORM = {
   title: '',
@@ -28,9 +40,6 @@ const EMPTY_FORM = {
   closesAt: '',
   location: '',
   formType: 'attendance_checklist',
-  requireAge: true,
-  requireGender: true,
-  requireDietary: true,
   pollQuestion: '',
   pollOptions: 'Option A\nOption B\nOption C',
 };
@@ -48,10 +57,12 @@ export const AdminEventsView = () => {
   const { events, rsvps, currentRole, createEvent, editEvent, removeEvent } = useAuth();
 
   const [showForm, setShowForm] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [questions, setQuestions] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [analyticsEvent, setAnalyticsEvent] = useState(null);
+  const [reportEvent, setReportEvent] = useState(null);
 
   const canManage = ['super_admin', 'admin'].includes(currentRole);
 
@@ -86,11 +97,29 @@ export const AdminEventsView = () => {
     );
   }
 
+  // The report takes the whole screen: it is meant to be read across, exported
+  // and printed, none of which a modal does well.
+  if (reportEvent) {
+    const fresh = (events || []).find(e => e.id === reportEvent.id) || reportEvent;
+    return <EventReport event={fresh} onBack={() => setReportEvent(null)} />;
+  }
+
   const set = (key) => (value) => setForm(prev => ({ ...prev, [key]: value }));
 
   const openNew = () => {
     setEditing(null);
     setForm(EMPTY_FORM);
+    setQuestions([]);
+    setPicking(true);
+  };
+
+  const chooseTemplate = (template) => {
+    setForm({ ...EMPTY_FORM, formType: template.formType });
+    // Resolved into the organiser's language once, here. From this point the
+    // wording is theirs and is never translated again — an option somebody has
+    // already chosen must not change meaning underneath their answer.
+    setQuestions(buildTemplateQuestions(template, t));
+    setPicking(false);
     setShowForm(true);
   };
 
@@ -103,13 +132,21 @@ export const AdminEventsView = () => {
       closesAt: toLocalInput(evt.submission_closes_at),
       location: evt.location || '',
       formType: evt.form_type || 'attendance_checklist',
-      requireAge: evt.form_config?.require_age_breakdown !== false,
-      requireGender: evt.form_config?.require_gender !== false,
-      requireDietary: evt.form_config?.require_dietary !== false,
       pollQuestion: evt.form_config?.poll_question || '',
       pollOptions: (evt.form_config?.poll_options || []).join('\n') || EMPTY_FORM.pollOptions,
     });
+    // An older event carries flags rather than questions; `questionsOf` reads
+    // them as the questions they stood for, so editing it upgrades it rather
+    // than wiping the form its replies were given against.
+    setQuestions(questionsOf(evt).map(q => ({ ...q, legacy: undefined })));
+    setPicking(false);
     setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setPicking(false);
+    setEditing(null);
   };
 
   const submit = async (e) => {
@@ -117,6 +154,20 @@ export const AdminEventsView = () => {
     if (!form.title.trim() || !form.description.trim() || !form.when) return;
 
     const pollOptions = form.pollOptions.split('\n').map(o => o.trim()).filter(Boolean);
+
+    // Blank questions are dropped rather than saved: a question with no
+    // wording is an unfinished thought, not a question.
+    const cleanQuestions = questions
+      .filter(q => q.label.trim())
+      .map(q => ({
+        id: q.id,
+        label: q.label.trim(),
+        type: q.type,
+        required: Boolean(q.required),
+        perMember: Boolean(q.perMember),
+        helpText: (q.helpText || '').trim(),
+        options: (q.options || []).map(o => String(o).trim()).filter(Boolean),
+      }));
 
     const payload = {
       title: form.title.trim(),
@@ -126,17 +177,14 @@ export const AdminEventsView = () => {
       location: form.location.trim() || t('events.locationUnspecified'),
       form_type: form.formType,
       form_config: {
-        require_age_breakdown: form.requireAge,
-        require_gender: form.requireGender,
-        require_dietary: form.requireDietary,
+        questions: cleanQuestions,
         poll_question: form.pollQuestion || form.title.trim(),
         poll_options: pollOptions,
-        dietary_options: ['Pure Vegetarian', 'Jain Special', 'Diabetic Special'],
       },
       // Naming a column added by migration 013 fails the whole write on a
       // database where it has not been applied, so an ordinary event is only
-      // burdened with it once somebody actually sets a closing date — or once
-      // the event already carries one and it is being changed.
+      // burdened with it once somebody sets a closing date — or once the event
+      // already carries one and it is being changed.
       ...(form.closesAt || editing?.submission_closes_at
         ? { submission_closes_at: fromLocalInput(form.closesAt) }
         : {}),
@@ -146,9 +194,9 @@ export const AdminEventsView = () => {
     try {
       const saved = editing ? await editEvent(editing.id, payload) : await createEvent(payload);
       if (saved) {
-        setShowForm(false);
-        setEditing(null);
+        closeForm();
         setForm(EMPTY_FORM);
+        setQuestions([]);
       }
     } finally {
       setSaving(false);
@@ -171,6 +219,8 @@ export const AdminEventsView = () => {
     iso ? new Date(iso).toLocaleDateString(i18n.language, {
       weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
     }) : null;
+
+  const responsesFor = (evt) => (rsvps || []).filter(r => r.event_id === evt.id).length;
 
   const Stat = ({ icon: Icon, label, value, tone }) => (
     <div className={`p-3 rounded-2xl border ${tone}`}>
@@ -214,6 +264,7 @@ export const AdminEventsView = () => {
       <div className="space-y-3">
         {rows.map(evt => {
           const isPoll = evt.form_type === 'opinion_poll_feedback';
+          const asked = questionsOf(evt).length;
           return (
             <article key={evt.id} className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-2">
@@ -227,6 +278,11 @@ export const AdminEventsView = () => {
                 }`}>
                   {isPoll ? <><Vote className="w-3.5 h-3.5" /> {t('events.typePoll')}</> : <><Users className="w-3.5 h-3.5" /> {t('events.typeDinner')}</>}
                 </span>
+                {asked > 0 && (
+                  <span className="text-[10px] font-semibold text-slate-400">
+                    {t('eventKit.optionCount', { count: asked })}
+                  </span>
+                )}
               </div>
 
               <h2 className="font-extrabold text-slate-900 dark:text-white text-lg mt-1.5">{evt.title}</h2>
@@ -242,13 +298,13 @@ export const AdminEventsView = () => {
                 )}
                 <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  {t('adminEvents.responses', { families: evt.total_rsvps || 0, people: evt.total_headcount || 0 })}
+                  {t('adminEvents.responses', { families: responsesFor(evt), people: evt.total_headcount || 0 })}
                 </span>
               </div>
 
               <div className="flex flex-wrap gap-2 mt-3.5">
-                <button onClick={() => setAnalyticsEvent(evt)} className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-violet-500/10 text-violet-600 hover:bg-violet-500/20 flex items-center gap-1.5 transition">
-                  <BarChart3 className="w-3.5 h-3.5" /> {t('events.analytics')}
+                <button onClick={() => setReportEvent(evt)} className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-violet-600 hover:bg-violet-700 text-white flex items-center gap-1.5 transition">
+                  <BarChart3 className="w-3.5 h-3.5" /> {t('adminEvents.openReport')}
                 </button>
                 <button onClick={() => openEdit(evt)} className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center gap-1.5 transition">
                   <Pencil className="w-3.5 h-3.5" /> {t('common.edit')}
@@ -295,7 +351,48 @@ export const AdminEventsView = () => {
         )}
       </div>
 
-      {/* -------------------------------------------- Builder ---- */}
+      {/* ---------------------------------------- template picker ---- */}
+      {picking && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-700 shrink-0">
+              <div>
+                <h2 className="font-extrabold text-slate-900 dark:text-white text-lg">{t('eventKit.pickHeading')}</h2>
+                <p className="text-xs text-slate-500 mt-0.5">{t('eventKit.pickIntro')}</p>
+              </div>
+              <button onClick={closeForm} className="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {EVENT_TEMPLATES.map(template => {
+                const Icon = TEMPLATE_ICONS[template.icon] || Sparkles;
+                return (
+                  <button
+                    key={template.id}
+                    type="button"
+                    onClick={() => chooseTemplate(template)}
+                    className="text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-violet-400 hover:bg-violet-50/50 dark:hover:bg-violet-950/20 transition group"
+                  >
+                    <span className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-600 flex items-center justify-center mb-2 group-hover:bg-violet-600 group-hover:text-white transition">
+                      <Icon className="w-4.5 h-4.5" />
+                    </span>
+                    <span className="block font-extrabold text-sm text-slate-900 dark:text-white">
+                      {t(`eventKit.templates.${template.id}.name`)}
+                    </span>
+                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                      {t(`eventKit.templates.${template.id}.hint`)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* -------------------------------------------- builder ---- */}
       {showForm && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
@@ -304,7 +401,7 @@ export const AdminEventsView = () => {
                 <Calendar className="w-5 h-5 text-violet-500" />
                 {editing ? t('adminEvents.editTitle') : t('adminEvents.newTitle')}
               </h2>
-              <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700">
+              <button onClick={closeForm} className="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -360,7 +457,7 @@ export const AdminEventsView = () => {
                 </div>
               </div>
 
-              {form.formType === 'opinion_poll_feedback' ? (
+              {form.formType === 'opinion_poll_feedback' && (
                 <div className="space-y-3 p-4 bg-indigo-50/50 dark:bg-indigo-950/30 rounded-2xl border border-indigo-100 dark:border-indigo-800">
                   <h3 className="font-extrabold text-xs text-indigo-700 dark:text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Vote className="w-4 h-4" /> {t('events.pollConfig')}
@@ -382,24 +479,17 @@ export const AdminEventsView = () => {
                     <p className="text-[10px] text-slate-400 mt-1">{t('adminEvents.pollOptionsHint')}</p>
                   </div>
                 </div>
-              ) : (
-                <div className="space-y-2 p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-700">
-                  <h3 className="font-extrabold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">{t('events.configureData')}</h3>
-                  {[
-                    ['requireAge', t('events.collectAge')],
-                    ['requireGender', t('events.collectGender')],
-                    ['requireDietary', t('events.collectDietary')],
-                  ].map(([key, label]) => (
-                    <label key={key} className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-                      <input
-                        type="checkbox" checked={form[key]} onChange={e => set(key)(e.target.checked)}
-                        className="rounded text-violet-600 focus:ring-violet-500"
-                      />
-                      {label}
-                    </label>
-                  ))}
-                </div>
               )}
+
+              <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <QuestionBuilder
+                  questions={questions}
+                  onChange={setQuestions}
+                  lockedReason={editing && responsesFor(editing) > 0
+                    ? t('eventKit.alreadyAnswered', { count: responsesFor(editing) })
+                    : null}
+                />
+              </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('events.descriptionLabel')} *</label>
@@ -411,7 +501,7 @@ export const AdminEventsView = () => {
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
-                <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                <button type="button" onClick={closeForm} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
                   {t('common.cancel')}
                 </button>
                 <button
@@ -425,8 +515,6 @@ export const AdminEventsView = () => {
           </div>
         </div>
       )}
-
-      <EventAnalyticsModal event={analyticsEvent} onClose={() => setAnalyticsEvent(null)} />
     </div>
   );
 };
