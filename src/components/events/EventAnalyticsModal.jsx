@@ -66,7 +66,7 @@ export const EventAnalyticsModal = ({ event, onClose }) => {
     if (isPoll) {
       const pollExport = eventRsvps.map(r => ({
         Event_Title: event.title,
-        Family_Household: householdName(r.family_id),
+        Family_Name: householdName(r.family_id),
         Voted_Option: r.response_data?.selected_poll_option || '—',
         Comments: r.response_data?.comments || '—',
         Voted_At: r.created_at,
@@ -83,9 +83,9 @@ export const EventAnalyticsModal = ({ event, onClose }) => {
 
       return {
         Event_Title: event.title,
-        Family_Household: householdName(r.family_id),
+        Family_Name: householdName(r.family_id),
         Headcount: r.attending_count,
-        Attending_Members: names || 'All Household Members',
+        Attending_Members: names || 'All Family Members',
         Dietary_Preference: r.response_data?.dietary_preference || 'Pure Vegetarian',
         Special_Requirements: r.response_data?.comments || '—',
         Submitted_At: r.created_at,

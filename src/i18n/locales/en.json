@@ -21,7 +21,7 @@
   },
   "login": {
     "title": "Member Sign In",
-    "subtitle": "Enter your registered email address to access your household portal",
+    "subtitle": "Enter your registered email address to access your family portal",
     "emailLabel": "Email Address",
     "emailPlaceholder": "e.g. name@example.com",
     "passwordLabel": "Password",
@@ -30,7 +30,7 @@
     "forgotPassword": "Forgot Password?",
     "submit": "Sign In to Community",
     "notRegistered": "Not registered yet?",
-    "registerCta": "Register Household Account",
+    "registerCta": "Register Family Account",
     "errorPasswordRequired": "Password is required",
     "errorFailed": "Sign in failed. Please try again."
   },
@@ -49,7 +49,7 @@
     "dashboard": "Dashboard",
     "reports": "Reports",
     "notifications": "Notifications",
-    "householdProfile": "Household Profile",
+    "householdProfile": "Family Profile",
     "userRoleAccess": "User Role & Access Control",
     "analyticsDashboard": "Analytics Dashboard",
     "reportsExcel": "Reports & Excel Export",
@@ -62,7 +62,7 @@
     "events": "Events",
     "awards": "Awards",
     "directory": "Directory",
-    "household": "Household"
+    "household": "Family"
   },
   "shell": {
     "signingIn": "Signing you in…",
@@ -72,7 +72,7 @@
   },
   "account": {
     "pendingTitle": "Awaiting committee approval",
-    "pendingBody": "Your registration has been received and is with the executive committee. You will be able to sign in as soon as a community admin approves your household.",
+    "pendingBody": "Your registration has been received and is with the executive committee. You will be able to sign in as soon as a community admin approves your family.",
     "rejectedTitle": "Registration not approved",
     "rejectedBody": "The executive committee did not approve this registration. If you believe this is a mistake, please contact the samaj secretariat.",
     "provisioningTitle": "Setting up your account",
@@ -198,7 +198,7 @@
   "fields": {
     "Full name": "Full name",
     "Surname": "Surname",
-    "Household identifier": "Household identifier",
+    "Family identifier": "Family identifier",
     "House / Flat number": "House / Flat number",
     "Street / Road / Locality": "Street / Road / Locality",
     "Village": "Village",
@@ -268,22 +268,22 @@
   },
   "register": {
     "brandTitle": "Community Registration",
-    "brandSubtitle": "Register your household — requires administrator approval",
-    "brandNote": "Already listed on your family's roster? Register with the same email address your household head recorded and you will join their household straight away, without waiting for approval.",
+    "brandSubtitle": "Register your family — requires administrator approval",
+    "brandNote": "Already listed on your family's roster? Register with the same email address your family head recorded and you will join their family straight away, without waiting for approval.",
     "steps": {
       "account": "Account",
-      "household": "Household",
+      "household": "Family",
       "address": "Address",
       "privacy": "Data Privacy",
       "review": "Review"
     },
     "submitted": {
       "title": "Registration Submitted!",
-      "body": "Your registration has been submitted successfully. New households are <1>reviewed by the executive committee</1> before activation. If your family head had already listed this email on their roster, you have joined their household straight away — just sign in.",
+      "body": "Your registration has been submitted successfully. New families are <1>reviewed by the executive committee</1> before activation. If your family head had already listed this email on their roster, you have joined their family straight away — just sign in.",
       "confirmNotice": "<1>One more step:</1> we have sent a confirmation link to <3>{{email}}</3>. Please confirm your address — you will not be able to sign in until you do.",
       "name": "Name",
       "surname": "Surname",
-      "household": "Household",
+      "household": "Family",
       "status": "Status",
       "pendingApproval": "Pending Approval",
       "returnToLogin": "Return to Login"
@@ -302,9 +302,9 @@
       "confirmPlaceholder": "Re-enter your password"
     },
     "household": {
-      "heading": "Surname & Household",
-      "identifier": "Household Identifier",
-      "identifierPlaceholder": "e.g. Rajesh Thakkar Household",
+      "heading": "Surname & Family",
+      "identifier": "Family Identifier",
+      "identifierPlaceholder": "e.g. Rajesh Thakkar Family",
       "surname": "Surname",
       "surnamePlaceholder": "e.g. Thakkar, Anadkat, Khimani…"
     },
@@ -342,7 +342,7 @@
       "email": "Email",
       "mobile": "Mobile",
       "surname": "Surname",
-      "householdName": "Household Name",
+      "householdName": "Family Name",
       "privacyConsent": "Privacy Consent",
       "agreed": "Agreed",
       "pendingConsent": "Pending Consent",
@@ -387,7 +387,7 @@
     "castVote": "Cast Vote",
     "submitRsvp": "Submit RSVP",
     "pollHeader": "Community Voting Poll",
-    "rsvpHeader": "Household Response Form",
+    "rsvpHeader": "Family Response Form",
     "feedback": "Additional Feedback (Optional)",
     "feedbackPlaceholder": "Share your suggestions…",
     "selectMembers": "Select Family Members Attending:",
@@ -417,7 +417,7 @@
   "awards": {
     "badge": "Community Recognition Ledger",
     "title": "Awards & Rewards History",
-    "subtitle": "Chronological record of community awards, achievements, and honors for your household.",
+    "subtitle": "Chronological record of community awards, achievements, and honors for your family.",
     "add": "Add Award",
     "allMembers": "All Members",
     "awardDate": "Award Date",
@@ -453,7 +453,7 @@
     "confirmReject": "Confirm Rejection",
     "village": "Village: ",
     "reviewTitle": "{{count}} joined without committee approval",
-    "reviewBody": "Their email was already on a household roster, so they were admitted automatically. They can see the directory now. Keep them, or revoke their access.",
+    "reviewBody": "Their email was already on a family roster, so they were admitted automatically. They can see the directory now. Keep them, or revoke their access.",
     "reviewKeep": "Keep",
     "reviewRevoke": "Revoke access"
   },
@@ -463,7 +463,7 @@
     "subtitle": "Real-time demographic statistics, age/gender distributions, and event headcounts.",
     "restricted": "Access Restricted",
     "restrictedBody": "Only administrators can access the Executive Analytics Dashboard.",
-    "totalHouseholds": "Total Households",
+    "totalHouseholds": "Total Families",
     "totalPopulation": "Total Population",
     "registeredFamilies": "Registered Families",
     "familyMembers": "Family Members",
@@ -471,7 +471,7 @@
     "registrationQueue": "Registration Queue",
     "confirmedRsvps": "Confirmed RSVPs",
     "eventAttendees": "Event Attendees",
-    "householdRoster": "Household Roster",
+    "householdRoster": "Family Roster",
     "maritalStatus": "Marital Status",
     "male": "Male",
     "female": "Female",
@@ -482,14 +482,14 @@
     "ageAdults": "Adults (26–50)",
     "ageSeniors": "Seniors (51+)",
     "genderSplit": "Gender Split",
-    "byTaluka": "Households by Taluka",
-    "byVillage": "Households by Village",
-    "householdsCounted": "Counted per household, not per member",
+    "byTaluka": "Families by Taluka",
+    "byVillage": "Families by Village",
+    "householdsCounted": "Counted per family, not per member",
     "occupationMix": "Occupation Mix",
     "educationLevels": "Education Levels",
     "bloodRegistry": "Blood Group Registry",
     "bloodRegistryHint": "Members recorded by blood group — useful when the samaj needs a donor urgently.",
-    "avgHousehold": "{{size}} members per household",
+    "avgHousehold": "{{size}} members per family",
     "celebrations30": "Celebrations",
     "next30Days": "Next 30 days",
     "digitalAdoption": "Digital Adoption",
@@ -560,7 +560,7 @@
     "specialisationPlaceholder": "e.g. M.Sc Analytical Chemistry, Gujarat University",
     "achievementsPlaceholder": "Academic, sports, or career achievements…",
     "delete": "Delete",
-    "headOnly": "Only the household head can edit this entry",
+    "headOnly": "Only the family head can edit this entry",
     "hasOwnLogin": "This member has their own login",
     "anniversary": "Wedding Anniversary",
     "anniversaryHint": "Shown to the samaj on your anniversary so members can send wishes.",
@@ -585,11 +585,11 @@
     "pollResultsSub": "Breakdown of member preferences, voting option tallies, and feedback comments.",
     "awardsLedger": "Academic & Community Awards Ledger",
     "awardsLedgerSub": "Complete record of merit scholars, sports champions, and honor awardees.",
-    "rosterExport": "Household Master Roster Export",
+    "rosterExport": "Family Master Roster Export",
     "rosterExportSub": "Includes all registered family members, ages, occupations, education, and mobile numbers.",
     "directoryExport": "Community Directory Export",
     "directoryExportSub": "Emergency hotlines, committee contact numbers, and official portal links.",
-    "colHousehold": "Household",
+    "colHousehold": "Family",
     "colName": "Name",
     "colRelation": "Relation",
     "colMobile": "Mobile",
@@ -627,7 +627,7 @@
     "confirmFirst": "Please confirm your email address first — check your inbox.",
     "emailExists": "An account with this email already exists. Try signing in instead.",
     "emailAlreadyRegistered": "This email address is already registered. Sign in instead — or if you never received the confirmation email, use \"Didn't get the confirmation email?\" on the sign-in screen.",
-    "noHousehold": "Your household has not been set up yet.",
+    "noHousehold": "Your family has not been set up yet.",
     "notImage": "Please choose an image file (JPG, PNG, WEBP or HEIC).",
     "imageTooBig": "That photograph is larger than 5 MB. Please choose a smaller one.",
     "roleUpdated": "Role updated.",
@@ -732,7 +732,7 @@
     "relationPlaceholder": "e.g. Father",
     "phone": "Mobile number",
     "priority": "Order",
-    "empty": "No emergency contact recorded for this household yet.",
+    "empty": "No emergency contact recorded for this family yet.",
     "emptyHead": "No emergency contacts yet. Add at least two so a call always reaches someone."
   },
   "idCard": {
@@ -848,8 +848,8 @@
     "steps": {
       "account": {
         "open": {
-          "title": "Tap Register Household Account",
-          "body": "On the sign-in screen, below the Sign In button, tap Register Household Account. One account is created for each household, by the head of the family."
+          "title": "Tap Register Family Account",
+          "body": "On the sign-in screen, below the Sign In button, tap Register Family Account. One account is created for each family, by the head of the family."
         },
         "fill": {
           "title": "Fill in your details",
@@ -861,13 +861,13 @@
         },
         "wait": {
           "title": "Wait for approval",
-          "body": "Confirm the email sent to you, then wait. An administrator approves each household. You can sign in once your household is approved."
+          "body": "Confirm the email sent to you, then wait. An administrator approves each family. You can sign in once your family is approved."
         }
       },
       "head": {
         "household": {
-          "title": "Open Household",
-          "body": "After signing in, open Household from the menu. This is where your family members are kept."
+          "title": "Open Family",
+          "body": "After signing in, open Family from the menu. This is where your family members are kept."
         },
         "addHead": {
           "title": "Add the head of the family first",
@@ -881,7 +881,7 @@
       "members": {
         "addMember": {
           "title": "Add each family member",
-          "body": "Tap Add Member again for every person in the household — spouse, children, parents."
+          "body": "Tap Add Member again for every person in the family — spouse, children, parents."
         },
         "relation": {
           "title": "Choose the relation",
@@ -899,7 +899,7 @@
         },
         "respond": {
           "title": "Send your response",
-          "body": "Tap the event, choose Attending or Not attending, and enter how many people from your household will come."
+          "body": "Tap the event, choose Attending or Not attending, and enter how many people from your family will come."
         },
         "done": {
           "title": "Response saved",
@@ -912,7 +912,7 @@
       "email": "Email",
       "password": "Password",
       "signInBtn": "Sign In",
-      "registerBtn": "Register Household",
+      "registerBtn": "Register Family",
       "newAccount": "Registration",
       "fullName": "Full name",
       "surname": "Surname",
@@ -922,7 +922,7 @@
       "submit": "Submit",
       "status": "Account status",
       "pendingTitle": "Awaiting approval",
-      "pendingBody": "An administrator will approve your household. You can sign in after that.",
+      "pendingBody": "An administrator will approve your family. You can sign in after that.",
       "menu": "Menu",
       "noMembers": "No members added yet",
       "addMember": "Add Member",
@@ -945,7 +945,7 @@
       "notAttending": "Not attending",
       "guests": "Total headcount",
       "rsvpSaved": "Response submitted",
-      "rsvpBody": "The organisers can now see your household's headcount."
+      "rsvpBody": "The organisers can now see your family's headcount."
     }
   },
   "resend": {
@@ -959,8 +959,8 @@
     "link": "Didn't get the confirmation email?"
   },
   "awardEntry": {
-    "declarationTitle": "Declaration by the head of the household",
-    "declarationBody": "I declare that {{student}} is a member of my household, that the document attached is a true and unaltered copy of the marksheet issued by the examination board named above, and that the marks entered here match that document exactly.\n\nI understand that the committee may verify these details with the school or the examination board. If any part of this entry is found to be false or altered, I accept that the entry will be cancelled, any award already given will be withdrawn, and that I am personally responsible for the consequences of that falsification.",
+    "declarationTitle": "Declaration by the head of the family",
+    "declarationBody": "I declare that {{student}} is a member of my family, that the document attached is a true and unaltered copy of the marksheet issued by the examination board named above, and that the marks entered here match that document exactly.\n\nI understand that the committee may verify these details with the school or the examination board. If any part of this entry is found to be false or altered, I accept that the entry will be cancelled, any award already given will be withdrawn, and that I am personally responsible for the consequences of that falsification.",
     "declarationAgree": "I have read the above and accept responsibility for it",
     "declaredBy": "Declared by",
     "declaredOn": "Declared on",

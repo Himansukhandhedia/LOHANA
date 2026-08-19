@@ -175,7 +175,7 @@ export const AdminReportsView = () => {
         {[
           { id: 'rsvps', label: 'Event RSVPs & Attendance', icon: Calendar },
           { id: 'polls', label: 'Polls & Voting Results', icon: Vote },
-          { id: 'families', label: 'Household Master Roster', icon: Users },
+          { id: 'families', label: 'Family Master Roster', icon: Users },
           { id: 'awards', label: 'Academic & Community Awards', icon: Award },
           { id: 'directory', label: 'Community Directory', icon: BookOpen },
         ].map(tab => (

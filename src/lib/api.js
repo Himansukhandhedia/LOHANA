@@ -176,19 +176,19 @@ export const updateProfile = (userId, fields) =>
 export const getFamily = (familyId) =>
   unwrap(
     supabase.from('families').select('*').eq('id', familyId).maybeSingle(),
-    'load your household'
+    'load your family'
   );
 
 export const updateFamily = (familyId, fields) =>
   unwrap(
     supabase.from('families').update(fields).eq('id', familyId).select().single(),
-    'update household details'
+    'update family details'
   );
 
 export const listFamilies = () =>
   unwrap(
     supabase.from('families').select('*').order('family_name'),
-    'load households'
+    'load families'
   );
 
 // ==========================================

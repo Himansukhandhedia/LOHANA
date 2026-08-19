@@ -139,7 +139,7 @@ export const AdminUserManagementView = () => {
                     )}
                   </div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">
-                    Email: <strong className="text-slate-700 dark:text-slate-200">{user.email}</strong> • Household: {user.family_name || 'Ankleshwar Household'}
+                    Email: <strong className="text-slate-700 dark:text-slate-200">{user.email}</strong> • Household: {user.family_name || 'Ankleshwar Family'}
                   </div>
                 </div>
 

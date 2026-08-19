@@ -139,7 +139,7 @@ export const RegisterView = ({ onRegister, onSwitchToLogin }) => {
     if (step === 1) {
       const surnameErr = validateRequired(formData.surname, fieldLabel('Surname'));
       if (surnameErr) newErrors.surname = surnameErr;
-      const famErr = validateRequired(formData.family_name, fieldLabel('Household identifier'));
+      const famErr = validateRequired(formData.family_name, fieldLabel('Family identifier'));
       if (famErr) newErrors.family_name = famErr;
     }
 

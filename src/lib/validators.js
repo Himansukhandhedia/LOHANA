@@ -489,7 +489,7 @@ export const validateRegistrationForm = (formData) => {
   const confirmErr = validateConfirmPassword(formData.password, formData.confirm_password);
   if (confirmErr) errors.confirm_password = confirmErr;
 
-  const familyNameErr = validateRequired(formData.family_name, 'Household identifier');
+  const familyNameErr = validateRequired(formData.family_name, fieldLabel('Family identifier'));
   if (familyNameErr) errors.family_name = familyNameErr;
 
   if (!formData.declaration_accepted) {

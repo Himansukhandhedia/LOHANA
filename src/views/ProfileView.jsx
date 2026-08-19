@@ -677,7 +677,7 @@ export const ProfileView = () => {
                     <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                       {editingMember?.user_id
                         ? 'This member has already set up their login and can sign in with the email above.'
-                        : 'They register on the login screen using the email address above and choose their own password — nobody else sets it for them. They join this household automatically, and can view community news, events and the directory, but only the household head can edit the family roster.'}
+                        : 'They register on the login screen using the email address above and choose their own password — nobody else sets it for them. They join this family automatically, and can view community news, events and the directory, but only the family head can edit the roster.'}
                     </span>
                   </span>
                 </label>
