@@ -692,7 +692,12 @@
     "volunteerSaved": "આભાર — તમારી સ્વયંસેવક વિગત સાચવાઈ.",
     "volunteerWithdrawn": "સ્વયંસેવક નોંધણી પાછી ખેંચી.",
     "schemaOutOfDate": "આ સુવિધા માટે ડેટાબેઝ અપડેટ જરૂરી છે જે હજી લાગુ કરાયું નથી. એડમિનિસ્ટ્રેટરને બાકી માઇગ્રેશન ચલાવવા જણાવો.",
-    "missingRequired": "જરૂરી વિગત ખાલી રહી ગઈ છે: {{detail}}"
+    "missingRequired": "જરૂરી વિગત ખાલી રહી ગઈ છે: {{detail}}",
+    "awardEntrySaved": "પ્રવેશ સાચવાયો.",
+    "awardEntryRemoved": "પ્રવેશ પાછો ખેંચાયો.",
+    "awardDeclared": "એવોર્ડ જાહેર થયો અને પ્રોફાઇલમાં ઉમેરાયો.",
+    "notImageOrPdf": "કૃપા કરીને છબી અથવા PDF ફાઇલ પસંદ કરો.",
+    "fileTooBig": "આ ફાઇલ ૧૦ MB કરતાં મોટી છે. કૃપા કરીને નાની પસંદ કરો."
   },
   "celebrations": {
     "todayHeading": "આજની ઉજવણી",
@@ -1024,6 +1029,20 @@
     "statusSubmitted": "મોકલાયેલ",
     "statusShortlisted": "પસંદગી યાદીમાં",
     "statusAwarded": "એવોર્ડ મળ્યો",
-    "statusDeclined": "પસંદ થયા નથી"
+    "statusDeclined": "પસંદ થયા નથી",
+    "belowMinimum": "આ પરિણામ આ એવોર્ડ માટેની ઓછામાં ઓછી {{value}}% ટકાવારીથી નીચે છે. તમે તો પણ પ્રવેશ કરી શકો છો, નિર્ણય સમિતિ લેશે."
+  },
+  "awardReview": {
+    "open": "પ્રવેશ",
+    "count": "{{count}} પ્રવેશ",
+    "all": "બધા",
+    "empty": "હજી કોઈ પ્રવેશ નથી.",
+    "export": "નિકાસ",
+    "viewMarksheet": "માર્કશીટ જુઓ",
+    "noMarksheet": "માર્કશીટ નથી",
+    "shortlist": "પસંદગી યાદીમાં",
+    "declare": "વિજેતા જાહેર કરો",
+    "decline": "પસંદ થયા નથી",
+    "onProfile": "પ્રોફાઇલમાં ઉમેરાયું"
   }
 }

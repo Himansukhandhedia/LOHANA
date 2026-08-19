@@ -3,13 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { optionLabel } from '../lib/validators';
 import { EventAnalyticsModal } from '../components/events/EventAnalyticsModal';
-import { Calendar, Clock, Users, Award, MapPin, CheckCircle, Plus, FileText, Upload, ChevronRight, X, Sparkles, PieChart, Vote, BarChart3, CheckSquare } from 'lucide-react';
+import { AwardEntryForm } from '../components/events/AwardEntryForm';
+import { AwardReviewModal } from '../components/events/AwardReviewModal';
+import { Calendar, Clock, Users, Award, Trophy, MapPin, CheckCircle, Plus, FileText, Upload, ChevronRight, X, Sparkles, PieChart, Vote, BarChart3, CheckSquare } from 'lucide-react';
 
 export const EventsView = () => {
   const { t } = useTranslation();
   const { events, rsvps, family, familyMembers, currentRole, submitRSVP, createEvent } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [analyticsEvent, setAnalyticsEvent] = useState(null);
+  // Award entries are not RSVPs: they carry a marksheet and a declaration, and
+  // live in their own table. They get their own form rather than a branch of
+  // the attendance one.
+  const [awardEntryEvent, setAwardEntryEvent] = useState(null);
+  const [awardReviewEvent, setAwardReviewEvent] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Structured RSVP Form state
@@ -54,6 +61,10 @@ export const EventsView = () => {
   const canManageEvents = ['super_admin', 'admin'].includes(currentRole);
 
   const openRSVPModal = (evt) => {
+    if (evt.form_type === 'student_awards') {
+      setAwardEntryEvent(evt);
+      return;
+    }
     setSelectedEvent(evt);
     const existing = rsvps.find(r => r.event_id === evt.id && r.family_id === family?.id);
     if (existing) {
@@ -370,6 +381,15 @@ export const EventsView = () => {
                         className="w-full sm:w-auto px-3.5 py-2 rounded-2xl font-bold text-xs bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-400 border border-violet-500/20 flex items-center justify-center gap-1.5 transition"
                       >
                         <BarChart3 className="w-3.5 h-3.5" /> {t('events.analytics')}
+                      </button>
+                    )}
+
+                    {canManageEvents && isAward && (
+                      <button
+                        onClick={() => setAwardReviewEvent(evt)}
+                        className="w-full sm:w-auto px-3.5 py-2 rounded-2xl font-bold text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center gap-1.5 transition"
+                      >
+                        <Trophy className="w-3.5 h-3.5" /> {t('awardReview.open')}
                       </button>
                     )}
                   </div>
@@ -734,6 +754,20 @@ export const EventsView = () => {
         event={analyticsEvent}
         onClose={() => setAnalyticsEvent(null)}
       />
+
+      {awardEntryEvent && (
+        <AwardEntryForm
+          event={awardEntryEvent}
+          onClose={() => setAwardEntryEvent(null)}
+        />
+      )}
+
+      {awardReviewEvent && (
+        <AwardReviewModal
+          event={awardReviewEvent}
+          onClose={() => setAwardReviewEvent(null)}
+        />
+      )}
 
     </div>
   );

@@ -692,7 +692,12 @@
     "volunteerSaved": "धन्यवाद — आपका स्वयंसेवक विवरण सहेजा गया।",
     "volunteerWithdrawn": "स्वयंसेवक पंजीकरण वापस लिया गया।",
     "schemaOutOfDate": "इस सुविधा हेतु डेटाबेस अपडेट आवश्यक है जो अभी लागू नहीं हुआ. प्रशासक से लंबित माइग्रेशन चलाने को कहें.",
-    "missingRequired": "आवश्यक विवरण खाली रह गया: {{detail}}"
+    "missingRequired": "आवश्यक विवरण खाली रह गया: {{detail}}",
+    "awardEntrySaved": "प्रविष्टि सहेजी गई.",
+    "awardEntryRemoved": "प्रविष्टि वापस ली गई.",
+    "awardDeclared": "पुरस्कार घोषित और प्रोफ़ाइल में जोड़ा गया.",
+    "notImageOrPdf": "कृपया छवि या PDF फ़ाइल चुनें.",
+    "fileTooBig": "यह फ़ाइल १० MB से बड़ी है. कृपया छोटी चुनें."
   },
   "celebrations": {
     "todayHeading": "आज का उत्सव",
@@ -1024,6 +1029,20 @@
     "statusSubmitted": "भेजी गई",
     "statusShortlisted": "चयन सूची में",
     "statusAwarded": "पुरस्कार मिला",
-    "statusDeclined": "चयनित नहीं"
+    "statusDeclined": "चयनित नहीं",
+    "belowMinimum": "यह परिणाम इस पुरस्कार की न्यूनतम {{value}}% से कम है. आप फिर भी प्रविष्टि कर सकते हैं, निर्णय समिति लेगी."
+  },
+  "awardReview": {
+    "open": "प्रविष्टियाँ",
+    "count": "{{count}} प्रविष्टियाँ",
+    "all": "सभी",
+    "empty": "अभी कोई प्रविष्टि नहीं.",
+    "export": "निर्यात",
+    "viewMarksheet": "मार्कशीट देखें",
+    "noMarksheet": "मार्कशीट नहीं",
+    "shortlist": "चयन सूची में",
+    "declare": "विजेता घोषित करें",
+    "decline": "चयनित नहीं",
+    "onProfile": "प्रोफ़ाइल में जोड़ा गया"
   }
 }

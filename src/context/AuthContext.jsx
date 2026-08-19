@@ -553,6 +553,27 @@ export const AuthProvider = ({ children }) => {
   // ------------------------------------------
   // EVENTS & RSVPS
   // ------------------------------------------
+  const submitAwardEntry = useCallback(
+    (entry) => mutate(() => api.createAwardSubmission(entry), i18n.t('messages.awardEntrySaved')),
+    [mutate]
+  );
+
+  const editAwardEntry = useCallback(
+    (id, patch) => mutate(() => api.updateAwardSubmission(id, patch), i18n.t('messages.awardEntrySaved')),
+    [mutate]
+  );
+
+  const withdrawAwardEntry = useCallback(
+    (id, path) => mutate(() => api.deleteAwardSubmission(id, path), i18n.t('messages.awardEntryRemoved')),
+    [mutate]
+  );
+
+  const declareWinner = useCallback(
+    (id, title, category, awardedBy, note) =>
+      mutate(() => api.declareAwardWinner(id, title, category, awardedBy, note), i18n.t('messages.awardDeclared')),
+    [mutate]
+  );
+
   const createEvent = useCallback(
     (eventData) => mutate(() => api.createEvent(eventData, currentUser?.id), i18n.t('messages.eventCreated')),
     [currentUser?.id, mutate]
@@ -745,6 +766,10 @@ export const AuthProvider = ({ children }) => {
       // Events
       events: data.events,
       createEvent,
+      submitAwardEntry,
+      editAwardEntry,
+      withdrawAwardEntry,
+      declareWinner,
       // RSVPs
       rsvps: data.rsvps,
       submitRSVP,
@@ -788,6 +813,7 @@ export const AuthProvider = ({ children }) => {
       notify, dismissToast, addFamilyMember, updateFamilyMember, deleteFamilyMember, addAward,
       deleteAward, approveRegistration, rejectRegistration, acknowledgeAutoApproval,
       createBroadcast, deleteBroadcast,
+      submitAwardEntry, editAwardEntry, withdrawAwardEntry, declareWinner,
       sendWish, addGalleryPhoto, removeGalleryPhoto, uploadGalleryImage,
       addEmergencyContact, editEmergencyContact, removeEmergencyContact, resolvePanicAlert,
       addCommitteePosition, editCommitteePosition, removeCommitteePosition, saveVolunteer, withdrawVolunteer,

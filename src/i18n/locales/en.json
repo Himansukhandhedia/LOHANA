@@ -692,7 +692,12 @@
     "volunteerSaved": "Thank you — your volunteer details are saved.",
     "volunteerWithdrawn": "Volunteer registration withdrawn.",
     "schemaOutOfDate": "This feature needs a database update that has not been applied yet. Ask the administrator to run the pending migration.",
-    "missingRequired": "A required field was left empty: {{detail}}"
+    "missingRequired": "A required field was left empty: {{detail}}",
+    "awardEntrySaved": "Entry saved.",
+    "awardEntryRemoved": "Entry withdrawn.",
+    "awardDeclared": "Award declared and added to the profile.",
+    "notImageOrPdf": "Please choose an image or a PDF file.",
+    "fileTooBig": "That file is larger than 10 MB. Please choose a smaller one."
   },
   "celebrations": {
     "todayHeading": "Celebrating today",
@@ -1024,6 +1029,20 @@
     "statusSubmitted": "Submitted",
     "statusShortlisted": "Shortlisted",
     "statusAwarded": "Awarded",
-    "statusDeclined": "Not selected"
+    "statusDeclined": "Not selected",
+    "belowMinimum": "This result is below the {{value}}% minimum for this award. You may still enter, and the committee will decide."
+  },
+  "awardReview": {
+    "open": "Entries",
+    "count": "{{count}} entries",
+    "all": "All",
+    "empty": "No entries yet.",
+    "export": "Export",
+    "viewMarksheet": "View marksheet",
+    "noMarksheet": "No marksheet",
+    "shortlist": "Shortlist",
+    "declare": "Declare winner",
+    "decline": "Not selected",
+    "onProfile": "Added to profile"
   }
 }

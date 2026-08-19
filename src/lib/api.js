@@ -798,6 +798,118 @@ export const createEvent = (event, createdBy) =>
     'create this event'
   );
 
+// ==========================================
+// AWARD SUBMISSIONS
+// ==========================================
+
+const AWARD_BUCKET = 'award-documents';
+
+/**
+ * Entries for one award, best result first.
+ *
+ * `percentage` is a generated column, so this ordering is the same one the
+ * export and the committee's shortlist use — they cannot disagree.
+ */
+export const listAwardSubmissions = (eventId) =>
+  unwrap(
+    supabase
+      .from('award_submissions')
+      .select('*')
+      .eq('event_id', eventId)
+      .order('percentage', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: true }),
+    'load award entries'
+  );
+
+/**
+ * Uploads a marksheet into the family's folder.
+ *
+ * The path prefix is not cosmetic: the storage policies key on it to decide
+ * who may read the document. Images are shrunk first — a photograph of a
+ * marksheet taken on a phone is several megabytes and needs to be legible,
+ * not full resolution. PDFs are left exactly as they are.
+ */
+export const uploadAwardDocument = async (file, familyId) => {
+  if (!familyId) throw new Error(i18n.t('messages.noHousehold'));
+
+  const isPdf = file.type === 'application/pdf';
+  if (!isPdf && !file.type?.startsWith('image/')) {
+    throw new Error(i18n.t('messages.notImageOrPdf'));
+  }
+
+  const compressed = isPdf ? null : await compressImage(file, 'gallery');
+  const payload = compressed?.blob ?? file;
+  if (payload.size > 10 * 1024 * 1024) throw new Error(i18n.t('messages.fileTooBig'));
+
+  const extension = isPdf
+    ? 'pdf'
+    : compressed?.extension
+      ?? (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  const path = `${familyId}/${crypto.randomUUID()}.${extension}`;
+  const contentType = isPdf ? 'application/pdf' : (compressed?.contentType ?? file.type);
+
+  const { error } = await supabase.storage
+    .from(AWARD_BUCKET)
+    .upload(path, payload, { cacheControl: '3600', upsert: false, contentType });
+  if (error) throw new Error(friendlyMessage(error, 'upload this document'));
+
+  return path;
+};
+
+/** Short-lived link to a marksheet. Never a public URL — it names a child. */
+export const signAwardDocument = async (path) => {
+  if (!path) return null;
+  const { data, error } = await supabase.storage
+    .from(AWARD_BUCKET)
+    .createSignedUrl(path, PHOTO_URL_TTL_SECONDS);
+  if (error) throw new Error(friendlyMessage(error, 'open this document'));
+  return data.signedUrl;
+};
+
+export const createAwardSubmission = async (entry) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  return unwrap(
+    supabase
+      .from('award_submissions')
+      .insert({ ...nullifyEmpty(entry), submitted_by: user?.id ?? null })
+      .select()
+      .single(),
+    'submit this entry'
+  );
+};
+
+export const updateAwardSubmission = (id, patch) =>
+  unwrap(
+    supabase.from('award_submissions').update(nullifyEmpty(patch)).eq('id', id).select().single(),
+    'update this entry'
+  );
+
+export const deleteAwardSubmission = async (id, documentPath) => {
+  // Row first: an orphaned document is harmless, a row pointing at a deleted
+  // one shows the committee a broken link at the moment they are judging.
+  await unwrap(supabase.from('award_submissions').delete().eq('id', id), 'withdraw this entry');
+  if (documentPath) {
+    await supabase.storage.from(AWARD_BUCKET).remove([documentPath]);
+  }
+};
+
+/**
+ * Server-side RPC: marks the entry awarded and writes the prize onto the
+ * child's profile in one transaction, so the two can never disagree.
+ */
+export const declareAwardWinner = (submissionId, title, category, awardedBy, note) =>
+  unwrap(
+    supabase.rpc('award_submission_winner', {
+      p_submission_id: submissionId,
+      p_title: title,
+      p_category: category,
+      p_awarded_by: awardedBy ?? null,
+      p_note: note ?? null,
+    }),
+    'declare this award'
+  );
+
 export const deleteEvent = (id) =>
   unwrap(
     supabase.from('events').delete().eq('id', id),
