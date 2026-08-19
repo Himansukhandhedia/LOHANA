@@ -4,7 +4,8 @@ import { validateEmail } from '../lib/validators';
 import { COMMUNITY_NAME, JALARAM_BAPA_IMAGE_URL } from '../lib/supabase';
 import { auth } from '../lib/api';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
-import { Eye, EyeOff, LogIn, UserPlus, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail, CheckSquare, Square } from 'lucide-react';
+import { UserGuide } from '../components/common/UserGuide';
+import { Eye, EyeOff, LogIn, UserPlus, Shield, AlertCircle, KeyRound, CheckCircle2, X, Mail, CheckSquare, Square, BookOpen } from 'lucide-react';
 
 export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const { t } = useTranslation();
@@ -21,6 +22,10 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
   const [resetError, setResetError] = useState(null);
   const [resetSuccess, setResetSuccess] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+
+  // The walkthrough has to be reachable before anyone has an account — that is
+  // exactly who needs it.
+  const [showGuide, setShowGuide] = useState(false);
 
   // Remember the email address only. A password belongs in the browser's
   // credential manager, never in localStorage where any script can read it.
@@ -264,6 +269,14 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
             >
               <UserPlus className="w-4 h-4" /> {t('login.registerCta')}
             </button>
+
+            <button
+              type="button"
+              onClick={() => setShowGuide(true)}
+              className="mt-4 w-full py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-bold flex items-center justify-center gap-2 transition"
+            >
+              <BookOpen className="w-4 h-4" /> {t('guide.open')}
+            </button>
           </div>
         </div>
 
@@ -272,6 +285,8 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           {t('footer.rights', { community: COMMUNITY_NAME })}
         </p>
       </div>
+
+      {showGuide && <UserGuide onClose={() => setShowGuide(false)} />}
 
       {/* FORGOT PASSWORD RESET MODAL */}
       {showForgotModal && (

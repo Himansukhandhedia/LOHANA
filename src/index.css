@@ -51,6 +51,12 @@
   }
   .animate-spin-slow { animation: spinSlow 12s linear infinite; }
 
+  /* Each guide step slides in, so a step change is noticed on a small screen */
+  @keyframes guideIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+  }
+
   /* Indeterminate progress bar shown while community data is refreshing */
   @keyframes loading {
     0%   { transform: translateX(-100%); }

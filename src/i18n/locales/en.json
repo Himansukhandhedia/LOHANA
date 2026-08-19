@@ -823,5 +823,123 @@
     "itSupport": "IT support",
     "photography": "Photography",
     "translation": "Translation"
+  },
+  "guide": {
+    "open": "How to use this app",
+    "title": "How to use this app",
+    "progress": "Step {{current}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "pause": "Pause",
+    "play": "Play",
+    "chapters": {
+      "account": "Create account",
+      "head": "Head of family",
+      "members": "Family members",
+      "event": "Event response"
+    },
+    "steps": {
+      "account": {
+        "open": {
+          "title": "Tap Register Household Account",
+          "body": "On the sign-in screen, below the Sign In button, tap Register Household Account. One account is created for each household, by the head of the family."
+        },
+        "fill": {
+          "title": "Fill in your details",
+          "body": "Enter the family head's full name, surname, mobile number and email address, and choose a password you will remember."
+        },
+        "declare": {
+          "title": "Accept the declaration",
+          "body": "Read the data declaration and tick I agree. Your details are shared only with approved members of the samaj. Then tap Submit."
+        },
+        "wait": {
+          "title": "Wait for approval",
+          "body": "Confirm the email sent to you, then wait. An administrator approves each household. You can sign in once your household is approved."
+        }
+      },
+      "head": {
+        "household": {
+          "title": "Open Household",
+          "body": "After signing in, open Household from the menu. This is where your family members are kept."
+        },
+        "addHead": {
+          "title": "Add the head of the family first",
+          "body": "Tap Add Member and set the relation to Self (Head). Always add the head of the family before anyone else."
+        },
+        "address": {
+          "title": "Enter your address",
+          "body": "Add the society name, village, taluka and PIN code. Village and taluka are chosen from the Bharuch district list — start typing to search."
+        }
+      },
+      "members": {
+        "addMember": {
+          "title": "Add each family member",
+          "body": "Tap Add Member again for every person in the household — spouse, children, parents."
+        },
+        "relation": {
+          "title": "Choose the relation",
+          "body": "Set the relation, date of birth and blood group. A photograph is optional. The blood group helps in an emergency."
+        },
+        "emergency": {
+          "title": "Add emergency contacts",
+          "body": "The head of the family can add emergency numbers. These appear when someone scans the QR code on a member ID card to help."
+        }
+      },
+      "event": {
+        "openEvents": {
+          "title": "Open Events",
+          "body": "Open Events from the menu to see community dinners, polls and award applications."
+        },
+        "respond": {
+          "title": "Send your response",
+          "body": "Tap the event, choose Attending or Not attending, and enter how many people from your household will come."
+        },
+        "done": {
+          "title": "Response saved",
+          "body": "You can change your response any time before the event. Organisers use the headcount to arrange food and seating."
+        }
+      }
+    },
+    "art": {
+      "signIn": "Member Sign In",
+      "email": "Email",
+      "password": "Password",
+      "signInBtn": "Sign In",
+      "registerBtn": "Register Household",
+      "newAccount": "Registration",
+      "fullName": "Full name",
+      "surname": "Surname",
+      "mobile": "Mobile number",
+      "declarationBlurb": "Your details are shared only with approved members of the samaj, and are never given to anyone outside it.",
+      "iAgree": "I agree to the declaration",
+      "submit": "Submit",
+      "status": "Account status",
+      "pendingTitle": "Awaiting approval",
+      "pendingBody": "An administrator will approve your household. You can sign in after that.",
+      "menu": "Menu",
+      "noMembers": "No members added yet",
+      "addMember": "Add Member",
+      "relation": "Relation",
+      "relationSelf": "Self (Head)",
+      "relationSpouse": "Spouse",
+      "householdAddress": "Residential address",
+      "society": "Society name",
+      "village": "Village",
+      "taluka": "Taluka",
+      "pin": "PIN code",
+      "newMember": "New member",
+      "dob": "Date of birth",
+      "blood": "Blood group",
+      "emergencyContacts": "Emergency contacts",
+      "addContact": "Add contact",
+      "eventName": "Diwali Community Dinner",
+      "eventWhen": "Sunday, 8 November, 7:00 pm",
+      "attending": "Attending",
+      "notAttending": "Not attending",
+      "guests": "Total headcount",
+      "rsvpSaved": "Response submitted",
+      "rsvpBody": "The organisers can now see your household's headcount."
+    }
   }
 }
