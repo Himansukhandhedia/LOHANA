@@ -1,0 +1,8 @@
+# Cloudflare Pages SPA fallback.
+#
+# The app resolves paths in the browser, so nothing on disk matches
+# /id/<token> — the address printed as a QR code on every member ID card.
+# Without this, Pages returns 404 and every scan fails.
+#
+# Vercel ignores this file; it uses the rewrite in vercel.json instead.
+/*    /index.html   200
