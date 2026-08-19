@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { HeartPulse, Phone, Droplets, Home, AlertTriangle, Loader2 } from 'lucide-react';
+import { PanicButton } from '../components/common/PanicButton';
 
 /**
  * Public emergency page reached by scanning the QR on a member's ID card.

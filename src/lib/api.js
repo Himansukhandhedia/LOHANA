@@ -9,6 +9,7 @@
  */
 import i18n from '../i18n';
 import { supabase } from './supabase';
+import { compressImage } from './imageCompression';
 
 const unwrap = async (query, action) => {
   const { data, error } = await query;
@@ -548,16 +549,43 @@ export const listGalleryPhotos = async () =>
     )
   );
 
-export const uploadGalleryPhoto = async (file) => {
+/**
+ * Shrinks a chosen photograph, then reports what should actually be uploaded.
+ *
+ * The size ceiling deliberately applies to the *compressed* payload, not the
+ * member's original: a 12 MB photo from a modern phone is a perfectly ordinary
+ * thing to pick, and it lands well under the limit once resized. Only when
+ * compression is impossible does the original get measured, which is the same
+ * rule that applied before compression existed.
+ */
+const preparePhotoUpload = async (file, preset) => {
   if (!file.type?.startsWith('image/')) throw new Error(i18n.t('messages.notImage'));
-  if (file.size > 5 * 1024 * 1024) throw new Error(i18n.t('messages.imageTooBig'));
 
-  const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const compressed = await compressImage(file, preset);
+  const payload = compressed?.blob ?? file;
+
+  if (payload.size > 5 * 1024 * 1024) throw new Error(i18n.t('messages.imageTooBig'));
+
+  const extension = compressed
+    ? compressed.extension
+    : (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  return {
+    payload,
+    extension,
+    // Explicit, because a resized Blob carries no filename for Supabase to
+    // infer the type from.
+    contentType: compressed?.contentType ?? file.type,
+  };
+};
+
+export const uploadGalleryPhoto = async (file) => {
+  const { payload, extension, contentType } = await preparePhotoUpload(file, 'gallery');
   const path = `${crypto.randomUUID()}.${extension}`;
 
   const { error } = await supabase.storage
     .from(GALLERY_BUCKET)
-    .upload(path, file, { cacheControl: '3600', upsert: false });
+    .upload(path, payload, { cacheControl: '3600', upsert: false, contentType });
   if (error) throw new Error(friendlyMessage(error, 'upload this photograph'));
 
   const { data, error: signError } = await supabase.storage
@@ -595,19 +623,13 @@ export const deleteGalleryPhoto = async (id, photoPath) => {
  */
 export const uploadMemberPhoto = async (file, familyId) => {
   if (!familyId) throw new Error(i18n.t('messages.noHousehold'));
-  if (!file.type?.startsWith('image/')) {
-    throw new Error(i18n.t('messages.notImage'));
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error(i18n.t('messages.imageTooBig'));
-  }
 
-  const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const { payload, extension, contentType } = await preparePhotoUpload(file, 'member');
   const path = `${familyId}/${crypto.randomUUID()}.${extension}`;
 
   const { error } = await supabase.storage
     .from(MEMBER_PHOTO_BUCKET)
-    .upload(path, file, { cacheControl: '3600', upsert: false });
+    .upload(path, payload, { cacheControl: '3600', upsert: false, contentType });
 
   if (error) throw new Error(friendlyMessage(error, 'upload this photograph'));
 
