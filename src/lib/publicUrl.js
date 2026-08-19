@@ -35,15 +35,15 @@ export const emergencyCardUrl = (token) => {
 
 /**
  * Where Supabase should send a member back to after they click a link in an
- * email. Returns undefined when there is no usable public address, which makes
- * Supabase fall back to the project's Site URL — the right outcome inside the
- * native apps, where the alternative would be mailing someone a link to
- * https://localhost.
+ * email — or undefined, which makes Supabase use the project's Site URL.
  *
- * Every auth email must point at ONE domain: Supabase rejects any redirect not
- * on its allow-list, and silently substitutes the Site URL instead.
+ * Deliberately NOT built from `publicAppUrl()`. That falls back to the browser
+ * origin, and an origin Supabase does not have on its redirect allow-list is
+ * refused, which can fail the whole sign-up rather than just the link. Sign-up
+ * must not break because someone opened a second domain.
+ *
+ * So this returns a URL only when VITE_PUBLIC_APP_URL names one explicitly.
+ * Unset means "let Supabase decide", which is the behaviour that was working
+ * before this function existed.
  */
-export const authRedirectUrl = (path = '') => {
-  const base = publicAppUrl();
-  return base ? `${base}${path}` : undefined;
-};
+export const authRedirectUrl = (path = '') => (configured ? `${configured}${path}` : undefined);
