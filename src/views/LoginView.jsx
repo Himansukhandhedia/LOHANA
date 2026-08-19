@@ -290,10 +290,23 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           </div>
         </div>
 
-        {/* Footer */}
-        <p className="text-center text-[11px] text-slate-600 mt-6">
-          {t('footer.rights', { community: COMMUNITY_NAME })}
-        </p>
+        {/* Footer. The privacy policy is linked from the first screen because
+            both app stores require it to be reachable without signing in — and
+            because somebody deciding whether to register should be able to read
+            it before they hand over their family's details. */}
+        <div className="text-center mt-6 space-y-1">
+          <p className="text-[11px] text-slate-600">
+            {t('footer.rights', { community: COMMUNITY_NAME })}
+          </p>
+          <a
+            href="/privacy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-slate-500 hover:text-indigo-400 underline underline-offset-2 transition"
+          >
+            {t('footer.privacy')}
+          </a>
+        </div>
       </div>
 
       {showGuide && <UserGuide onClose={() => setShowGuide(false)} />}

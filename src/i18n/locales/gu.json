@@ -23,7 +23,8 @@
     "jalaramBapa": "પૂજ્ય સંત જલારામ બાપા"
   },
   "footer": {
-    "rights": "© 2026 {{community}}. સર્વ હક્ક સ્વાધીન."
+    "rights": "© 2026 {{community}}. સર્વ હક્ક સ્વાધીન.",
+    "privacy": "ગોપનીયતા નીતિ"
   },
   "login": {
     "title": "સભ્ય લોગિન",

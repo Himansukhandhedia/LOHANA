@@ -1,145 +1,226 @@
-# Publishing the Android and iOS apps
+# Android and iOS — what is done, and what you have to do
 
-The app is already a Capacitor project — `android/` and `ios/` exist and the
-web build runs inside them unchanged. What follows is everything still needed
-to put it in the Play Store and the App Store, in the order it has to happen.
-
-Nothing here needs new code. It is accounts, keys, artwork and one setting.
+The app is a Capacitor project: `android/` and `ios/` already exist and run the
+same web build, so there is no separate mobile codebase to keep in step.
 
 ---
 
-## 1. The one setting that must be right first
+## Already done — nothing for you here
+
+- **App icon and splash screen**, generated for every Android density, every
+  iOS size and the web app — 156 files. Source artwork is in `resources/`.
+- **The artwork itself was broken and is now fixed.** `jalaram_bapa.png` was a
+  screenshot of a transparent image with the editor's grey checkerboard baked
+  into the pixels — 93% of the file was checkerboard. It has been removed, the
+  figure cropped, and the clean version now serves both the app header and the
+  icon.
+- **Android adaptive icon** as two layers, sized inside the circular mask so
+  the turban is never clipped.
+- **Privacy policy** at `public/privacy.html` — the Play Store will not accept
+  a listing without one, and this app collects names, photographs and phone
+  numbers. Read it and correct anything that is wrong before you submit it.
+- **Build scripts** — `npm run mobile:sync`, `mobile:android`, `mobile:ios`,
+  `mobile:assets`.
+
+---
+
+## Step 0 — install Android Studio
+
+This machine has the Android SDK and **JDK 17**. Capacitor 8 compiles against
+**Java 21**, so a build here stops with:
+
+```
+error: invalid source release: 21
+```
+
+I confirmed this by running the build — everything else worked, 47 Gradle tasks
+executed, and it failed only on the Java version.
+
+Install **Android Studio** (<https://developer.android.com/studio>). It bundles
+its own Java 21 and uses it automatically, so nothing else needs configuring.
+`android/local.properties` already points Gradle at your existing SDK.
+
+If you would rather not install Android Studio, a standalone **JDK 21** works
+too — set `org.gradle.java.home` in `android/gradle.properties` to point at it.
+But you will want Android Studio anyway for generating the signed bundle.
+
+---
+
+## Step 1 — one setting, before anything else
 
 Inside the packaged apps the page is served from `https://localhost`, so
-`window.location.origin` is *not* the community's web address. Anything built
-from the origin — the ID card QR code, e-mail confirmation links — would point
-at nothing.
+`window.location.origin` is **not** the community's web address. Every ID card
+QR code would point at nothing.
 
-Set this before building for mobile, in `.env`:
+In `.env`:
 
 ```
 VITE_PUBLIC_APP_URL=https://lohana.expertadvice.co.in
 ```
 
-`src/lib/publicUrl.js` reads it and refuses to fall back to a loopback address,
-so if this is missing the QR code is left blank rather than printed wrong. A
-blank card is a bug somebody reports; a wrong card is one nobody notices.
-
 The same variable belongs in the Vercel project settings for the website.
 
----
+`src/lib/publicUrl.js` refuses to fall back to a loopback address, so if this
+is missing the QR is left blank rather than printed wrong — a blank card gets
+reported, a wrong one does not.
 
-## 2. Icon and splash screen
-
-Capacitor's default icon is still in place. Generate the real ones from the
-Jalaram Bapa artwork:
-
-```
-mkdir resources
-# icon.png    — 1024×1024, no transparency, no rounded corners (the stores round it)
-# splash.png  — 2732×2732, artwork centred inside the middle 1200×1200
-npm run mobile:assets
-```
-
-`public/images/jalaram_bapa.png` is 191 KB and large enough to start from, but
-it should be re-exported square at 1024×1024 rather than scaled up.
-
-The generator writes every Android density and every iOS size, and updates
-`android/app/src/main/res` and `ios/App/App/Assets.xcassets` in place.
+**Check it worked:** build, install, open a member's ID card, scan the QR with
+another phone. It must open the community site.
 
 ---
 
-## 3. Build and open
+## Step 2 — Android
 
-```
-npm run mobile:sync        # web build + copy into both native projects
-npm run mobile:android     # …then open Android Studio
-npm run mobile:ios         # …then open Xcode (macOS only)
-```
+### 2a. Google Play Console account
 
-`mobile:sync` runs the full web build first, so it always ships the current
-code. There is no separate mobile bundle to keep in step.
+- **US $25, paid once**, at <https://play.google.com/console>
+- Choose **personal** or **organisation** when you sign up. An organisation
+  account needs a **D-U-N-S number** for the samaj — free, but takes up to two
+  weeks to obtain. A personal account under one committee member's name needs
+  only their ID and is far quicker.
+- Identity verification takes a few days. **Start this first** — it is the
+  longest pole and everything else can be done while it runs.
 
----
+### 2b. Signing key
 
-## 4. Android release
-
-**Version.** `android/app/build.gradle` — `versionCode` must increase by 1 for
-every upload; `versionName` is what people see.
-
-```gradle
-versionCode 2
-versionName "1.1"
-```
-
-**Signing key.** Generate once and keep it safe — losing it means the app can
-never be updated, only republished under a new listing.
+Generate once, then guard it. If it is lost the app can never be updated —
+only republished as a new listing, and every member would have to reinstall.
 
 ```
 keytool -genkey -v -keystore lohana-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias lohana
 ```
 
-Keep `lohana-release.jks` and its passwords out of the repository. Put them in
-`android/keystore.properties` (already ignored by git if you add it to
-`.gitignore`) and reference it from `build.gradle`.
+Keep `lohana-release.jks` and its two passwords somewhere safe and shared with
+more than one committee member. **Never commit it.**
 
-**Build the bundle.** In Android Studio: *Build → Generate Signed Bundle / APK
-→ Android App Bundle*. The Play Store takes `.aab`, not `.apk`.
+Also switch on **Play App Signing** when you upload — Google then keeps a copy,
+which is your insurance against losing it.
 
-**Play Console.** A one-off US$25 registration. The listing needs:
+### 2c. Version numbers
 
-- App name, short description (80 chars), full description
-- 512×512 icon, 1024×500 feature graphic
-- At least two phone screenshots
-- A privacy policy at a public URL — required even for a closed community app,
-  because the app collects names, photographs and phone numbers
-- Data safety form: declare personal information, photos, and that data is not
-  shared with third parties
-- Content rating questionnaire
+`android/app/build.gradle`. `versionCode` must increase by one for every
+upload; `versionName` is what members see.
 
-Because membership is closed, submit it as a **private/unlisted** app, or add
-the committee as testers on a closed track first.
+```gradle
+versionCode 1
+versionName "1.0"
+```
+
+### 2d. Build the bundle
+
+```
+npm run mobile:android
+```
+
+That builds the web app, syncs it into the Android project and opens Android
+Studio. Then **Build → Generate Signed Bundle / APK → Android App Bundle**.
+The Play Store takes `.aab`, not `.apk`.
+
+### 2e. The listing
+
+Prepare these before you start filling the form:
+
+| What | Size / limit |
+| --- | --- |
+| App name | 30 characters |
+| Short description | 80 characters |
+| Full description | 4000 characters |
+| App icon | 512×512 PNG |
+| Feature graphic | 1024×500 PNG |
+| Phone screenshots | at least 2, up to 8 |
+| Privacy policy | the public URL of `privacy.html` |
+
+Screenshots: take them on a real phone. Home page, an event with the reply
+form open, the directory, and a report reads well.
+
+You will also complete two questionnaires: **Data safety** (declare name,
+e-mail, phone, photos and address; say the data is not shared with third
+parties and not used for advertising) and **Content rating**.
+
+### 2f. Because membership is closed
+
+Do **not** publish openly. Either:
+
+- **Closed testing** — add the committee's e-mail addresses as testers first,
+  then widen to the whole samaj; or
+- **Unlisted** — anyone with the link can install, but it never appears in
+  search.
+
+Either way, the app itself shows nothing until an administrator approves the
+login, so an accidental install exposes no data.
 
 ---
 
-## 5. iOS release
+## Step 3 — iOS
 
-Requires a Mac with Xcode, and an Apple Developer Program membership
-(US$99/year).
+**This is the one you cannot do on this machine.** Building and submitting an
+iOS app requires macOS and Xcode; there is no Windows path. Your options:
 
-- Bundle identifier `org.lohanacommunity.app` — already set in
-  `capacitor.config.json`, must match the App ID in the developer portal
+| Option | Cost | Notes |
+| --- | --- | --- |
+| Borrow or buy a Mac | Mac mini from about ₹60,000 | Simplest if anyone in the samaj has one |
+| Rented cloud Mac | about ₹2,500/month | MacinCloud and similar; enough for a build day |
+| Cloud CI (Codemagic) | free tier covers small projects | Builds and uploads without you touching a Mac |
+
+Plus the **Apple Developer Program — US $99 every year**, not once. An
+organisation membership also needs a D-U-N-S number for the samaj.
+
+Once you have a Mac:
+
+- Bundle identifier `org.lohanacommunity.app` is already set and must match the
+  App ID in the developer portal
 - Signing team and provisioning profile in Xcode → *Signing & Capabilities*
-- Version and build number in the target's *General* tab
-- *Product → Archive*, then *Distribute App → App Store Connect*
+- *Product → Archive* → *Distribute App → App Store Connect*
+- **Give the reviewer a working login in the review notes.** The app shows
+  nothing until an administrator approves the account, and a reviewer who
+  cannot get in will reject it. Create one approved test family for this.
 
-App Store Connect wants the same descriptions and screenshots, plus a demo
-account for the reviewer — the app shows nothing until a login is approved,
-and a reviewer who cannot get in will reject it. Create one approved test
-family and give those credentials in the review notes.
+### Worth considering first
+
+An iPhone can already install this app from Safari — *Share → Add to Home
+Screen*. It gets the icon, opens without browser chrome, and runs the same
+code. For 250 families, that may be enough, and it costs nothing and needs no
+Mac. The only thing it cannot do is push notifications.
+
+I would ship Android first and see whether anyone actually asks for the App
+Store version.
 
 ---
 
-## 6. Push notifications (not yet live)
+## Step 4 — push notifications (optional, later)
 
 `src/lib/pushNotifications.js` is wired and deliberately inert: it registers a
-device token when the platform provides one and does nothing otherwise. To
-switch it on:
+device token when the platform offers one and does nothing otherwise. To switch
+it on:
 
-- **Android** — create a Firebase project, add an Android app with the same
-  package name, download `google-services.json` into `android/app/`
+- **Android** — a Firebase project, an Android app registered with the same
+  package name, and `google-services.json` placed in `android/app/`
 - **iOS** — an APNs authentication key (.p8) from the developer portal, and
-  Push Notifications enabled under *Signing & Capabilities*
+  Push Notifications enabled in *Signing & Capabilities*
 
-Until both exist the apps work normally; members simply see notices when they
-open the app rather than being alerted.
+Until then the apps work normally; members see notices when they open the app
+rather than being alerted.
 
 ---
 
-## 7. What to check before each release
+## Before every release
 
-- `npm run build` is clean and `npx oxlint` reports no errors
-- `VITE_PUBLIC_APP_URL` is set — scan an ID card QR from a device to confirm
-- Sign in, reply to an event, and open a report on a real phone
-- All three languages render — Gujarati is the one that reveals layout breaks
+- `npm run build` clean, `npx oxlint` reports no errors
+- `VITE_PUBLIC_APP_URL` set — scan an ID card QR on a device to confirm
+- Sign in, reply to an event and open a report on a real phone
+- Check all three languages — Gujarati is what reveals layout breaks
 - `versionCode` / build number increased
+
+---
+
+## Realistic order and cost
+
+| | Cost | Time |
+| --- | --- | --- |
+| 1. Play Console account and ID check | US $25 once | start now, a few days |
+| 2. Keystore, listing text, screenshots | — | an evening |
+| 3. Build, upload, closed testing | — | a day |
+| 4. Apple Developer, if you decide to | US $99/year | 1–2 weeks with D-U-N-S |
+| 5. A Mac or cloud Mac, if you decide to | ₹0–60,000 | — |
+
+Android alone: **US $25 and about two days of your time.**

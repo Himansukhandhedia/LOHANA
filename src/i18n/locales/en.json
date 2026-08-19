@@ -23,7 +23,8 @@
     "jalaramBapa": "Pujya Sant Jalaram Bapa"
   },
   "footer": {
-    "rights": "© 2026 {{community}}. All rights reserved."
+    "rights": "© 2026 {{community}}. All rights reserved.",
+    "privacy": "Privacy policy"
   },
   "login": {
     "title": "Member Sign In",

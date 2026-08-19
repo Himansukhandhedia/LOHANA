@@ -38,3 +38,9 @@ ios/App/build
 
 # Vercel project link (added by `vercel link`)
 .vercel
+
+# Android signing — losing this keystore means the app can never be updated,
+# and committing it means anyone with the repository can publish as us.
+*.jks
+*.keystore
+android/keystore.properties
