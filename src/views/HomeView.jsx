@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { CelebrationsCard } from '../components/common/CelebrationsCard';
 import { PanicAlertBanner } from '../components/common/PanicAlertBanner';
+import { InstallPrompt } from '../components/common/InstallPrompt';
 import { NewsRibbon } from '../components/common/NewsRibbon';
 import { PhotoGallery } from '../components/common/PhotoGallery';
 import { BroadcastCard } from '../components/common/BroadcastCard';
@@ -99,6 +100,9 @@ export const HomeView = () => {
 
       {/* Above everything, including the page heading: somebody needs help. */}
       <PanicAlertBanner />
+
+      {/* Renders only in a phone browser, and only until dismissed. */}
+      <InstallPrompt />
 
       {/* ---------------------------------------------- Welcome ---- */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-950 p-5 sm:p-6 text-white shadow-xl">

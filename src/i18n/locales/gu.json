@@ -24,7 +24,8 @@
   },
   "footer": {
     "rights": "© 2026 {{community}}. સર્વ હક્ક સ્વાધીન.",
-    "privacy": "ગોપનીયતા નીતિ"
+    "privacy": "ગોપનીયતા નીતિ",
+    "getApp": "એપ મેળવો"
   },
   "login": {
     "title": "સભ્ય લોગિન",
@@ -1406,5 +1407,16 @@
     "village": "ગામ",
     "phone": "ફોન",
     "unknown": "નોંધ નથી"
+  },
+  "update": {
+    "available": "આવૃત્તિ {{version}} તૈયાર છે",
+    "youHave": "તમારી પાસે {{version}} છે",
+    "download": "અપડેટ કરો"
+  },
+  "install": {
+    "promptTitle": "સમાજની એપ તમારા ફોનમાં રાખો",
+    "promptAndroid": "એક વાર ડાઉનલોડ કરો — સીધું ફીડ ખૂલશે.",
+    "promptIos": "સફારીમાંથી હોમ સ્ક્રીન પર ઉમેરો.",
+    "promptCta": "કેવી રીતે"
   }
 }

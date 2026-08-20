@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Install the app — Raghuvanshi Lohana Samaj, Ankleshwar</title>
+<meta name="theme-color" content="#0f172a" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+<!-- Shared by WhatsApp more than it is opened from the site, so the preview
+     card matters as much as the page. -->
+<meta property="og:title" content="Raghuvanshi Lohana Samaj — install the app" />
+<meta property="og:description" content="Install the samaj app on your phone. For members only." />
+<meta property="og:image" content="/icons/icon-512.webp" />
+<meta property="og:type" content="website" />
+
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --line: #334155;
+    --ink: #e2e8f0; --dim: #94a3b8; --brand: #6366f1; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1.5rem 1rem 4rem;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  .wrap { max-width: 30rem; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  header img { width: 92px; height: 92px; border-radius: 22px; }
+  h1 { font-size: 1.35rem; line-height: 1.3; margin: .85rem 0 .2rem; }
+  .sub { color: var(--dim); font-size: .85rem; margin: 0; }
+
+  .langs { display: flex; gap: .4rem; justify-content: center; margin-bottom: 1.5rem; }
+  .langs button {
+    background: transparent; color: var(--dim); border: 1px solid var(--line);
+    border-radius: .7rem; padding: .35rem .7rem; font: inherit; font-size: .75rem;
+    font-weight: 700; cursor: pointer;
+  }
+  .langs button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 1.1rem; padding: 1.15rem; margin-bottom: 1rem;
+  }
+  .card h2 { font-size: .95rem; margin: 0 0 .5rem; display: flex; align-items: center; gap: .5rem; }
+  .card p { margin: 0 0 .75rem; font-size: .85rem; color: var(--dim); }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    background: var(--brand); color: #fff; text-decoration: none;
+    border-radius: .8rem; padding: .9rem 1rem; font-weight: 800; font-size: .9rem;
+  }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+
+  ol { margin: 0; padding-left: 1.15rem; font-size: .85rem; color: var(--ink); }
+  ol li { margin: .45rem 0; }
+  .note {
+    font-size: .78rem; color: var(--dim); background: rgba(245,158,11,.08);
+    border: 1px solid rgba(245,158,11,.3); border-radius: .7rem;
+    padding: .65rem .8rem; margin-top: .8rem;
+  }
+  .meta { font-size: .72rem; color: var(--dim); text-align: center; margin-top: .6rem; word-break: break-all; }
+  .meta code { font-size: .68rem; }
+  footer { text-align: center; margin-top: 2rem; font-size: .75rem; color: var(--dim); }
+  footer a { color: var(--dim); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img src="/icons/icon-192.webp" alt="" />
+    <h1 data-t="title">Install the samaj app</h1>
+    <p class="sub" data-t="subtitle">Raghuvanshi Lohana Samaj, Ankleshwar — for members only</p>
+  </header>
+
+  <div class="langs" role="group">
+    <button type="button" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" data-lang="gu" aria-pressed="false">ગુજરાતી</button>
+    <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+  </div>
+
+  <!-- ===================== Android ===================== -->
+  <section class="card" id="android">
+    <h2>📱 <span data-t="androidTitle">Android phone</span></h2>
+    <p data-t="androidIntro">Download the app file and open it. Your phone will ask once for permission to install it.</p>
+
+    <a class="btn" id="apk-link" href="#" download>
+      ⬇ <span data-t="download">Download the app</span>
+    </a>
+
+    <div class="meta" id="apk-meta" hidden>
+      <span id="apk-version"></span> · <span id="apk-size"></span> · <span id="apk-date"></span>
+    </div>
+
+    <div class="note">
+      <strong data-t="unknownTitle">If your phone warns you</strong><br />
+      <span data-t="unknownBody">Android warns about any app not from the Play Store. Tap “Settings”, allow this browser to install apps, then tap the downloaded file again. This app is not on the Play Store because it is only for our samaj.</span>
+    </div>
+  </section>
+
+  <!-- ===================== iPhone ===================== -->
+  <section class="card" id="iphone">
+    <h2>🍎 <span data-t="iosTitle">iPhone or iPad</span></h2>
+    <p data-t="iosIntro">Apple does not allow apps to be installed outside the App Store, so on iPhone the samaj app is added straight from Safari. It works exactly the same and gets its own icon.</p>
+
+    <ol>
+      <li data-t="iosStep1">Open <strong>lohana.expertadvice.co.in</strong> in <strong>Safari</strong> (not Chrome).</li>
+      <li data-t="iosStep2">Tap the <strong>Share</strong> button at the bottom — the square with an arrow.</li>
+      <li data-t="iosStep3">Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+      <li data-t="iosStep4">Tap <strong>Add</strong>. The icon appears with your other apps.</li>
+    </ol>
+
+    <a class="btn ghost" href="/" style="margin-top:.9rem">
+      <span data-t="openSite">Open the site in Safari</span> →
+    </a>
+  </section>
+
+  <!-- ===================== Everyone ===================== -->
+  <section class="card">
+    <h2>🔒 <span data-t="loginTitle">You still need an approved login</span></h2>
+    <p data-t="loginBody" style="margin:0">Installing the app shows nothing on its own. Register inside it, and a committee member will approve you. Nothing about any family is visible until then.</p>
+  </section>
+
+  <footer>
+    <a href="/privacy.html" data-t="privacy">Privacy policy</a>
+    <div style="margin-top:.4rem" id="sha" hidden>
+      <code></code>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var T = {
+    en: {
+      title: 'Install the samaj app',
+      subtitle: 'Raghuvanshi Lohana Samaj, Ankleshwar — for members only',
+      androidTitle: 'Android phone',
+      androidIntro: 'Download the app file and open it. Your phone will ask once for permission to install it.',
+      download: 'Download the app',
+      unknownTitle: 'If your phone warns you',
+      unknownBody: 'Android warns about any app not from the Play Store. Tap “Settings”, allow this browser to install apps, then tap the downloaded file again. This app is not on the Play Store because it is only for our samaj.',
+      iosTitle: 'iPhone or iPad',
+      iosIntro: 'Apple does not allow apps to be installed outside the App Store, so on iPhone the samaj app is added straight from Safari. It works exactly the same and gets its own icon.',
+      iosStep1: 'Open <strong>lohana.expertadvice.co.in</strong> in <strong>Safari</strong> (not Chrome).',
+      iosStep2: 'Tap the <strong>Share</strong> button at the bottom — the square with an arrow.',
+      iosStep3: 'Scroll down and tap <strong>Add to Home Screen</strong>.',
+      iosStep4: 'Tap <strong>Add</strong>. The icon appears with your other apps.',
+      openSite: 'Open the site in Safari',
+      loginTitle: 'You still need an approved login',
+      loginBody: 'Installing the app shows nothing on its own. Register inside it, and a committee member will approve you. Nothing about any family is visible until then.',
+      privacy: 'Privacy policy',
+      soon: 'The app file is being prepared. Please use the website for now.'
+    },
+    gu: {
+      title: 'સમાજની એપ ઇન્સ્ટોલ કરો',
+      subtitle: 'રઘુવંશી લોહાણા સમાજ, અંકલેશ્વર — ફક્ત સભ્યો માટે',
+      androidTitle: 'એન્ડ્રોઇડ ફોન',
+      androidIntro: 'એપ ફાઇલ ડાઉનલોડ કરીને ખોલો. ફોન એક વાર ઇન્સ્ટોલ કરવાની પરવાનગી માંગશે.',
+      download: 'એપ ડાઉનલોડ કરો',
+      unknownTitle: 'ફોન ચેતવણી આપે તો',
+      unknownBody: 'પ્લે સ્ટોર બહારની દરેક એપ માટે એન્ડ્રોઇડ ચેતવણી આપે છે. “Settings” દબાવો, આ બ્રાઉઝરને એપ ઇન્સ્ટોલ કરવાની પરવાનગી આપો, પછી ડાઉનલોડ કરેલી ફાઇલ ફરી દબાવો. આ એપ પ્લે સ્ટોર પર નથી કારણ કે તે ફક્ત આપણા સમાજ માટે છે.',
+      iosTitle: 'આઇફોન કે આઇપેડ',
+      iosIntro: 'એપલ એપ સ્ટોર બહારથી એપ ઇન્સ્ટોલ કરવા દેતું નથી, તેથી આઇફોનમાં સમાજની એપ સીધી સફારીમાંથી ઉમેરાય છે. કામ એકદમ સરખું જ થાય છે અને પોતાનું આઇકન પણ મળે છે.',
+      iosStep1: '<strong>Safari</strong> માં <strong>lohana.expertadvice.co.in</strong> ખોલો (Chrome માં નહીં).',
+      iosStep2: 'નીચે <strong>Share</strong> બટન દબાવો — તીરવાળો ચોરસ.',
+      iosStep3: 'નીચે સ્ક્રોલ કરીને <strong>Add to Home Screen</strong> દબાવો.',
+      iosStep4: '<strong>Add</strong> દબાવો. આઇકન બીજી એપ સાથે દેખાશે.',
+      openSite: 'સફારીમાં સાઇટ ખોલો',
+      loginTitle: 'મંજૂર થયેલું લોગિન જરૂરી છે',
+      loginBody: 'ફક્ત એપ ઇન્સ્ટોલ કરવાથી કંઈ દેખાતું નથી. એપમાં નોંધણી કરો, સમિતિનો સભ્ય મંજૂરી આપશે. ત્યાં સુધી કોઈ કુટુંબની માહિતી દેખાતી નથી.',
+      privacy: 'ગોપનીયતા નીતિ',
+      soon: 'એપ ફાઇલ તૈયાર થઈ રહી છે. હાલ વેબસાઇટ વાપરો.'
+    },
+    hi: {
+      title: 'समाज की ऐप इंस्टॉल करें',
+      subtitle: 'रघुवंशी लोहाणा समाज, अंकलेश्वर — केवल सदस्यों के लिए',
+      androidTitle: 'एंड्रॉइड फ़ोन',
+      androidIntro: 'ऐप फ़ाइल डाउनलोड करके खोलें. फ़ोन एक बार इंस्टॉल करने की अनुमति माँगेगा.',
+      download: 'ऐप डाउनलोड करें',
+      unknownTitle: 'अगर फ़ोन चेतावनी दे',
+      unknownBody: 'प्ले स्टोर के बाहर की हर ऐप पर एंड्रॉइड चेतावनी देता है. “Settings” दबाएँ, इस ब्राउज़र को ऐप इंस्टॉल करने की अनुमति दें, फिर डाउनलोड की गई फ़ाइल दोबारा दबाएँ. यह ऐप प्ले स्टोर पर नहीं है क्योंकि यह केवल हमारे समाज के लिए है.',
+      iosTitle: 'आईफ़ोन या आईपैड',
+      iosIntro: 'एप्पल ऐप स्टोर के बाहर से ऐप इंस्टॉल नहीं करने देता, इसलिए आईफ़ोन पर समाज की ऐप सीधे सफ़ारी से जोड़ी जाती है. काम बिलकुल वैसा ही होता है और अपना आइकन भी मिलता है.',
+      iosStep1: '<strong>Safari</strong> में <strong>lohana.expertadvice.co.in</strong> खोलें (Chrome में नहीं).',
+      iosStep2: 'नीचे <strong>Share</strong> बटन दबाएँ — तीर वाला चौकोर.',
+      iosStep3: 'नीचे स्क्रॉल करके <strong>Add to Home Screen</strong> दबाएँ.',
+      iosStep4: '<strong>Add</strong> दबाएँ. आइकन बाकी ऐप के साथ दिखेगा.',
+      openSite: 'सफ़ारी में साइट खोलें',
+      loginTitle: 'स्वीकृत लॉगिन ज़रूरी है',
+      loginBody: 'केवल ऐप इंस्टॉल करने से कुछ नहीं दिखता. ऐप में पंजीकरण करें, समिति का सदस्य स्वीकृति देगा. तब तक किसी परिवार की जानकारी नहीं दिखती.',
+      privacy: 'गोपनीयता नीति',
+      soon: 'ऐप फ़ाइल तैयार की जा रही है. फ़िलहाल वेबसाइट का उपयोग करें.'
+    }
+  };
+
+  var lang = 'en';
+  var stored;
+  try { stored = localStorage.getItem('lohana_lang'); } catch (e) { stored = null; }
+  // The app stores its language under the same key, so a member who reads the
+  // site in Gujarati gets these instructions in Gujarati too.
+  if (stored && T[stored]) lang = stored;
+  else if (navigator.language && T[navigator.language.slice(0, 2)]) lang = navigator.language.slice(0, 2);
+
+  function apply() {
+    var dict = T[lang];
+    document.documentElement.lang = lang;
+    var nodes = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-t');
+      if (dict[key]) nodes[i].innerHTML = dict[key];
+    }
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].setAttribute('aria-pressed', String(buttons[j].getAttribute('data-lang') === lang));
+    }
+  }
+
+  var langButtons = document.querySelectorAll('[data-lang]');
+  for (var k = 0; k < langButtons.length; k++) {
+    langButtons[k].addEventListener('click', function () {
+      lang = this.getAttribute('data-lang');
+      try { localStorage.setItem('lohana_lang', lang); } catch (e) { /* ignore */ }
+      apply();
+    });
+  }
+  apply();
+
+  // Put the phone's own section first. Both stay on the page — a member is
+  // often reading this to help somebody else with a different phone.
+  var ua = navigator.userAgent;
+  var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iOS) {
+    var wrap = document.querySelector('.wrap');
+    wrap.insertBefore(document.getElementById('iphone'), document.getElementById('android'));
+  }
+
+  // The download button points at whatever the site currently publishes, so
+  // this page never has to be edited when a new build goes out.
+  fetch('/app/version.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (release) {
+      var link = document.getElementById('apk-link');
+      if (!release || !release.apk) {
+        link.removeAttribute('href');
+        link.style.opacity = '.5';
+        link.style.pointerEvents = 'none';
+        link.querySelector('[data-t="download"]').textContent = T[lang].soon;
+        return;
+      }
+      link.href = release.apk;
+      document.getElementById('apk-meta').hidden = false;
+      document.getElementById('apk-version').textContent = 'v' + release.versionName;
+      document.getElementById('apk-size').textContent = (release.size / 1048576).toFixed(1) + ' MB';
+      document.getElementById('apk-date').textContent = release.released || '';
+      if (release.sha256) {
+        var sha = document.getElementById('sha');
+        sha.hidden = false;
+        sha.querySelector('code').textContent = 'SHA-256 ' + release.sha256.slice(0, 16) + '…';
+        sha.title = release.sha256;
+      }
+    })
+    .catch(function () { /* the page is still useful without it */ });
+})();
+</script>
+</body>
+</html>

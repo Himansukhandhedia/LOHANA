@@ -24,7 +24,8 @@
   },
   "footer": {
     "rights": "© 2026 {{community}}. सर्वाधिकार सुरक्षित।",
-    "privacy": "गोपनीयता नीति"
+    "privacy": "गोपनीयता नीति",
+    "getApp": "ऐप प्राप्त करें"
   },
   "login": {
     "title": "सदस्य लॉगिन",
@@ -1406,5 +1407,16 @@
     "village": "गाँव",
     "phone": "फ़ोन",
     "unknown": "दर्ज नहीं"
+  },
+  "update": {
+    "available": "संस्करण {{version}} तैयार है",
+    "youHave": "आपके पास {{version}} है",
+    "download": "अपडेट करें"
+  },
+  "install": {
+    "promptTitle": "समाज की ऐप अपने फ़ोन में रखें",
+    "promptAndroid": "एक बार डाउनलोड करें — सीधे फ़ीड खुलेगा.",
+    "promptIos": "सफ़ारी से होम स्क्रीन पर जोड़ें.",
+    "promptCta": "कैसे"
   }
 }

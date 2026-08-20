@@ -24,7 +24,8 @@
   },
   "footer": {
     "rights": "© 2026 {{community}}. All rights reserved.",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "getApp": "Get the app"
   },
   "login": {
     "title": "Member Sign In",
@@ -1406,5 +1407,16 @@
     "village": "Village",
     "phone": "Phone",
     "unknown": "Not recorded"
+  },
+  "update": {
+    "available": "Version {{version}} is ready",
+    "youHave": "You are on {{version}}",
+    "download": "Update"
+  },
+  "install": {
+    "promptTitle": "Put the samaj app on your phone",
+    "promptAndroid": "Download it once — it opens straight to the feed.",
+    "promptIos": "Add it to your home screen from Safari.",
+    "promptCta": "How"
   }
 }

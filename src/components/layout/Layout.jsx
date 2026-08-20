@@ -5,6 +5,7 @@ import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
 import { RoleSwitcher } from '../common/RoleSwitcher';
 import { Toast } from '../common/Toast';
+import { UpdateBanner } from '../common/UpdateBanner';
 import { AccountStatusScreen } from '../common/AccountStatusScreen';
 import { useAuth } from '../../context/AuthContext';
 import { HomeView } from '../../views/HomeView';
@@ -133,6 +134,9 @@ export const Layout = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-24 lg:pb-6">
       <Navbar />
+      {/* Nothing updates the installed app on its own — it is handed out
+          directly, not through a store — so it has to notice for itself. */}
+      <UpdateBanner />
 
       {loading && (
         <div className="h-0.5 bg-indigo-500/20 overflow-hidden">

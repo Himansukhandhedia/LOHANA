@@ -298,14 +298,23 @@ export const LoginView = ({ onLogin, onSwitchToRegister }) => {
           <p className="text-[11px] text-slate-600">
             {t('footer.rights', { community: COMMUNITY_NAME })}
           </p>
-          <a
-            href="/privacy.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] text-slate-500 hover:text-indigo-400 underline underline-offset-2 transition"
-          >
-            {t('footer.privacy')}
-          </a>
+          <p className="flex items-center justify-center gap-3">
+            <a
+              href="/install.html"
+              className="text-[11px] text-slate-500 hover:text-indigo-400 underline underline-offset-2 transition"
+            >
+              {t('footer.getApp')}
+            </a>
+            <span className="text-slate-700" aria-hidden="true">&middot;</span>
+            <a
+              href="/privacy.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] text-slate-500 hover:text-indigo-400 underline underline-offset-2 transition"
+            >
+              {t('footer.privacy')}
+            </a>
+          </p>
         </div>
       </div>
 

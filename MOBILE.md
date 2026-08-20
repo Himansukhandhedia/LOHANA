@@ -1,226 +1,160 @@
-# Android and iOS — what is done, and what you have to do
+# The mobile app — private distribution
 
-The app is a Capacitor project: `android/` and `ios/` already exist and run the
-same web build, so there is no separate mobile codebase to keep in step.
+No Play Store, no App Store. The app file is hosted on the samaj's own site and
+shared with members by link.
 
----
-
-## Already done — nothing for you here
-
-- **App icon and splash screen**, generated for every Android density, every
-  iOS size and the web app — 156 files. Source artwork is in `resources/`.
-- **The artwork itself was broken and is now fixed.** `jalaram_bapa.png` was a
-  screenshot of a transparent image with the editor's grey checkerboard baked
-  into the pixels — 93% of the file was checkerboard. It has been removed, the
-  figure cropped, and the clean version now serves both the app header and the
-  icon.
-- **Android adaptive icon** as two layers, sized inside the circular mask so
-  the turban is never clipped.
-- **Privacy policy** at `public/privacy.html` — the Play Store will not accept
-  a listing without one, and this app collects names, photographs and phone
-  numbers. Read it and correct anything that is wrong before you submit it.
-- **Build scripts** — `npm run mobile:sync`, `mobile:android`, `mobile:ios`,
-  `mobile:assets`.
+That decision removes a great deal: no $25 account, no $99 a year, no listing
+copy, no data-safety questionnaire, no review, no waiting. It also means two
+things become your job that a store would otherwise have done — **signing** and
+**updates** — and both are handled below.
 
 ---
 
-## Step 0 — install Android Studio
+## What is already built
 
-This machine has the Android SDK and **JDK 17**. Capacitor 8 compiles against
-**Java 21**, so a build here stops with:
-
-```
-error: invalid source release: 21
-```
-
-I confirmed this by running the build — everything else worked, 47 Gradle tasks
-executed, and it failed only on the Java version.
-
-Install **Android Studio** (<https://developer.android.com/studio>). It bundles
-its own Java 21 and uses it automatically, so nothing else needs configuring.
-`android/local.properties` already points Gradle at your existing SDK.
-
-If you would rather not install Android Studio, a standalone **JDK 21** works
-too — set `org.gradle.java.home` in `android/gradle.properties` to point at it.
-But you will want Android Studio anyway for generating the signed bundle.
+| | |
+| --- | --- |
+| **Install page** | `public/install.html` — the link you share. Trilingual, detects the phone, shows the right instructions. |
+| **APK hosting** | `public/app/` — served by Vercel at `/app/…` on the next deploy. |
+| **Update checking** | The installed app reads `/app/version.json` on launch and shows a banner when it has fallen behind. |
+| **Release signing** | Wired to `android/keystore.properties`. |
+| **Version management** | One number in `package.json`; scripts copy it everywhere. |
+| **Icons and splash** | Every Android density, every iOS size, and the web app. |
+| **Privacy policy** | `public/privacy.html`, linked from the login screen. |
 
 ---
 
-## Step 1 — one setting, before anything else
+## Android — the whole path
 
-Inside the packaged apps the page is served from `https://localhost`, so
-`window.location.origin` is **not** the community's web address. Every ID card
-QR code would point at nothing.
+### Once, ever: make the signing key
 
-In `.env`:
-
-```
-VITE_PUBLIC_APP_URL=https://lohana.expertadvice.co.in
-```
-
-The same variable belongs in the Vercel project settings for the website.
-
-`src/lib/publicUrl.js` refuses to fall back to a loopback address, so if this
-is missing the QR is left blank rather than printed wrong — a blank card gets
-reported, a wrong one does not.
-
-**Check it worked:** build, install, open a member's ID card, scan the QR with
-another phone. It must open the community site.
-
----
-
-## Step 2 — Android
-
-### 2a. Google Play Console account
-
-- **US $25, paid once**, at <https://play.google.com/console>
-- Choose **personal** or **organisation** when you sign up. An organisation
-  account needs a **D-U-N-S number** for the samaj — free, but takes up to two
-  weeks to obtain. A personal account under one committee member's name needs
-  only their ID and is far quicker.
-- Identity verification takes a few days. **Start this first** — it is the
-  longest pole and everything else can be done while it runs.
-
-### 2b. Signing key
-
-Generate once, then guard it. If it is lost the app can never be updated —
-only republished as a new listing, and every member would have to reinstall.
+Android identifies an app by its signature. An update signed with a different
+key is **refused** — the member must uninstall and reinstall. So this key is
+made once and then guarded forever.
 
 ```
 keytool -genkey -v -keystore lohana-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias lohana
 ```
 
-Keep `lohana-release.jks` and its two passwords somewhere safe and shared with
-more than one committee member. **Never commit it.**
-
-Also switch on **Play App Signing** when you upload — Google then keeps a copy,
-which is your insurance against losing it.
-
-### 2c. Version numbers
-
-`android/app/build.gradle`. `versionCode` must increase by one for every
-upload; `versionName` is what members see.
-
-```gradle
-versionCode 1
-versionName "1.0"
-```
-
-### 2d. Build the bundle
+Put it at the repository root and create `android/keystore.properties`:
 
 ```
-npm run mobile:android
+storeFile=../../lohana-release.jks
+storePassword=your-store-password
+keyAlias=lohana
+keyPassword=your-key-password
 ```
 
-That builds the web app, syncs it into the Android project and opens Android
-Studio. Then **Build → Generate Signed Bundle / APK → Android App Bundle**.
-The Play Store takes `.aab`, not `.apk`.
+Both files are git-ignored. **Back the keystore up somewhere the committee will
+still have it in five years**, and make sure more than one person holds the
+passwords. There is no recovery: no store is keeping a copy for you.
 
-### 2e. The listing
+### Once: install Android Studio
 
-Prepare these before you start filling the form:
+Capacitor 8 compiles against **Java 21**; this machine has JDK 17, and the
+build stops with `error: invalid source release: 21`. Android Studio bundles
+its own Java 21 and uses it automatically.
 
-| What | Size / limit |
+`android/local.properties` already points Gradle at your existing SDK.
+
+### Once: set the public address
+
+In `.env`, and in the Vercel project settings:
+
+```
+VITE_PUBLIC_APP_URL=https://lohana.expertadvice.co.in
+```
+
+Inside the app the page is served from `https://localhost`, so without this
+every ID card QR code points nowhere — and the update check has no site to ask.
+
+### Every release: three commands
+
+```
+npm version patch --no-git-tag-version      # 1.0.0 -> 1.0.1
+npm run mobile:apk                          # sync version, build web, build APK
+npm run mobile:publish -- --notes "What changed"
+```
+
+Then commit and deploy. That is the whole release.
+
+`mobile:apk` bumps the Android build number, rebuilds the web app, syncs it
+into the native project and produces the signed APK. `mobile:publish` copies it
+into `public/app/`, deletes the previous one, and writes `version.json` with
+the version, size, date, release notes and a SHA-256 of the file.
+
+Every phone running the app sees the update banner the next time it opens.
+
+### What a member does
+
+Send them `https://lohana.expertadvice.co.in/install.html`.
+
+1. Tap **Download the app**
+2. Open the downloaded file
+3. Android warns that it is not from the Play Store — tap **Settings**, allow
+   the browser to install apps, tap the file again
+4. Install
+
+The install page explains all of this in English, Gujarati and Hindi, and
+switches to the phone's language automatically.
+
+The link is safe to forward. Anyone can download the app; nobody sees anything
+inside it until an administrator approves their login.
+
+---
+
+## iPhone — the honest position
+
+**Apple does not allow this.** There is no way to hand an iPhone user an app
+file outside the App Store. The alternatives all fail for a samaj:
+
+| | Why not |
 | --- | --- |
-| App name | 30 characters |
-| Short description | 80 characters |
-| Full description | 4000 characters |
-| App icon | 512×512 PNG |
-| Feature graphic | 1024×500 PNG |
-| Phone screenshots | at least 2, up to 8 |
-| Privacy policy | the public URL of `privacy.html` |
+| Ad Hoc distribution | $99/year, and **each phone's UDID must be registered**, maximum 100 devices. You have ~250 families. |
+| Enterprise programme | $299/year, needs a D-U-N-S number and a real trading company, and Apple revokes certificates used to distribute outside a workforce. A samaj does not qualify. |
+| AltStore and similar | Needs a computer, and the app stops working every 7 days until re-signed. |
 
-Screenshots: take them on a real phone. Home page, an event with the reply
-form open, the directory, and a report reads well.
+### What actually works, today, free
 
-You will also complete two questionnaires: **Data safety** (declare name,
-e-mail, phone, photos and address; say the data is not shared with third
-parties and not used for advertising) and **Content rating**.
+iPhone members add the site to their home screen from Safari:
 
-### 2f. Because membership is closed
+**Share → Add to Home Screen → Add**
 
-Do **not** publish openly. Either:
+They get the icon, it opens full-screen with no browser bar, and it is the same
+app — the same code the Android build runs. The one thing it cannot do is push
+notifications, which are not switched on yet anyway.
 
-- **Closed testing** — add the committee's e-mail addresses as testers first,
-  then widen to the whole samaj; or
-- **Unlisted** — anyone with the link can install, but it never appears in
-  search.
+`install.html` gives these steps with the Safari share button described, and
+puts them first when it detects an iPhone.
 
-Either way, the app itself shows nothing until an administrator approves the
-login, so an accidental install exposes no data.
+This is not a workaround; for a closed community it is the correct answer.
 
 ---
 
-## Step 3 — iOS
+## Push notifications (optional, later)
 
-**This is the one you cannot do on this machine.** Building and submitting an
-iOS app requires macOS and Xcode; there is no Windows path. Your options:
-
-| Option | Cost | Notes |
-| --- | --- | --- |
-| Borrow or buy a Mac | Mac mini from about ₹60,000 | Simplest if anyone in the samaj has one |
-| Rented cloud Mac | about ₹2,500/month | MacinCloud and similar; enough for a build day |
-| Cloud CI (Codemagic) | free tier covers small projects | Builds and uploads without you touching a Mac |
-
-Plus the **Apple Developer Program — US $99 every year**, not once. An
-organisation membership also needs a D-U-N-S number for the samaj.
-
-Once you have a Mac:
-
-- Bundle identifier `org.lohanacommunity.app` is already set and must match the
-  App ID in the developer portal
-- Signing team and provisioning profile in Xcode → *Signing & Capabilities*
-- *Product → Archive* → *Distribute App → App Store Connect*
-- **Give the reviewer a working login in the review notes.** The app shows
-  nothing until an administrator approves the account, and a reviewer who
-  cannot get in will reject it. Create one approved test family for this.
-
-### Worth considering first
-
-An iPhone can already install this app from Safari — *Share → Add to Home
-Screen*. It gets the icon, opens without browser chrome, and runs the same
-code. For 250 families, that may be enough, and it costs nothing and needs no
-Mac. The only thing it cannot do is push notifications.
-
-I would ship Android first and see whether anyone actually asks for the App
-Store version.
+`src/lib/pushNotifications.js` is wired and inert. Android needs a Firebase
+project and `google-services.json` in `android/app/`. iOS cannot have them at
+all without an Apple Developer account, which is another reason the home-screen
+route is the sensible one there.
 
 ---
 
-## Step 4 — push notifications (optional, later)
+## Before you share a build
 
-`src/lib/pushNotifications.js` is wired and deliberately inert: it registers a
-device token when the platform offers one and does nothing otherwise. To switch
-it on:
-
-- **Android** — a Firebase project, an Android app registered with the same
-  package name, and `google-services.json` placed in `android/app/`
-- **iOS** — an APNs authentication key (.p8) from the developer portal, and
-  Push Notifications enabled in *Signing & Capabilities*
-
-Until then the apps work normally; members see notices when they open the app
-rather than being alerted.
+- `npm run build` clean, `npx oxlint` no errors
+- The APK is the **signed** one — `mobile:apk` says which it made. A debug APK
+  circulated now means every member uninstalling later
+- `VITE_PUBLIC_APP_URL` set; scan a member's ID card QR from another phone
+- Sign in, reply to an event, open a report on a real phone
+- Check Gujarati — it is what reveals layout breaks
+- Open `/install.html` on both an Android phone and an iPhone
 
 ---
 
-## Before every release
+## If you ever change your mind about the stores
 
-- `npm run build` clean, `npx oxlint` reports no errors
-- `VITE_PUBLIC_APP_URL` set — scan an ID card QR on a device to confirm
-- Sign in, reply to an event and open a report on a real phone
-- Check all three languages — Gujarati is what reveals layout breaks
-- `versionCode` / build number increased
-
----
-
-## Realistic order and cost
-
-| | Cost | Time |
-| --- | --- | --- |
-| 1. Play Console account and ID check | US $25 once | start now, a few days |
-| 2. Keystore, listing text, screenshots | — | an evening |
-| 3. Build, upload, closed testing | — | a day |
-| 4. Apple Developer, if you decide to | US $99/year | 1–2 weeks with D-U-N-S |
-| 5. A Mac or cloud Mac, if you decide to | ₹0–60,000 | — |
-
-Android alone: **US $25 and about two days of your time.**
+Nothing here blocks it. The same project produces an `.aab` for Play
+(`Build → Generate Signed Bundle`) and the same keystore signs it. The privacy
+policy already exists. You would be adding a distribution channel, not
+rebuilding anything.
