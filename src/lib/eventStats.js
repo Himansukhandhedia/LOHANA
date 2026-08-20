@@ -16,8 +16,9 @@
 
 import {
   questionsOf, familyAnswer, memberAnswer, attendeeIds,
-  AGE_BANDS, bandOf, genderOf, numberOrNull,
+  AGE_BANDS, bandOfMember, genderOf, ageOf,
 } from './eventForm';
+import { stageOf, isStudying, STUDY_STAGES, ALL_STANDARDS } from './study';
 
 const UNKNOWN = 'unknown';
 
@@ -58,9 +59,22 @@ export const attendeeRecords = ({ event, rsvps = [], memberById = new Map(), fam
         memberId: id,
         name: member.full_name,
         relation: member.relation,
-        age: numberOrNull(member.age),
+        // Computed from the date of birth, not read from the column that was
+        // filled in when the member was added and has been wrong ever since.
+        age: ageOf(member),
         gender: genderOf(member),
-        band: bandOf(member.age),
+        band: bandOfMember(member),
+        // Master data, so no event form has to ask for any of it.
+        standard: member.current_standard || null,
+        stage: stageOf(member.current_standard),
+        institution: member.institution || null,
+        board: member.study_board || null,
+        stream: member.study_stream || null,
+        studying: isStudying(member),
+        educationLevel: member.education_level || null,
+        occupation: member.occupation_category || null,
+        bloodGroup: member.blood_group || null,
+        maritalStatus: member.marital_status || null,
         familyId: r.family_id,
         familyName: family?.family_name || '—',
         village: family?.village || family?.city || UNKNOWN,
@@ -78,7 +92,18 @@ export const attendeeRecords = ({ event, rsvps = [], memberById = new Map(), fam
 // Dimensions
 // ---------------------------------------------------------------
 
-export const BUILT_IN_DIMENSIONS = ['gender', 'ageBand', 'village', 'relation'];
+/**
+ * Everything the master already knows, offered for analysis without any event
+ * ever having asked for it.
+ *
+ * This is the point of holding it centrally: a family ticks who is coming, and
+ * the report can still break that attendance down by standard, by school, by
+ * occupation — because the samaj knew all of it already.
+ */
+export const BUILT_IN_DIMENSIONS = [
+  'gender', 'ageBand', 'stage', 'standard', 'institution', 'board',
+  'village', 'relation', 'educationLevel', 'occupation', 'bloodGroup',
+];
 
 /** Everything this event can be sliced by, including its own questions. */
 export const availableDimensions = (event) => [
@@ -102,6 +127,16 @@ export const valuesFor = (record, dimensionId) => {
     case 'ageBand': return [record.band];
     case 'village': return [record.village || UNKNOWN];
     case 'relation': return [record.relation || UNKNOWN];
+    // Master data. A member with nothing recorded lands in `unknown`, which
+    // the report keeps visible rather than dropping — an empty field is a
+    // directory to be filled in, not a person to be hidden.
+    case 'stage': return [record.stage || UNKNOWN];
+    case 'standard': return [record.standard || UNKNOWN];
+    case 'institution': return [record.institution || UNKNOWN];
+    case 'board': return [record.board || UNKNOWN];
+    case 'educationLevel': return [record.educationLevel || UNKNOWN];
+    case 'occupation': return [record.occupation || UNKNOWN];
+    case 'bloodGroup': return [record.bloodGroup || UNKNOWN];
     default: {
       const answer = record.answers?.[dimensionId];
       return answer && answer.length ? answer.map(String) : [UNKNOWN];
@@ -119,6 +154,10 @@ export const valuesFor = (record, dimensionId) => {
 const CANONICAL = {
   ageBand: [...AGE_BANDS.map(b => b.id), UNKNOWN],
   gender: ['Male', 'Female', 'Other', UNKNOWN],
+  // KG through Ph.D. A stage table sorted by size would run "SSC, primary,
+  // graduate, HSC", which is unreadable as a progression.
+  stage: [...STUDY_STAGES.map(s => s.id), UNKNOWN],
+  standard: [...ALL_STANDARDS, UNKNOWN],
 };
 
 const orderKeys = (keys, dimensionId, totalOf) => {

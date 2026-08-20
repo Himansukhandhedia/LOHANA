@@ -145,8 +145,11 @@ export const EVENT_TEMPLATES = [
     icon: 'Droplet',
     formType: 'attendance_checklist',
     questions: [
+      // Blood group is deliberately not asked. It is on every member's record
+      // already, and the report can group donors by it without a single family
+      // being asked to type it in again. What the camp genuinely needs to know
+      // is willingness and recency, neither of which the master can hold.
       q('willDonate', 'yesno', { perMember: true, required: true }),
-      q('bloodGroup', 'single', { perMember: true, optionValues: BLOOD_GROUP_OPTIONS }),
       q('donatedRecently', 'yesno', { perMember: true }),
     ],
   },
@@ -164,8 +167,11 @@ export const EVENT_TEMPLATES = [
     icon: 'GraduationCap',
     formType: 'attendance_checklist',
     questions: [
-      q('standard', 'text', { perMember: true }),
+      // Not the standard — that is on the member record, and the report can
+      // break this seminar's attendance down by it without asking. What the
+      // speaker cannot know is what each student wants to hear about.
       q('interest', 'text', { perMember: true }),
+      q('careerHelp', 'multi', { perMember: true, optionKeys: ['streamChoice', 'entrance', 'scholarship', 'abroad', 'jobs'], optionPrefix: 'careerHelp' }),
     ],
   },
   {
@@ -181,6 +187,39 @@ export const EVENT_TEMPLATES = [
     questions: [],
   },
 ];
+
+/**
+ * Facts the member master already holds.
+ *
+ * An organiser who adds "which standard is your child in?" to an event form is
+ * not collecting data, they are creating a second copy of it — one that will
+ * disagree with the first within a year. The builder warns rather than
+ * refuses: there are legitimate one-off reasons, and an organiser who has one
+ * knows it better than this list does.
+ *
+ * Matched in all three languages, because a Gujarati form asking "ધોરણ" is the
+ * same duplication as an English one asking "standard".
+ */
+export const MASTER_FIELDS = [
+  { id: 'ageBand', words: ['age', 'how old', 'ઉંમર', 'उम्र', 'आयु'] },
+  { id: 'gender', words: ['gender', 'લિંગ', 'लिंग'] },
+  { id: 'standard', words: ['standard', 'which class', 'grade', 'ધોરણ', 'कक्षा'] },
+  { id: 'institution', words: ['school name', 'college name', 'which school', 'which college', 'શાળા', 'કોલેજ', 'विद्यालय', 'स्कूल'] },
+  { id: 'board', words: ['which board', 'exam board', 'gseb', 'cbse', 'બોર્ડ', 'बोर्ड'] },
+  // Deliberately narrow: "are you willing to donate blood" is a real event
+  // question, while "what is your blood group" is already on file.
+  { id: 'bloodGroup', words: ['blood group', 'બ્લડ ગ્રુપ', 'रक्त समूह'] },
+  { id: 'occupation', words: ['occupation', 'profession', 'વ્યવસાય', 'व्यवसाय'] },
+  { id: 'village', words: ['which village', 'ગામ', 'गाँव'] },
+];
+
+/** The master field a question duplicates, or null. */
+export const masterFieldFor = (label) => {
+  const text = String(label || '').trim().toLowerCase();
+  if (!text) return null;
+  return MASTER_FIELDS.find(field =>
+    field.words.some(word => text.includes(word.toLowerCase())))?.id || null;
+};
 
 /**
  * Turns a template into concrete questions in the organiser's language.

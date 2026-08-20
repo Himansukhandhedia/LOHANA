@@ -129,6 +129,36 @@ export const bandOf = (age) => {
   return AGE_BANDS.find(b => n >= b.min && n <= b.max)?.id || 'unknown';
 };
 
+/**
+ * A member's age today, from their date of birth.
+ *
+ * The `age` column is filled in once, when the member is added, and then never
+ * changes — so a child entered at 9 in 2024 is still 9 in the reports today.
+ * The date of birth is the durable fact, and every report that says "children"
+ * has to be counting from it.
+ *
+ * The stored column is still the fallback, for members added before dates of
+ * birth were collected. It is better than nothing and it is all there is.
+ */
+export const ageOf = (member, today = new Date()) => {
+  const dob = member?.date_of_birth;
+  if (dob) {
+    const [y, m, d] = String(dob).slice(0, 10).split('-').map(Number);
+    if (y && m && d) {
+      let age = today.getFullYear() - y;
+      // Not had this year's birthday yet.
+      const beforeBirthday =
+        today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d);
+      if (beforeBirthday) age -= 1;
+      if (age >= 0 && age < 130) return age;
+    }
+  }
+  return numberOrNull(member?.age);
+};
+
+/** The band a member falls in today, rather than when they were entered. */
+export const bandOfMember = (member, today = new Date()) => bandOf(ageOf(member, today));
+
 export const genderOf = (member) => {
   const g = member?.gender;
   return g === 'Male' || g === 'Female' || g === 'Other' ? g : 'unknown';
@@ -175,7 +205,7 @@ export const summarise = ({ rsvps = [], memberById = new Map(), totalFamilies = 
 
   for (const m of named) {
     byGender[genderOf(m)] += 1;
-    byBand[bandOf(m.age)] += 1;
+    byBand[bandOfMember(m)] += 1;
   }
 
   return {

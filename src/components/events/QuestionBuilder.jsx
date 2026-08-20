@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { suggestionsFor, blankQuestion, QUESTION_TYPES } from '../../lib/eventTemplates';
+import { suggestionsFor, blankQuestion, QUESTION_TYPES, masterFieldFor } from '../../lib/eventTemplates';
 import {
-  Plus, X, ChevronUp, ChevronDown, Trash2, User, Users, AlertTriangle, Asterisk,
+  Plus, X, ChevronUp, ChevronDown, Trash2, User, Users, AlertTriangle, Asterisk, Info,
 } from 'lucide-react';
 
 /**
@@ -166,6 +166,31 @@ export const QuestionBuilder = ({ questions, onChange, lockedReason }) => {
                     placeholder={t('eventKit.questionPlaceholder')}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
                   />
+
+                  {/* Warned, not blocked. Asking again is usually a mistake,
+                      but an organiser with a real reason knows better than a
+                      keyword list does. */}
+                  {masterFieldFor(question.label) && (
+                    <div className="mt-2 flex gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
+                      <Info className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+                          {t('eventKit.alreadyKnown', {
+                            field: t(`report.dimensions.${masterFieldFor(question.label)}`, {
+                              defaultValue: masterFieldFor(question.label),
+                            }),
+                          })}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => remove(index)}
+                          className="mt-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline"
+                        >
+                          {t('eventKit.removeQuestion')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

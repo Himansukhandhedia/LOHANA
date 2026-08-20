@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { CelebrationsCard } from '../components/common/CelebrationsCard';
 import { PanicAlertBanner } from '../components/common/PanicAlertBanner';
 import { InstallPrompt } from '../components/common/InstallPrompt';
+import { StudyYearReminder } from '../components/home/StudyYearReminder';
 import { NewsRibbon } from '../components/common/NewsRibbon';
 import { PhotoGallery } from '../components/common/PhotoGallery';
 import { BroadcastCard } from '../components/common/BroadcastCard';
@@ -159,6 +160,9 @@ export const HomeView = () => {
 
         <div className="min-w-0 space-y-6">
           <ActionRequiredCard />
+
+          {/* Only when a child's class is recorded for an earlier year. */}
+          <StudyYearReminder />
 
           {/* Birthdays and anniversaries hold their own section rather than
               sharing the announcement feed, where a wedding day slid past

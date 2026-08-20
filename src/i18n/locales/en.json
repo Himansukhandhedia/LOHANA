@@ -665,7 +665,17 @@
     "age": "Age",
     "relationship": "Relationship",
     "eduSection": "Educational Qualification",
-    "occSection": "Occupation"
+    "occSection": "Occupation",
+    "studySection": "Currently studying",
+    "isStudying": "This member is studying",
+    "studyIntro": "Recorded once here. Every event report and award entry reads it, so no form asks for it again.",
+    "standard": "Standard or year",
+    "academicYear": "For academic year",
+    "academicYearHint": "So the app knows when to ask you to confirm it.",
+    "board": "Board or university",
+    "institution": "School or college",
+    "institutionPlaceholder": "e.g. Shri G. K. Vidyalaya, Ankleshwar",
+    "stream": "Stream or subject"
   },
   "reports": {
     "badge": "Data Export & Audit Center",
@@ -1310,7 +1320,8 @@
       "sportsEntry": "Which events are you entering?",
       "shirtSize": "T-shirt size",
       "standard": "Standard or year",
-      "interest": "Field of interest"
+      "interest": "Field of interest",
+      "careerHelp": "What would you like guidance on?"
     },
     "opt": {
       "meal": {
@@ -1358,8 +1369,17 @@
       "slot": {
         "morning": "Morning",
         "afternoon": "Afternoon"
+      },
+      "careerHelp": {
+        "streamChoice": "Choosing a stream",
+        "entrance": "Entrance exams",
+        "scholarship": "Scholarships",
+        "abroad": "Studying abroad",
+        "jobs": "Job prospects"
       }
-    }
+    },
+    "alreadyKnown": "The samaj already records {{field}} for every member. It appears in the report automatically — asking again gives families two places to keep it correct.",
+    "removeQuestion": "Remove this question"
   },
   "report": {
     "badge": "Event report",
@@ -1384,7 +1404,14 @@
       "gender": "Gender",
       "ageBand": "Age group",
       "village": "Village",
-      "relation": "Relation"
+      "relation": "Relation",
+      "stage": "Study stage",
+      "standard": "Standard",
+      "institution": "School or college",
+      "board": "Board",
+      "educationLevel": "Education",
+      "occupation": "Occupation",
+      "bloodGroup": "Blood group"
     },
     "byGender": "Gender of attendees",
     "byAge": "Age groups attending",
@@ -1534,5 +1561,41 @@
     "wins": "{{count}} wins",
     "empty": "Nothing to analyse yet.",
     "emptyHint": "Hold an event, run a poll or open an award, and the numbers appear here."
+  },
+  "study": {
+    "reminderTitle": "Confirm classes for {{year}}",
+    "reminderBody": "A new school year has started. Is {{names}} still in the same class?",
+    "stages": {
+      "kg": "Pre-primary",
+      "primary": "Standard 1–4",
+      "upperPrimary": "Standard 5–7",
+      "secondary": "Standard 8–9",
+      "ssc": "Standard 10 (SSC)",
+      "hsc": "Standard 11–12 (HSC)",
+      "iti": "ITI",
+      "diploma": "Diploma",
+      "graduate": "Graduate",
+      "postGraduate": "Post-graduate",
+      "mphil": "M.Phil",
+      "phd": "Ph.D.",
+      "other": "Other"
+    },
+    "standard": {
+      "Nursery": "Nursery",
+      "Junior KG": "Junior KG",
+      "Senior KG": "Senior KG",
+      "1": "Standard 1",
+      "2": "Standard 2",
+      "3": "Standard 3",
+      "4": "Standard 4",
+      "5": "Standard 5",
+      "6": "Standard 6",
+      "7": "Standard 7",
+      "8": "Standard 8",
+      "9": "Standard 9",
+      "10": "Standard 10",
+      "11": "Standard 11",
+      "12": "Standard 12"
+    }
   }
 }

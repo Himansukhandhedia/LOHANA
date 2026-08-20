@@ -18,7 +18,11 @@ import {
   optionLabel,
 } from '../lib/validators';
 import { DEFAULT_AVATAR_URL } from '../lib/supabase';
-import { Home, Users, Plus, Award, GraduationCap, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock, IdCard } from 'lucide-react';
+import {
+  STUDY_STAGES, STUDY_BOARDS, STUDY_STREAMS, stageTakesStream,
+  academicYearOf, recentAcademicYears, isStudying,
+} from '../lib/study';
+import { Home, Users, Plus, Award, GraduationCap, School, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock, IdCard } from 'lucide-react';
 
 const EMPTY_FORM = {
   full_name: '',
@@ -36,6 +40,12 @@ const EMPTY_FORM = {
   education_degree: '',
   education_specialization: '',
   education_other: '',
+  is_studying: false,
+  institution: '',
+  current_standard: '',
+  study_board: '',
+  study_stream: '',
+  academic_year: '',
   achievements: '',
   rewards: '',
   mobile_number: '',
@@ -98,6 +108,15 @@ export const ProfileView = () => {
       education_degree: mem.education_degree || '',
       education_specialization: mem.education_specialization || '',
       education_other: mem.education_level ? '' : (mem.education || ''),
+      is_studying: isStudying(mem),
+      institution: mem.institution || '',
+      current_standard: mem.current_standard || '',
+      study_board: mem.study_board || '',
+      study_stream: mem.study_stream || '',
+      // A blank year on an existing record means it predates this field, which
+      // is exactly the case the reminder is for — so it is left blank rather
+      // than being filled in with a year nobody confirmed.
+      academic_year: mem.academic_year || '',
       achievements: mem.achievements || '',
       rewards: mem.rewards || '',
       mobile_number: mem.mobile_number || '',
@@ -171,6 +190,20 @@ export const ProfileView = () => {
             specialization: form.education_specialization,
           }) || form.education_other
         : form.education_other,
+      is_studying: form.is_studying,
+      // Cleared when the member is not recorded as studying, so an old class
+      // cannot keep appearing in reports about this year's students.
+      institution: form.is_studying ? form.institution : null,
+      current_standard: form.is_studying ? form.current_standard : null,
+      study_board: form.is_studying ? form.study_board : null,
+      study_stream: form.is_studying && stageTakesStream(form.current_standard)
+        ? form.study_stream
+        : null,
+      // Stamped on save. The point of the column is to know which year the
+      // standard was confirmed for, and saving the form is that confirmation.
+      academic_year: form.is_studying && form.current_standard
+        ? (form.academic_year || academicYearOf())
+        : null,
       achievements: form.achievements,
       rewards: form.rewards,
       mobile_number: form.mobile_number,
@@ -607,6 +640,123 @@ export const ProfileView = () => {
                     <input type="text" placeholder={t('profile.specialisationPlaceholder')} value={form.education_other} onChange={e => set('education_other', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
+                )}
+              </fieldset>
+
+              {/* Currently studying — the master record every event report and
+                  award entry reads, so none of them has to ask again. */}
+              <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                <legend className="px-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <School className="w-3.5 h-3.5 text-emerald-500" /> {t('profile.studySection')}
+                </legend>
+
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.is_studying}
+                    onChange={e => set('is_studying', e.target.checked)}
+                    className="rounded text-emerald-600 focus:ring-emerald-500"
+                  />
+                  {t('profile.isStudying')}
+                </label>
+
+                {form.is_studying && (
+                  <>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                      {t('profile.studyIntro')}
+                    </p>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        {t('profile.standard')}
+                      </label>
+                      {/* Grouped by stage so a parent finds their child's class
+                          in the part of the list they already think in. */}
+                      <select
+                        value={form.current_standard}
+                        onChange={e => set('current_standard', e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      >
+                        <option value="">{t('profile.select')}</option>
+                        {STUDY_STAGES.map(stage => (
+                          <optgroup key={stage.id} label={t(`study.stages.${stage.id}`)}>
+                            {stage.standards.map(std => (
+                              <option key={std} value={std}>
+                                {t(`study.standard.${std}`, { defaultValue: std })}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                          {t('profile.academicYear')}
+                        </label>
+                        <select
+                          value={form.academic_year || academicYearOf()}
+                          onChange={e => set('academic_year', e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        >
+                          {recentAcademicYears().map(year => (
+                            <option key={year} value={year}>{year}</option>
+                          ))}
+                        </select>
+                        <p className="text-[10px] text-slate-400 mt-1">{t('profile.academicYearHint')}</p>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                          {t('profile.board')}
+                        </label>
+                        <select
+                          value={form.study_board}
+                          onChange={e => set('study_board', e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        >
+                          <option value="">{t('profile.select')}</option>
+                          {STUDY_BOARDS.map(board => (
+                            <option key={board} value={board}>{board}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        {t('profile.institution')}
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={t('profile.institutionPlaceholder')}
+                        value={form.institution}
+                        onChange={e => set('institution', e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+
+                    {/* A stream means nothing below Standard 11, so it is not
+                        offered there rather than sitting empty. */}
+                    {stageTakesStream(form.current_standard) && (
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                          {t('profile.stream')}
+                        </label>
+                        <select
+                          value={form.study_stream}
+                          onChange={e => set('study_stream', e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        >
+                          <option value="">{t('profile.select')}</option>
+                          {STUDY_STREAMS.map(stream => (
+                            <option key={stream} value={stream}>{stream}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </>
                 )}
               </fieldset>
 

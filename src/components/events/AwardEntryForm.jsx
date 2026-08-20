@@ -25,6 +25,23 @@ export const AwardEntryForm = ({ event, existing, onClose }) => {
   const { family, familyMembers, currentUser, submitAwardEntry, editAwardEntry } = useAuth();
 
   const [memberId, setMemberId] = useState(existing?.family_member_id || '');
+
+  /**
+   * Choosing a child fills in what the samaj already knows about them.
+   *
+   * Their standard, board and school are in the member master; asking for them
+   * again is asking a parent to keep the same fact correct in two places. They
+   * stay editable — a result is often entered after the child has moved up, and
+   * the entry should record the year they actually sat the exam.
+   */
+  const applyMasterDetails = (id) => {
+    setMemberId(id);
+    if (existing) return;   // never overwrite an entry being corrected
+    const child = familyMembers.find(m => m.id === id);
+    if (!child) return;
+    if (child.current_standard) setStandard(child.current_standard);
+    if (child.study_board) setBoard(child.study_board);
+  };
   const [standard, setStandard] = useState(existing?.standard || '');
   const [board, setBoard] = useState(existing?.board || '');
   const [examName, setExamName] = useState(existing?.exam_name || '');
@@ -149,7 +166,7 @@ export const AwardEntryForm = ({ event, existing, onClose }) => {
 
           <div>
             <label className={label}>{t('awardEntry.student')} *</label>
-            <select required value={memberId} onChange={e => setMemberId(e.target.value)} className={field}>
+            <select required value={memberId} onChange={e => applyMasterDetails(e.target.value)} className={field}>
               <option value="">{t('profile.select')}</option>
               {familyMembers.map(m => (
                 <option key={m.id} value={m.id}>{m.full_name} ({m.relation})</option>
