@@ -294,7 +294,11 @@ export const listCelebrationDates = async () => {
       .from('family_members')
       // `family_id` pairs spouses onto one anniversary row; the joined name
       // lets the announcement say which household is celebrating.
-      .select('id, full_name, family_id, date_of_birth, wedding_anniversary, families(family_name)')
+      // `is_active` is selected because the feed filters on it. Without the
+      // column the filter sees `undefined`, reads every retired member as
+      // active, and the samaj goes on wishing a happy birthday to somebody
+      // who has died.
+      .select('id, full_name, family_id, date_of_birth, wedding_anniversary, is_active, families(family_name)')
       .or('date_of_birth.not.is.null,wedding_anniversary.not.is.null'),
     'load celebrations'
   );

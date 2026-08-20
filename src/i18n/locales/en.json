@@ -669,7 +669,8 @@
     "institution": "School or college",
     "institutionPlaceholder": "e.g. Shri G. K. Vidyalaya, Ankleshwar",
     "stream": "Stream or subject",
-    "autoFromStudy": "Filled in from the class above. Change it if you would rather record a qualification already completed."
+    "autoFromStudy": "Filled in from the class above. Change it if you would rather record a qualification already completed.",
+    "rosterTitle": "Household roster ({{count}})"
   },
   "reports": {
     "badge": "Data Export & Audit Center",
@@ -1593,5 +1594,27 @@
     "confirmBody": "A new school year has started. Is {{names}} still in the same class?",
     "reviewTitle": "Update education details",
     "reviewBody": "Nothing is recorded for {{names}}. Please update it where it applies."
+  },
+  "memberStatus": {
+    "title": "Retire {{name}} from the household",
+    "intro": "Nothing is deleted. Their awards, the events they attended and their place in the household history all stay. They simply stop being counted in anything still to come.",
+    "retire": "Retire from household",
+    "restore": "Bring back",
+    "confirm": "Retire",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. moved to Surat in 2026",
+    "retiredHeading": "No longer in the household ({{count}})",
+    "reasons": {
+      "moved": "Moved away",
+      "married": "Married into another family",
+      "deceased": "Passed away",
+      "other": "Other reason"
+    },
+    "reasonHint": {
+      "moved": "Still of the samaj, but counted with another household.",
+      "married": "Now part of their spouse’s family record.",
+      "deceased": "Birthday and anniversary wishes stop immediately.",
+      "other": "Anything the three above do not cover."
+    }
   }
 }

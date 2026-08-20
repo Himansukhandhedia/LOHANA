@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { takeNavIntent } from '../lib/navIntent';
 import { QuestionField } from '../components/events/QuestionField';
+import { activeMembers } from '../lib/memberStatus';
 import { familyQuestions, memberQuestions, familyAnswer, memberAnswer } from '../lib/eventForm';
 import {
   eventsNeedingResponse, upcomingEvents, pastEvents, rsvpFor, hasClosed, isOpenForResponse, daysAway,
@@ -52,13 +53,18 @@ export const EventsView = () => {
 
   const past = useMemo(() => pastEvents(events), [events]);
 
+  // Who this household can bring. A member who has moved away or died is
+  // not offered — but their name stays on the sheet for any event they
+  // actually attended, which is what the report reads.
+  const attending = useMemo(() => activeMembers(familyMembers), [familyMembers]);
+
   const openRSVPModal = (evt) => {
     setSelectedEvent(evt);
     const existing = rsvpFor(evt, rsvps, family?.id);
 
     if (!existing) {
-      setSelectedMemberIds(familyMembers.map(m => m.id));
-      setAttendingCount(familyMembers.length || 1);
+      setSelectedMemberIds(attending.map(m => m.id));
+      setAttendingCount(attending.length || 1);
       setComments('');
       setSelectedPollOption(evt.form_config?.poll_options?.[0] || '');
       setAnswers({});
@@ -420,7 +426,7 @@ export const EventsView = () => {
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">{t('events.selectMembers')}</label>
                     <div className="space-y-2">
-                      {familyMembers.map(mem => {
+                      {attending.map(mem => {
                         const isSelected = selectedMemberIds.includes(mem.id);
                         return (
                           <button
@@ -476,7 +482,7 @@ export const EventsView = () => {
                         {t('events.forEachPerson')}
                       </p>
                       {selectedMemberIds.map(id => {
-                        const member = familyMembers.find(m => m.id === id);
+                        const member = attending.find(m => m.id === id);
                         if (!member) return null;
                         return (
                           <div key={id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-3">

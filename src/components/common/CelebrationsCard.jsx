@@ -4,6 +4,7 @@ import { Cake, Heart, PartyPopper, ChevronDown, Send, Check } from 'lucide-react
 import { useAuth } from '../../context/AuthContext';
 import { COMMUNITY_SHORT_NAME } from '../../lib/supabase';
 import { buildCelebrations, UPCOMING_WINDOW_DAYS } from '../../lib/celebrations';
+import { activeMembers } from '../../lib/memberStatus';
 
 /**
  * Birthdays and wedding anniversaries across the samaj.
@@ -36,7 +37,10 @@ export const CelebrationsCard = ({ keepSpace = false }) => {
   }, [wishes, currentUser?.id, year]);
 
   const { today, upcoming } = useMemo(() => {
-    const all = buildCelebrations(celebrationDates || []);
+    // Retired members are dropped before the feed is built. Somebody who
+    // has moved away is no longer the samaj's to wish, and somebody who has
+    // died must never be wished at all.
+    const all = buildCelebrations(activeMembers(celebrationDates));
     return {
       today: all.filter(c => c.daysUntil === 0),
       upcoming: all.filter(c => c.daysUntil > 0),

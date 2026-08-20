@@ -6,6 +6,7 @@ import { DeclarationModal } from '../components/common/DeclarationModal';
 import { MemberWishes } from '../components/common/MemberWishes';
 import { EmergencyContactsPanel } from '../components/common/EmergencyContactsPanel';
 import { MemberIdCard } from '../components/common/MemberIdCard';
+import { MemberStatusModal } from '../components/common/MemberStatusModal';
 import {
   validateFamilyMemberForm,
   calculateAge,
@@ -19,10 +20,13 @@ import {
 } from '../lib/validators';
 import { DEFAULT_AVATAR_URL } from '../lib/supabase';
 import {
+  activeMembers, inactiveMembers, restorePatch, reasonOf, reasonNote,
+} from '../lib/memberStatus';
+import {
   STUDY_STAGES, STUDY_BOARDS, STUDY_STREAMS, stageTakesStream,
   academicYearOf, recentAcademicYears, isStudying, educationLevelForStandard,
 } from '../lib/study';
-import { Home, Users, Plus, Award, GraduationCap, School, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock, IdCard } from 'lucide-react';
+import { Home, Users, Plus, Award, GraduationCap, School, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock, IdCard, UserMinus, UserPlus, ChevronDown } from 'lucide-react';
 
 const EMPTY_FORM = {
   full_name: '',
@@ -157,6 +161,14 @@ export const ProfileView = () => {
       ...(level ? { education_level: level, education_degree: '', education_specialization: '' } : {}),
     }));
   };
+
+  // Retiring somebody is not deleting them: their awards, the events they
+  // attended and their place in the household's history all stay.
+  const [retiring, setRetiring] = useState(null);
+  const [showRetired, setShowRetired] = useState(false);
+
+  const roster = activeMembers(familyMembers);
+  const retired = inactiveMembers(familyMembers);
 
   const handleDegreeChange = (degree) => {
     setForm(prev => ({ ...prev, education_degree: degree, education_specialization: '' }));
@@ -342,11 +354,11 @@ export const ProfileView = () => {
       {/* Family Roster */}
       <section className="space-y-3">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 px-1">
-          <Users className="w-4 h-4 text-indigo-500" /> Family Household Roster ({familyMembers.length})
+          <Users className="w-4 h-4 text-indigo-500" /> {t('profile.rosterTitle', { count: roster.length })}
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {familyMembers.map(member => (
+          {roster.map(member => (
             <div
               key={member.id}
               className="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition group"
@@ -398,9 +410,23 @@ export const ProfileView = () => {
                         <IdCard className="w-4 h-4" />
                       </button>
                       {isHouseholdHead && member.relation !== 'Self (Head)' && (
-                        <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title={t('profile.delete')}>
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <>
+                          {/* Offered before delete, and deliberately the
+                              gentler-looking of the two: a member who has
+                              married out or passed away should be retired, not
+                              erased along with everything they did. */}
+                          <button
+                            onClick={() => setRetiring(member)}
+                            className="p-1.5 rounded-xl text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition"
+                            title={t('memberStatus.retire')}
+                            aria-label={t('memberStatus.retire')}
+                          >
+                            <UserMinus className="w-4 h-4" />
+                          </button>
+                          <button onClick={() => deleteFamilyMember(member.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title={t('profile.delete')}>
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </>
                       )}
                     </>
                   ) : (
@@ -884,6 +910,67 @@ export const ProfileView = () => {
 
       {/* Declaration Read-Only Modal */}
       <DeclarationModal isOpen={showDeclaration} onClose={() => setShowDeclaration(false)} readOnly />
+
+      {/* Retired members, kept rather than deleted. They no longer appear in
+          headcounts, celebrations or the directory, but every event they
+          attended and every award they won still names them. */}
+      {retired.length > 0 && (
+        <section className="mt-6">
+          <button
+            type="button"
+            onClick={() => setShowRetired(v => !v)}
+            aria-expanded={showRetired}
+            className="w-full flex items-center justify-between gap-2 px-1 text-xs font-extrabold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 transition"
+          >
+            <span>{t('memberStatus.retiredHeading', { count: retired.length })}</span>
+            <ChevronDown className={`w-4 h-4 transition ${showRetired ? 'rotate-180' : ''}`} />
+          </button>
+
+          {showRetired && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              {retired.map(member => (
+                <div
+                  key={member.id}
+                  className="bg-slate-50 dark:bg-slate-900/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 flex items-center gap-3"
+                >
+                  <img
+                    src={member.photo_url || DEFAULT_AVATAR_URL}
+                    alt=""
+                    className="w-10 h-10 rounded-xl object-cover grayscale opacity-70 shrink-0"
+                    onError={e => { e.currentTarget.src = DEFAULT_AVATAR_URL; }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                      {member.full_name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {t(`memberStatus.reasons.${reasonOf(member)}`)}
+                      {reasonNote(member) && ` · ${reasonNote(member)}`}
+                    </p>
+                  </div>
+
+                  {isHouseholdHead && (
+                    <button
+                      onClick={() => updateFamilyMember(member.id, restorePatch())}
+                      className="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-1.5 transition"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" /> {t('memberStatus.restore')}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {retiring && (
+        <MemberStatusModal
+          member={retiring}
+          onConfirm={(patch) => updateFamilyMember(retiring.id, patch)}
+          onClose={() => setRetiring(null)}
+        />
+      )}
 
       {idCardMember && (
         <MemberIdCard

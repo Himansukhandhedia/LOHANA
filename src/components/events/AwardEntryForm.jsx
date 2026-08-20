@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { activeMembers } from '../../lib/memberStatus';
 import { uploadAwardDocument } from '../../lib/api';
 import { Award, Upload, FileCheck, AlertTriangle, Loader2, X, Lock, GraduationCap } from 'lucide-react';
 
@@ -37,7 +38,7 @@ export const AwardEntryForm = ({ event, existing, onClose }) => {
   const applyMasterDetails = (id) => {
     setMemberId(id);
     if (existing) return;   // never overwrite an entry being corrected
-    const child = familyMembers.find(m => m.id === id);
+    const child = eligible.find(m => m.id === id);
     if (!child) return;
     if (child.current_standard) setStandard(child.current_standard);
     if (child.study_board) setBoard(child.study_board);
@@ -58,7 +59,9 @@ export const AwardEntryForm = ({ event, existing, onClose }) => {
   const [error, setError] = useState(null);
 
   const criteria = event.form_config?.criteria || null;
-  const student = familyMembers.find(m => m.id === memberId);
+  // Only members still in the household may be entered for a prize.
+  const eligible = activeMembers(familyMembers);
+  const student = eligible.find(m => m.id === memberId);
   const studentName = student?.full_name || t('awardEntry.student');
 
   // Mirrors the generated column in the database, so what the family is shown
@@ -190,7 +193,7 @@ export const AwardEntryForm = ({ event, existing, onClose }) => {
             <label className={label}>{t('awardEntry.student')} *</label>
             <select required value={memberId} onChange={e => applyMasterDetails(e.target.value)} className={field}>
               <option value="">{t('profile.select')}</option>
-              {familyMembers.map(m => (
+              {eligible.map(m => (
                 <option key={m.id} value={m.id}>{m.full_name} ({m.relation})</option>
               ))}
             </select>
