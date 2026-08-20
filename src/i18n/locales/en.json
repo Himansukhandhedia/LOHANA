@@ -668,7 +668,8 @@
     "board": "Board or university",
     "institution": "School or college",
     "institutionPlaceholder": "e.g. Shri G. K. Vidyalaya, Ankleshwar",
-    "stream": "Stream or subject"
+    "stream": "Stream or subject",
+    "autoFromStudy": "Filled in from the class above. Change it if you would rather record a qualification already completed."
   },
   "reports": {
     "badge": "Data Export & Audit Center",
@@ -1099,7 +1100,9 @@
     "statusAwarded": "Awarded",
     "statusDeclined": "Not selected",
     "belowMinimum": "This result is below the {{value}}% minimum for this award. You may still enter, and the committee will decide.",
-    "noMembers": "No family members added yet. Add them in the Family screen first, then enter a child for this award."
+    "noMembers": "No family members added yet. Add them in the Family screen first, then enter a child for this award.",
+    "updateProfileFirst": "{{name}}'s class and board are not on their record. Adding them there first fills in every future award and every report — and you will not be asked for them again.",
+    "openProfile": "Update the family profile"
   },
   "awardReview": {
     "open": "Entries",
@@ -1553,8 +1556,6 @@
     "emptyHint": "Hold an event, run a poll or open an award, and the numbers appear here."
   },
   "study": {
-    "reminderTitle": "Confirm classes for {{year}}",
-    "reminderBody": "A new school year has started. Is {{names}} still in the same class?",
     "stages": {
       "kg": "Pre-primary",
       "primary": "Standard 1–4",
@@ -1587,7 +1588,11 @@
       "11": "Standard 11",
       "12": "Standard 12"
     },
-    "addTitle": "Add your children’s classes",
-    "addBody": "The samaj knows {{names}} is studying, but not in which class."
+    "addTitle": "Which class are they in?",
+    "addBody": "{{names}} is recorded as studying. Adding the class keeps awards and reports correct.",
+    "confirmTitle": "Confirm classes for {{year}}",
+    "confirmBody": "A new school year has started. Is {{names}} still in the same class?",
+    "reviewTitle": "Update education details",
+    "reviewBody": "Nothing is recorded for {{names}}. Please update it where it applies."
   }
 }

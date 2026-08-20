@@ -20,7 +20,7 @@ import {
 import { DEFAULT_AVATAR_URL } from '../lib/supabase';
 import {
   STUDY_STAGES, STUDY_BOARDS, STUDY_STREAMS, stageTakesStream,
-  academicYearOf, recentAcademicYears, isStudying,
+  academicYearOf, recentAcademicYears, isStudying, educationLevelForStandard,
 } from '../lib/study';
 import { Home, Users, Plus, Award, GraduationCap, School, Edit, Trash2, X, Sparkles, UserCheck, Phone, Briefcase, Heart, Droplets, Calendar, Shield, AlertCircle, Camera, Mail, KeyRound, Loader2, Lock, IdCard } from 'lucide-react';
 
@@ -138,6 +138,24 @@ export const ProfileView = () => {
   // specialisation — otherwise you can save "Graduate / M.Sc".
   const handleLevelChange = (level) => {
     setForm(prev => ({ ...prev, education_level: level, education_degree: '', education_specialization: '' }));
+  };
+
+  /**
+   * Picking a class also settles the qualification.
+   *
+   * The degree and specialisation are cleared with it: a member moving from
+   * Standard 12 to a degree course should not keep "Science" from their
+   * higher secondary stream sitting under "Graduate".
+   */
+  const handleStandardChange = (standard) => {
+    const level = educationLevelForStandard(standard);
+    setForm(prev => ({
+      ...prev,
+      current_standard: standard,
+      // An unrecognised class leaves the education section alone rather than
+      // blanking a level somebody chose by hand.
+      ...(level ? { education_level: level, education_degree: '', education_specialization: '' } : {}),
+    }));
   };
 
   const handleDegreeChange = (degree) => {
@@ -587,62 +605,6 @@ export const ProfileView = () => {
               )}
 
               {/* Education — level narrows the degree, degree narrows the subject */}
-              <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
-                <legend className="px-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <GraduationCap className="w-3.5 h-3.5 text-blue-500" /> {t('profile.eduSection')}
-                </legend>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.level')}</label>
-                  <select value={form.education_level} onChange={e => handleLevelChange(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">{t('profile.selectLevel')}</option>
-                    {EDUCATION_LEVELS.map(level => (
-                      <option key={level} value={level}>{optionLabel('educationLevel', level)}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {degreeOptions.length > 0 && (
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      {form.education_level === 'Higher Secondary (Grade 11-12)' ? 'Stream' : 'Degree'}
-                    </label>
-                    <select value={form.education_degree} onChange={e => handleDegreeChange(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                      <option value="">{t('profile.select')}</option>
-                      {degreeOptions.map(degree => (
-                        <option key={degree} value={degree}>{degree}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {specializationOptions.length > 0 && (
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.specialisation')}</label>
-                    <select value={form.education_specialization} onChange={e => set('education_specialization', e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                      <option value="">{t('profile.selectSubject')}</option>
-                      {specializationOptions.map(subject => (
-                        <option key={subject} value={subject}>{subject}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {(form.education_level === 'Other'
-                  || form.education_degree === 'Other'
-                  || form.education_specialization === 'Other'
-                  || (!form.education_level && form.education_other)) && (
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.pleaseSpecify')}</label>
-                    <input type="text" placeholder={t('profile.specialisationPlaceholder')} value={form.education_other} onChange={e => set('education_other', e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                  </div>
-                )}
-              </fieldset>
-
               {/* Currently studying — the master record every event report and
                   award entry reads, so none of them has to ask again. */}
               <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
@@ -674,7 +636,7 @@ export const ProfileView = () => {
                           in the part of the list they already think in. */}
                       <select
                         value={form.current_standard}
-                        onChange={e => set('current_standard', e.target.value)}
+                        onChange={e => handleStandardChange(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                       >
                         <option value="">{t('profile.select')}</option>
@@ -757,6 +719,71 @@ export const ProfileView = () => {
                       </div>
                     )}
                   </>
+                )}
+              </fieldset>
+
+              <fieldset className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                <legend className="px-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <GraduationCap className="w-3.5 h-3.5 text-blue-500" /> {t('profile.eduSection')}
+                </legend>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.level')}</label>
+                {/* Filled in from the class above, and still editable: a
+                    member studying for an M.Com already holds a B.Com, and the
+                    committee may prefer to record the one they have. */}
+                {form.is_studying && form.current_standard && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {t('profile.autoFromStudy')}
+                  </p>
+                )}
+
+                  <select value={form.education_level} onChange={e => handleLevelChange(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">{t('profile.selectLevel')}</option>
+                    {EDUCATION_LEVELS.map(level => (
+                      <option key={level} value={level}>{optionLabel('educationLevel', level)}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {degreeOptions.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {form.education_level === 'Higher Secondary (Grade 11-12)' ? 'Stream' : 'Degree'}
+                    </label>
+                    <select value={form.education_degree} onChange={e => handleDegreeChange(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="">{t('profile.select')}</option>
+                      {degreeOptions.map(degree => (
+                        <option key={degree} value={degree}>{degree}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {specializationOptions.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.specialisation')}</label>
+                    <select value={form.education_specialization} onChange={e => set('education_specialization', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="">{t('profile.selectSubject')}</option>
+                      {specializationOptions.map(subject => (
+                        <option key={subject} value={subject}>{subject}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {(form.education_level === 'Other'
+                  || form.education_degree === 'Other'
+                  || form.education_specialization === 'Other'
+                  || (!form.education_level && form.education_other)) && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('profile.pleaseSpecify')}</label>
+                    <input type="text" placeholder={t('profile.specialisationPlaceholder')} value={form.education_other} onChange={e => set('education_other', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
                 )}
               </fieldset>
 

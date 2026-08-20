@@ -102,6 +102,93 @@ export const stageOf = (standard) => {
 };
 
 // ---------------------------------------------------------------
+// The qualification a standard implies
+// ---------------------------------------------------------------
+
+/**
+ * The education level a member is at, worked out from the class they are in.
+ *
+ * Without this the form asks the same thing twice: a parent picks "Standard 10"
+ * under study, then picks "Secondary School (Grade 6-10)" under education —
+ * two fields describing one fact, free to drift apart the moment one is edited.
+ *
+ * Note the boundaries do not line up with the report stages, and must not be
+ * made to. The samaj groups children as 1–4 and 5–7 for planning; the
+ * qualification list splits at Grade 5, because that is where the certificate
+ * falls. Standard 5 is therefore upper-primary for a report and primary school
+ * for a qualification, and both are right.
+ *
+ * Values are the exact strings in `EDUCATION_LEVELS` (validators.js). A test
+ * asserts every one of them still exists there, so a rename cannot silently
+ * leave this writing a level no dropdown offers.
+ */
+const LEVEL_FOR_STANDARD = {
+  // Pre-primary has no qualification, and inventing one would put toddlers
+  // in the directory as having completed primary school.
+  Nursery: '', 'Junior KG': '', 'Senior KG': '',
+
+  1: 'Primary School (Grade 1-5)',
+  2: 'Primary School (Grade 1-5)',
+  3: 'Primary School (Grade 1-5)',
+  4: 'Primary School (Grade 1-5)',
+  5: 'Primary School (Grade 1-5)',
+
+  6: 'Secondary School (Grade 6-10)',
+  7: 'Secondary School (Grade 6-10)',
+  8: 'Secondary School (Grade 6-10)',
+  9: 'Secondary School (Grade 6-10)',
+  10: 'Secondary School (Grade 6-10)',
+
+  11: 'Higher Secondary (Grade 11-12)',
+  12: 'Higher Secondary (Grade 11-12)',
+
+  'ITI year 1': 'Diploma / Vocational Training',
+  'ITI year 2': 'Diploma / Vocational Training',
+  'Diploma year 1': 'Diploma / Vocational Training',
+  'Diploma year 2': 'Diploma / Vocational Training',
+  'Diploma year 3': 'Diploma / Vocational Training',
+
+  'Degree year 1': 'Graduate',
+  'Degree year 2': 'Graduate',
+  'Degree year 3': 'Graduate',
+  'Degree year 4': 'Graduate',
+  'Degree year 5': 'Graduate',
+
+  'Post-graduate year 1': 'Post Graduate',
+  'Post-graduate year 2': 'Post Graduate',
+
+  'M.Phil': 'Doctorate',
+  'Ph.D.': 'Doctorate',
+
+  Other: 'Other',
+};
+
+/**
+ * The education level implied by a class, or '' when none is.
+ *
+ * Returns the level being *worked towards*, not one already completed — a
+ * member in Degree year 2 reads as Graduate. For a community directory that is
+ * the useful answer, and the study fields alongside it say plainly that the
+ * course is still in progress.
+ */
+export const educationLevelForStandard = (standard) => {
+  if (!standard) return '';
+  const exact = LEVEL_FOR_STANDARD[String(standard).trim()];
+  if (exact !== undefined) return exact;
+
+  // "Std 10", "10th", "Class 7" — the forms a parent actually types.
+  const digits = String(standard).match(/\d{1,2}/);
+  if (digits) {
+    const byNumber = LEVEL_FOR_STANDARD[Number(digits[0])];
+    if (byNumber !== undefined) return byNumber;
+  }
+  return '';
+};
+
+/** Every standard this mapping covers, for the test that checks it is total. */
+export const STANDARDS_WITH_LEVEL = Object.keys(LEVEL_FOR_STANDARD);
+
+// ---------------------------------------------------------------
 // Boards
 // ---------------------------------------------------------------
 
@@ -145,15 +232,51 @@ export const staleStudents = (members = [], date = new Date()) =>
 /**
  * Members recorded as studying who have no class on file at all.
  *
- * A different case from a stale one, and the more common at first: migration
- * 016 marked who is a student from the occupation and education already in the
- * directory, but it could not invent a standard nobody had ever been asked for.
- * These are the families worth prompting — and only these, rather than every
- * household in the samaj.
+ * `is_studying === true` and nothing else. It is never inferred from a low
+ * education level: that column records the highest qualification somebody has
+ * **attained**, and reading it as "currently in primary school" put elderly
+ * members on this list and asked their families which class they were in.
+ * Someone who left school seventy years ago has no current class, and being
+ * asked implies the samaj thinks they might.
  */
 export const studentsNeedingStandard = (members = []) =>
   (members || []).filter(m =>
     m.is_active !== false && m.is_studying === true && !m.current_standard);
+
+/**
+ * Members with no education recorded at all.
+ *
+ * Worth a gentle, general nudge — "update this where it applies" — and nothing
+ * more. It carries no claim about whether they are studying, because a blank
+ * field says only that nobody has filled it in.
+ */
+export const membersMissingEducation = (members = []) =>
+  (members || []).filter(m =>
+    m.is_active !== false
+    && !m.education_level
+    && !m.current_standard
+    && !m.occupation_category);
+
+/**
+ * Everything about this household's education that is worth asking about,
+ * with the reason, so the card can say the right sentence.
+ *
+ * Ordered by how specific the ask is. Confirming a class the family already
+ * gave is a smaller favour than filling in a blank record, so it is asked
+ * first and alone — one card, one job.
+ */
+export const educationReview = (members = [], date = new Date()) => {
+  const stale = staleStudents(members, date);
+  if (stale.length) return { reason: 'confirmClass', members: stale };
+
+  const noClass = studentsNeedingStandard(members);
+  if (noClass.length) return { reason: 'addClass', members: noClass };
+
+  const blank = membersMissingEducation(members);
+  if (blank.length) return { reason: 'addEducation', members: blank };
+
+  return null;
+};
 
 /**
  * True when this member's study details are worth asking for at all.

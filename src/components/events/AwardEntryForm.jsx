@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { uploadAwardDocument } from '../../lib/api';
-import { Award, Upload, FileCheck, AlertTriangle, Loader2, X, Lock } from 'lucide-react';
+import { Award, Upload, FileCheck, AlertTriangle, Loader2, X, Lock, GraduationCap } from 'lucide-react';
 
 /**
  * A family's entry for a community award.
@@ -22,7 +22,7 @@ const MEASUREMENTS = ['percentage', 'cgpa', 'grade'];
 
 export const AwardEntryForm = ({ event, existing, onClose }) => {
   const { t } = useTranslation();
-  const { family, familyMembers, currentUser, submitAwardEntry, editAwardEntry } = useAuth();
+  const { family, familyMembers, currentUser, submitAwardEntry, editAwardEntry, setActiveTab } = useAuth();
 
   const [memberId, setMemberId] = useState(existing?.family_member_id || '');
 
@@ -150,6 +150,28 @@ export const AwardEntryForm = ({ event, existing, onClose }) => {
         </div>
 
         <form onSubmit={submit} className="p-5 space-y-3 max-h-[76vh] overflow-y-auto">
+          {/* The child's own record is the right place for their class and
+              board — entered once, it fills in every future award and every
+              report. Said here, where a parent is about to type it for the
+              second time, rather than left for them to discover. */}
+          {student && !student.current_standard && (
+            <div className="flex items-start gap-2 rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30 px-3 py-2.5">
+              <GraduationCap className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+              <div className="min-w-0">
+                <p className="text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+                  {t('awardEntry.updateProfileFirst', { name: student.full_name })}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { onClose(); setActiveTab('profile'); }}
+                  className="mt-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline"
+                >
+                  {t('awardEntry.openProfile')}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Said at the point the marks are typed in, not buried in a policy.
               A parent handing over their child's result is entitled to know
               who reads it. */}

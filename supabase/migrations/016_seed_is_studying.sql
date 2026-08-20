@@ -1,25 +1,24 @@
 -- ============================================================
 -- 016 · Mark the members already known to be students
 -- ============================================================
--- Migration 015 added the study columns empty. That means nothing is wrong
--- today — the June reminder only fires for a member who has a class recorded
--- against an older academic year, and nobody has a class recorded at all — but
--- it also means the fields sit blank for ever unless somebody goes looking for
--- them. Nobody edits a profile section they have never noticed.
+-- Migration 015 added the study columns empty, so the fields sit blank until
+-- somebody goes looking for them — and nobody edits a profile section they
+-- have never noticed. This seeds the one thing the directory already states.
 --
--- So this seeds only the one thing already on file: **who is studying**. It
--- deliberately does not invent a standard, a school or an academic year. The
--- samaj has never held those, and guessing "Standard 10" from an education
--- level would put a number into the reports that no parent ever confirmed.
+-- CORRECTED. The first version of this migration also inferred "is studying"
+-- from a low education level, and that was simply wrong. `education_level`
+-- records the **highest qualification a member has attained**, not what they
+-- are doing now. An eighty-year-old whose schooling ended at Standard 4 has a
+-- low education level and finished studying seventy years ago; the app read
+-- that as "currently in primary school" and asked his family which class he
+-- was in. Migration 017 undoes the rows that version wrote.
 --
--- With `is_studying` set, the app can ask the right families — and only those
--- families — to fill in the class, instead of nagging all 250 households.
+-- The only field in this directory that says anything about the present is
+-- `occupation_category = 'Student'`. That is a statement about now, so it is
+-- the only thing trusted here.
 --
--- Two sources, both already in the directory:
---   * occupation recorded as Student;
---   * an education level that is a school grade rather than a completed
---     qualification. Somebody whose highest level is "Graduate" may well have
---     finished years ago, so those are left alone.
+-- No standard, school or academic year is invented. The samaj has never held
+-- those, and a guessed "Standard 10" would enter the reports as fact.
 --
 -- Safe to re-run: it only fills rows where nothing has been said either way.
 
@@ -27,29 +26,25 @@ UPDATE public.family_members
    SET is_studying = TRUE
  WHERE is_studying IS NULL
    AND is_active IS NOT FALSE
+   AND occupation_category = 'Student'
+   -- An age guard, because "Student" is also what a long-untouched record says
+   -- about someone who was a student when the directory was first filled in.
+   -- Anyone born more than sixty years ago is left unanswered rather than
+   -- asserted either way; if they genuinely are studying, their family can say
+   -- so, and the app will not have claimed it on their behalf.
    AND (
-     occupation_category = 'Student'
-     OR education_level IN (
-       'Primary School (Grade 1-5)',
-       'Secondary School (Grade 6-10)',
-       'Higher Secondary (Grade 11-12)'
-     )
+     date_of_birth IS NULL
+     OR date_of_birth > (CURRENT_DATE - INTERVAL '60 years')
    );
 
--- Everyone else is recorded as not studying, so the profile form shows the
--- section switched off rather than undecided, and the prompt below can tell
--- "no answer yet" apart from "no, they finished school in 1994".
-UPDATE public.family_members
-   SET is_studying = FALSE
- WHERE is_studying IS NULL
-   AND is_active IS NOT FALSE
-   AND (occupation_category IS NOT NULL OR education_level IS NOT NULL);
+-- Nothing is written to anybody else. A member the directory says nothing
+-- about is left as NULL — "not asked yet" — rather than being recorded as not
+-- studying, which is a fact nobody has stated either.
 
--- How many families this actually asks something of. Run it after the update
--- to see the size of what you are about to prompt:
+-- What this actually marked, and how many families it will ask something of:
 --
---   SELECT count(*) FILTER (WHERE is_studying) AS students,
+--   SELECT count(*) FILTER (WHERE is_studying) AS marked_as_studying,
 --          count(*) FILTER (WHERE is_studying AND current_standard IS NULL)
---            AS students_without_a_class
+--            AS will_be_asked_for_a_class
 --     FROM public.family_members
 --    WHERE is_active IS NOT FALSE;

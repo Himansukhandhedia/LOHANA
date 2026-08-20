@@ -1,20 +1,23 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
-import { staleStudents, studentsNeedingStandard, academicYearOf } from '../../lib/study';
+import { educationReview, academicYearOf } from '../../lib/study';
 import { GraduationCap, ChevronRight } from 'lucide-react';
 
 /**
- * Asks the head of the family to confirm their children's classes for the new
- * academic year.
+ * Asks the head of the family to bring their members' education details up to
+ * date — and says which of three things it is actually asking for.
  *
- * This is the price of holding the standard in the master rather than asking
- * for it at every event: somebody has to say when a child moves up. Without
- * this the app would quietly report last June's classes for years, and be
- * confidently wrong rather than obviously incomplete.
+ * The wording matters more than it looks. An earlier version presumed that a
+ * low education level meant somebody was studying now, and greeted families
+ * with "the samaj knows Chandulal is studying, but not in which class" about
+ * an eighty-year-old whose schooling ended at Standard 4. A qualification
+ * attained decades ago is not a current class, and asking implied the samaj
+ * thought otherwise.
  *
- * Shown only to the head, only when something is actually out of date, and
- * only naming the children concerned — not as a general nag about the profile.
+ * So nothing here is inferred. Either a family said somebody is studying, or
+ * the record is blank and the ask is the general one: update this where it
+ * applies to you.
  */
 export const StudyYearReminder = () => {
   const { t } = useTranslation();
@@ -22,16 +25,22 @@ export const StudyYearReminder = () => {
 
   if (!isHouseholdHead) return null;
 
-  // Two different asks, and the difference matters. A stale record means a
-  // child has moved up and the app wants confirming; a missing one means the
-  // samaj knows they are a student but has never been told which class.
-  const stale = staleStudents(familyMembers);
-  const missing = studentsNeedingStandard(familyMembers);
-  const needed = stale.length > 0 ? stale : missing;
-  if (needed.length === 0) return null;
+  const review = educationReview(familyMembers);
+  if (!review) return null;
 
-  const askingToConfirm = stale.length > 0;
-  const names = needed.map(m => m.full_name).join(', ');
+  const names = review.members.map(m => m.full_name).join(', ');
+
+  const TITLE = {
+    confirmClass: t('study.confirmTitle', { year: academicYearOf() }),
+    addClass: t('study.addTitle'),
+    addEducation: t('study.reviewTitle'),
+  };
+
+  const BODY = {
+    confirmClass: t('study.confirmBody', { names }),
+    addClass: t('study.addBody', { names }),
+    addEducation: t('study.reviewBody', { names }),
+  };
 
   return (
     <button
@@ -45,14 +54,10 @@ export const StudyYearReminder = () => {
 
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-extrabold text-emerald-900 dark:text-emerald-100">
-          {askingToConfirm
-            ? t('study.reminderTitle', { year: academicYearOf() })
-            : t('study.addTitle')}
+          {TITLE[review.reason]}
         </span>
         <span className="block text-[11px] text-emerald-800/80 dark:text-emerald-200/70 truncate">
-          {askingToConfirm
-            ? t('study.reminderBody', { names })
-            : t('study.addBody', { names })}
+          {BODY[review.reason]}
         </span>
       </span>
 
