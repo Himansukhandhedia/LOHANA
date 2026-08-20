@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
-import { staleStudents, academicYearOf } from '../../lib/study';
+import { staleStudents, studentsNeedingStandard, academicYearOf } from '../../lib/study';
 import { GraduationCap, ChevronRight } from 'lucide-react';
 
 /**
@@ -22,10 +22,16 @@ export const StudyYearReminder = () => {
 
   if (!isHouseholdHead) return null;
 
+  // Two different asks, and the difference matters. A stale record means a
+  // child has moved up and the app wants confirming; a missing one means the
+  // samaj knows they are a student but has never been told which class.
   const stale = staleStudents(familyMembers);
-  if (stale.length === 0) return null;
+  const missing = studentsNeedingStandard(familyMembers);
+  const needed = stale.length > 0 ? stale : missing;
+  if (needed.length === 0) return null;
 
-  const names = stale.map(m => m.full_name).join(', ');
+  const askingToConfirm = stale.length > 0;
+  const names = needed.map(m => m.full_name).join(', ');
 
   return (
     <button
@@ -39,10 +45,14 @@ export const StudyYearReminder = () => {
 
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-extrabold text-emerald-900 dark:text-emerald-100">
-          {t('study.reminderTitle', { year: academicYearOf() })}
+          {askingToConfirm
+            ? t('study.reminderTitle', { year: academicYearOf() })
+            : t('study.addTitle')}
         </span>
         <span className="block text-[11px] text-emerald-800/80 dark:text-emerald-200/70 truncate">
-          {t('study.reminderBody', { names })}
+          {askingToConfirm
+            ? t('study.reminderBody', { names })
+            : t('study.addBody', { names })}
         </span>
       </span>
 

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { setNavIntent } from '../../lib/navIntent';
-import { upcomingEvents, rsvpFor } from '../../lib/eventVisibility';
+import { upcomingEvents, rsvpFor, eventsNeedingResponse } from '../../lib/eventVisibility';
 import { CalendarDays, MapPin, CheckCircle2, ChevronRight } from 'lucide-react';
 
 /**
@@ -13,13 +13,19 @@ import { CalendarDays, MapPin, CheckCircle2, ChevronRight } from 'lucide-react';
  * has already answered — a household that has said yes still wants the date
  * in front of them. Anything outstanding is marked, so the two panels agree.
  */
-export const UpcomingEventsCard = ({ limit = 4 }) => {
+export const UpcomingEventsCard = ({ limit = 4, keepSpace = false }) => {
   const { t, i18n } = useTranslation();
   const { events, rsvps, family, setActiveTab } = useAuth();
 
-  const soon = useMemo(() => upcomingEvents(events).slice(0, limit), [events, limit]);
+  // Anything still waiting on this family is already listed above, under a
+  // heading that asks for an answer. Repeating it here as "coming up" made the
+  // same dinner appear twice on one screen and taught people to skim both.
+  const soon = useMemo(() => {
+    const waiting = new Set(eventsNeedingResponse(events, rsvps, family?.id).map(e => e.id));
+    return upcomingEvents(events).filter(e => !waiting.has(e.id)).slice(0, limit);
+  }, [events, rsvps, family?.id, limit]);
 
-  if (soon.length === 0) return null;
+  if (soon.length === 0 && !keepSpace) return null;
 
   const open = (evt) => {
     setNavIntent({ screen: 'events', id: evt.id, action: 'respond' });
@@ -40,6 +46,12 @@ export const UpcomingEventsCard = ({ limit = 4 }) => {
           {t('home.upcoming.seeAll')} <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </header>
+
+      {soon.length === 0 && (
+        <p className="px-4 py-6 text-center text-[11px] text-slate-400">
+          {t('home.upcoming.none')}
+        </p>
+      )}
 
       <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
         {soon.map(evt => {

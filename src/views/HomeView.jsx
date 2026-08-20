@@ -5,14 +5,12 @@ import { CelebrationsCard } from '../components/common/CelebrationsCard';
 import { PanicAlertBanner } from '../components/common/PanicAlertBanner';
 import { InstallPrompt } from '../components/common/InstallPrompt';
 import { StudyYearReminder } from '../components/home/StudyYearReminder';
-import { NewsRibbon } from '../components/common/NewsRibbon';
 import { PhotoGallery } from '../components/common/PhotoGallery';
 import { BroadcastCard } from '../components/common/BroadcastCard';
 import { ActionRequiredCard } from '../components/home/ActionRequiredCard';
 import { UpcomingEventsCard } from '../components/home/UpcomingEventsCard';
-import { QuickLinksCard } from '../components/home/QuickLinksCard';
 import { liveBroadcasts } from '../lib/broadcastDisplay';
-import { eventsNeedingResponse, upcomingEvents, openAwardProgrammes } from '../lib/eventVisibility';
+import { eventsNeedingResponse, openAwardProgrammes } from '../lib/eventVisibility';
 import { buildCelebrations } from '../lib/celebrations';
 import { COMMUNITY_SHORT_NAME } from '../lib/supabase';
 import { Megaphone, Trophy, Sparkles, HeartHandshake, PartyPopper, Bell, CalendarDays, Newspaper } from 'lucide-react';
@@ -20,19 +18,27 @@ import { Megaphone, Trophy, Sparkles, HeartHandshake, PartyPopper, Bell, Calenda
 /**
  * The home page.
  *
- * It is built around a single question — *is anything waiting for me?* —
- * because that is what a member opens the app to find out. The order below is
- * deliberate and answers it from the top down:
+ * Built around a single question — *is anything waiting for me?* — because that
+ * is what a member opens the app to find out. The order answers it from the top
+ * down: an emergency, then what this family owes an answer to, then who is
+ * celebrating and what is coming, then the news.
  *
- *   1. an emergency, if there is one;
- *   2. what this family still has to respond to;
- *   3. who in the samaj is celebrating;
- *   4. the announcement feed.
+ * Three things were taken off this page because each said what something else
+ * on the same screen already said:
  *
- * Nothing here writes anything. Announcements are composed, scheduled and
- * archived in Administration → Announcements, so an admin reading the feed
- * reads it exactly as every other member does — which is also the only way to
- * notice when a notice reads badly.
+ *   - A card of shortcuts to Family, Directory, Committee and Awards. Three of
+ *     the four are in the tab bar a thumb's width away, and all four are in the
+ *     sidebar on a wide screen. A menu beside the menu is not a convenience.
+ *   - A scrolling headline strip carrying the same titles as the cards directly
+ *     beneath it — and, as a second dark band under the welcome panel, making
+ *     the top of the page far heavier than its content warranted.
+ *   - A "next event" chip in the welcome panel, which meant one unanswered
+ *     dinner appeared three times on a single screen: as a chip, under
+ *     "waiting for your reply", and again under "coming up".
+ *
+ * Nothing here writes anything. Announcements are composed in
+ * Administration → Announcements, so an admin reading the feed reads it exactly
+ * as every other member does.
  */
 
 const CATEGORY_TABS = [
@@ -60,8 +66,8 @@ export const HomeView = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   // Scheduled, expired and archived notices never reach the feed. The filter
-  // lives in one helper so the ribbon, the feed and the admin console cannot
-  // disagree about what "live" means.
+  // lives in one helper so the feed and the admin console cannot disagree about
+  // what "live" means.
   const live = useMemo(() => liveBroadcasts(broadcasts), [broadcasts]);
 
   const filtered = useMemo(
@@ -69,15 +75,13 @@ export const HomeView = () => {
     [live, selectedCategory]
   );
 
-  // Counts exactly what the panel below lists, awards included for the head
-  // of the family — a chip saying nothing is pending above a panel listing
-  // three things is worse than no chip at all.
+  // Counts exactly what the panel below lists, awards included for the head of
+  // the family — a chip saying nothing is pending above a panel listing three
+  // things is worse than no chip at all.
   const pendingCount = useMemo(() => {
     const replies = eventsNeedingResponse(events, rsvps, family?.id).length;
     return replies + (isHouseholdHead ? openAwardProgrammes(events).length : 0);
   }, [events, rsvps, family?.id, isHouseholdHead]);
-
-  const nextEvent = useMemo(() => upcomingEvents(events)[0] || null, [events]);
 
   const celebratingToday = useMemo(
     () => buildCelebrations(celebrationDates || []).filter(c => c.daysUntil === 0).length,
@@ -119,113 +123,92 @@ export const HomeView = () => {
           </h1>
           <p className="text-xs sm:text-sm text-indigo-200 mt-1">{today}</p>
 
-          {/* The summary a member would otherwise have to scroll for. Each chip
-              is only drawn when it has something to say. */}
-          <div className="flex flex-wrap gap-2 mt-4">
-            {pendingCount > 0 && (
-              <Chip icon={Bell} tone="bg-amber-400/20 border-amber-300/40 text-amber-100">
-                {t('home.summary.waiting', { count: pendingCount })}
-              </Chip>
-            )}
-            {celebratingToday > 0 && (
-              <Chip icon={PartyPopper} tone="bg-rose-400/20 border-rose-300/40 text-rose-100">
-                {t('home.summary.celebrating', { count: celebratingToday })}
-              </Chip>
-            )}
-            {nextEvent && (
-              <Chip icon={CalendarDays} tone="bg-white/10 border-white/25 text-indigo-50">
-                {t('home.summary.next', {
-                  title: nextEvent.title,
-                  date: new Date(nextEvent.event_date).toLocaleDateString(i18n.language, {
-                    day: 'numeric', month: 'short',
-                  }),
-                })}
-              </Chip>
-            )}
-            {pendingCount === 0 && celebratingToday === 0 && !nextEvent && (
-              <Chip icon={Sparkles} tone="bg-white/10 border-white/25 text-indigo-50">
-                {t('home.summary.allClear')}
-              </Chip>
-            )}
-          </div>
+          {/* Only what does not already have a section of its own below. */}
+          {(pendingCount > 0 || celebratingToday > 0) && (
+            <div className="flex flex-wrap gap-2 mt-4">
+              {pendingCount > 0 && (
+                <Chip icon={Bell} tone="bg-amber-400/20 border-amber-300/40 text-amber-100">
+                  {t('home.summary.waiting', { count: pendingCount })}
+                </Chip>
+              )}
+              {celebratingToday > 0 && (
+                <Chip icon={PartyPopper} tone="bg-rose-400/20 border-rose-300/40 text-rose-100">
+                  {t('home.summary.celebrating', { count: celebratingToday })}
+                </Chip>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Headlines sit under the heading, not above it — the page identifies
-          itself first. Clicking one jumps to that post in the feed below. */}
-      <NewsRibbon />
+      {/* --------------------------------------- Waiting on you ---- */}
+      <ActionRequiredCard />
+      <StudyYearReminder />
 
-      {/* ------------------------------------ Body: feed + rail ---- */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_19rem] gap-6 items-start">
+      {/* ------------------------------ What is happening, paired ---- */}
+      {/* Side by side from `lg`: both are short, both answer "what is going on
+          this fortnight", and together they fill the width without a column of
+          invented filler standing beside them. */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <section>
+          <SectionHeading
+            icon={PartyPopper}
+            tone="text-amber-500"
+            title={t('home.celebrations.heading')}
+            hint={t('home.celebrations.hint')}
+          />
+          <CelebrationsCard keepSpace />
+        </section>
 
-        <div className="min-w-0 space-y-6">
-          <ActionRequiredCard />
+        <section>
+          <SectionHeading icon={CalendarDays} title={t('home.upcoming.heading')} />
+          <UpcomingEventsCard keepSpace limit={5} />
+        </section>
+      </div>
 
-          {/* Only when a child's class is recorded for an earlier year. */}
-          <StudyYearReminder />
+      {/* ------------------------------------------------- News ---- */}
+      <section>
+        <SectionHeading
+          icon={Megaphone}
+          title={t('home.feedHeading')}
+          hint={t('home.noticeCount', { count: live.length })}
+        />
 
-          {/* Birthdays and anniversaries hold their own section rather than
-              sharing the announcement feed, where a wedding day slid past
-              between a notice about parking and a condolence. */}
-          <section>
-            <SectionHeading
-              icon={PartyPopper}
-              tone="text-amber-500"
-              title={t('home.celebrations.heading')}
-              hint={t('home.celebrations.hint')}
-            />
-            <CelebrationsCard keepSpace />
-          </section>
-
-          <section>
-            <SectionHeading
-              icon={Megaphone}
-              title={t('home.feedHeading')}
-              hint={t('home.noticeCount', { count: live.length })}
-            />
-
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-              {CATEGORY_TABS.map(cat => {
-                const Icon = cat.icon;
-                const isOn = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    aria-pressed={isOn}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 border ${
-                      isOn
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/20'
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {t(`home.categories.${cat.id}`)}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="space-y-4 mt-4">
-              {filtered.map(item => <BroadcastCard key={item.id} broadcast={item} />)}
-
-              {filtered.length === 0 && (
-                <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6">
-                  <Megaphone className="w-10 h-10 mx-auto text-slate-400 mb-2" />
-                  <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{t('home.empty')}</p>
-                </div>
-              )}
-            </div>
-          </section>
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+          {CATEGORY_TABS.map(cat => {
+            const Icon = cat.icon;
+            const isOn = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                aria-pressed={isOn}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 border ${
+                  isOn
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/20'
+                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {t(`home.categories.${cat.id}`)}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Sticks alongside the feed on a wide window; falls in underneath on
-            a phone, where everything above it matters more. */}
-        <aside className="space-y-5 xl:sticky xl:top-20">
-          <UpcomingEventsCard />
-          <QuickLinksCard />
-        </aside>
-      </div>
+        {/* Two columns of cards from `xl`, where one column of announcements
+            left most of the window empty. */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4 items-start">
+          {filtered.map(item => <BroadcastCard key={item.id} broadcast={item} />)}
+        </div>
+
+        {filtered.length === 0 && (
+          <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 mt-4">
+            <Megaphone className="w-10 h-10 mx-auto text-slate-400 mb-2" />
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{t('home.empty')}</p>
+          </div>
+        )}
+      </section>
 
       <PhotoGallery />
     </div>

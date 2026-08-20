@@ -154,9 +154,7 @@
     "showingUntil": "Until {{date}}",
     "summary": {
       "waiting": "{{count}} waiting for your reply",
-      "celebrating": "{{count}} celebrating today",
-      "next": "Next: {{title}}, {{date}}",
-      "allClear": "Nothing pending"
+      "celebrating": "{{count}} celebrating today"
     },
     "action": {
       "heading": "Waiting for your reply",
@@ -174,13 +172,8 @@
     "upcoming": {
       "heading": "Coming up",
       "seeAll": "All",
-      "answered": "You have replied"
-    },
-    "family": {
-      "heading": "Your family",
-      "unnamed": "Your family",
-      "memberCount": "{{count}} members",
-      "youAreHead": "You are the head"
+      "answered": "You have replied",
+      "none": "Nothing on the calendar just now."
     }
   },
   "directory": {
@@ -792,9 +785,6 @@
     "announceAnniversary": "{{samaj}} is celebrating the wedding anniversary of {{names}} from the {{family}}.",
     "noneHeading": "No birthdays or anniversaries just now",
     "noneHint": "Dates falling in the next {{days}} days appear here."
-  },
-  "ribbon": {
-    "label": "Latest news"
   },
   "gallery": {
     "heading": "Community Gallery",
@@ -1596,6 +1586,8 @@
       "10": "Standard 10",
       "11": "Standard 11",
       "12": "Standard 12"
-    }
+    },
+    "addTitle": "Add your children’s classes",
+    "addBody": "The samaj knows {{names}} is studying, but not in which class."
   }
 }

@@ -143,6 +143,19 @@ export const staleStudents = (members = [], date = new Date()) =>
   (members || []).filter(m => m.is_active !== false && isStudyStale(m, date));
 
 /**
+ * Members recorded as studying who have no class on file at all.
+ *
+ * A different case from a stale one, and the more common at first: migration
+ * 016 marked who is a student from the occupation and education already in the
+ * directory, but it could not invent a standard nobody had ever been asked for.
+ * These are the families worth prompting — and only these, rather than every
+ * household in the samaj.
+ */
+export const studentsNeedingStandard = (members = []) =>
+  (members || []).filter(m =>
+    m.is_active !== false && m.is_studying === true && !m.current_standard);
+
+/**
  * True when this member's study details are worth asking for at all.
  *
  * Recorded explicitly rather than guessed from age: a 40-year-old doing a
