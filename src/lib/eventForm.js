@@ -22,6 +22,11 @@ export const questionsOf = (event) => {
   const configured = event?.form_config?.questions;
   if (Array.isArray(configured)) return configured;
 
+  // A poll asks its own question and nothing else. Without this the legacy
+  // fallback below hands every poll a meal question nobody wrote, which then
+  // appears in the catering trend as an event that asked about food.
+  if (event?.form_type === 'opinion_poll_feedback') return [];
+
   // Legacy: `require_dietary` meant one family-level meal question with three
   // fixed options, which is exactly what this reconstructs.
   const legacy = [];

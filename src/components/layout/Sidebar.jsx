@@ -5,7 +5,7 @@ import { eventsNeedingResponse } from '../../lib/eventVisibility';
 import { liveBroadcasts } from '../../lib/broadcastDisplay';
 import {
   Newspaper, Calendar, Trophy, BookOpen, UserCheck, Landmark,
-  ShieldCheck, BarChart3, FileSpreadsheet, Users, Megaphone, CalendarPlus,
+  ShieldCheck, BarChart3, FileSpreadsheet, Users, Megaphone, CalendarPlus, TrendingUp,
 } from 'lucide-react';
 
 /**
@@ -57,6 +57,7 @@ export const Sidebar = () => {
         { id: 'admin-broadcasts', label: t('nav.announcements'), icon: Megaphone, badge: liveBroadcasts(broadcasts).length },
         { id: 'admin-events', label: t('nav.eventsPolls'), icon: CalendarPlus, badge: null },
         { id: 'admin-awards', label: t('nav.awardProgrammes'), icon: Trophy, badge: null },
+        { id: 'admin-insights', label: t('nav.insights'), icon: TrendingUp, badge: null },
         { id: 'admin-dashboard', label: t('nav.analyticsDashboard'), icon: BarChart3, badge: null },
         { id: 'admin-reports', label: t('nav.reportsExcel'), icon: FileSpreadsheet, badge: null },
         { id: 'admin-users', label: t('nav.userRoleAccess'), icon: Users, badge: null },

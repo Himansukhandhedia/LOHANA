@@ -66,7 +66,8 @@
     "committee": "Committee & Volunteers",
     "awardProgrammes": "Award Programmes",
     "announcements": "Announcements",
-    "eventsPolls": "Events & Polls"
+    "eventsPolls": "Events & Polls",
+    "insights": "Insights"
   },
   "tabs": {
     "home": "Home",
@@ -1418,5 +1419,81 @@
     "promptAndroid": "Download it once — it opens straight to the feed.",
     "promptIos": "Add it to your home screen from Safari.",
     "promptCta": "How"
+  },
+  "insights": {
+    "title": "Insights",
+    "subtitle": "What the replies, votes and entries add up to across every event.",
+    "period": "Period",
+    "periods": {
+      "all": "All time",
+      "year": "This year",
+      "twelve": "Last 12 months"
+    },
+    "eventsHeld": "Events held",
+    "inPeriod": "in this period",
+    "avgReplyRate": "Average reply rate",
+    "ofAllFamilies": "of all families",
+    "alwaysReply": "Always reply",
+    "everyTime": "every single time",
+    "neverReply": "Never reply",
+    "notReached": "not being reached",
+    "replyRateHeading": "Reply rate, event by event",
+    "replyRateHint": "Out of all {{count}} families in the samaj — not only those who answered.",
+    "noEvents": "No events in this period.",
+    "familyEngagement": "Which families answer",
+    "familyEngagementHint": "Counted only from events held after each family joined.",
+    "exportAll": "Export all",
+    "bandAlways": "Answer every time",
+    "bandSometimes": "Answer sometimes",
+    "bandNever": "Have never answered",
+    "newFamilies": "{{count}} families joined too recently to have missed anything.",
+    "neverList": "Families who have never replied ({{count}})",
+    "missed": "Missed",
+    "answerMix": "How answers have gone, across events",
+    "answerMixHint": "Questions asked at more than one event. Pick one to see the mix and plan the next.",
+    "forecast": "If",
+    "expectedPeople": "people come, expect roughly:",
+    "forecastHint": "Based on the mix across {{events}} events. A guide for ordering, not a promise — a Navratri dinner does not eat like a condolence lunch.",
+    "pollHeading": "What the polls decided",
+    "pollHint": "A result is only called clear when at least {{quorum}}% of families voted.",
+    "turnout": "{{votes}} votes · {{pct}}% turnout",
+    "verdicts": {
+      "clear": "Clear",
+      "narrow": "Too close",
+      "lowTurnout": "Too few voted",
+      "tied": "Tied",
+      "noVotes": "No votes"
+    },
+    "verdictSays": {
+      "clear": "{{winner}} won with {{share}}%, {{margin}} points ahead. Turnout was {{turnout}}% — enough to act on.",
+      "narrow": "{{winner}} leads with {{share}}%, but only by {{margin}} points. That is within the range where a few more replies would change the answer.",
+      "lowTurnout": "Only {{turnout}}% of families voted, below the {{quorum}}% this app treats as speaking for the samaj. {{winner}} leads, but the result says more about who replied than about what the samaj wants.",
+      "tied": "The top two options are level. This poll has not decided anything.",
+      "noVotes": "Nobody has voted yet."
+    },
+    "awardHeading": "The award programme",
+    "awardHint": "Every entry ever made, from {{families}} families.",
+    "entries": "Entries",
+    "median": "Median result",
+    "ofScored": "of {{count}} with marks",
+    "best": "Best result",
+    "winners": "Winners declared",
+    "byBand": "Spread of results",
+    "byStandard": "By standard",
+    "byBoard": "By board",
+    "byYear": "By exam year",
+    "bands": {
+      "distinction": "Distinction (90%+)",
+      "first": "First class (75–89%)",
+      "second": "Second class (60–74%)",
+      "pass": "Pass (35–59%)",
+      "below": "Below 35%"
+    },
+    "unscored": "{{count}} entries recorded a grade rather than marks, so they are not in this spread.",
+    "repeatWinners": "Families who have won more than once",
+    "repeatWinnersHint": "Shown so the committee can see it, not as a criticism. A samaj where the same households genuinely have the strongest students should know that too — but a committee that cannot see the pattern cannot decide anything about it.",
+    "wins": "{{count}} wins",
+    "empty": "Nothing to analyse yet.",
+    "emptyHint": "Hold an event, run a poll or open an award, and the numbers appear here."
   }
 }

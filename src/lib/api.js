@@ -833,6 +833,23 @@ export const listAwardSubmissions = (eventId) =>
   );
 
 /**
+ * Every entry across every award programme, for the committee's analytics.
+ *
+ * Deliberately unfiltered by event: the questions worth asking of this data —
+ * which standards enter, how results are spread, whether the same households
+ * win repeatedly — are the ones that only appear once several years of
+ * programmes are read together.
+ */
+export const listAllAwardSubmissions = () =>
+  unwrap(
+    supabase
+      .from('award_submissions')
+      .select('id, event_id, family_id, family_member_id, standard, board, exam_name, exam_year, measurement, percentage, grade, status, created_at')
+      .order('created_at', { ascending: false }),
+    'load award entries'
+  );
+
+/**
  * Uploads a marksheet into the family's folder.
  *
  * The path prefix is not cosmetic: the storage policies key on it to decide

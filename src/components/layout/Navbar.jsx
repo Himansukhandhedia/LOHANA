@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { COMMUNITY_NAME, DEFAULT_AVATAR_URL } from '../../lib/supabase';
 import { RoleBadge } from '../common/RoleBadge';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
-import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet, Users, Camera, Upload, Image as ImageIcon, Megaphone, CalendarPlus, Trophy } from 'lucide-react';
+import { Bell, CheckCircle2, Volume2, LogOut, UserCog, ShieldCheck, BarChart3, FileSpreadsheet, Users, Camera, Upload, Image as ImageIcon, Megaphone, CalendarPlus, Trophy, TrendingUp } from 'lucide-react';
 
 export const Navbar = () => {
   const { t } = useTranslation();
@@ -65,6 +65,7 @@ export const Navbar = () => {
         { id: 'admin-broadcasts', label: t('nav.announcements'), icon: Megaphone, tone: 'text-indigo-500' },
         { id: 'admin-events', label: t('nav.eventsPolls'), icon: CalendarPlus, tone: 'text-violet-500' },
         { id: 'admin-awards', label: t('nav.awardProgrammes'), icon: Trophy, tone: 'text-amber-500' },
+        { id: 'admin-insights', label: t('nav.insights'), icon: TrendingUp, tone: 'text-emerald-500' },
         { id: 'admin-dashboard', label: t('nav.analyticsDashboard'), icon: BarChart3, tone: 'text-indigo-500' },
         { id: 'admin-reports', label: t('nav.reportsExcel'), icon: FileSpreadsheet, tone: 'text-teal-500' },
         { id: 'admin-users', label: t('nav.userRoleAccess'), icon: Users, tone: 'text-violet-500' },

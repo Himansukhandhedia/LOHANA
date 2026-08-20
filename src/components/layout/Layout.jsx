@@ -18,6 +18,7 @@ import { CommitteeView } from '../../views/CommitteeView';
 import { AwardsAdminView } from '../../views/AwardsAdminView';
 import { AdminBroadcastsView } from '../../views/AdminBroadcastsView';
 import { AdminEventsView } from '../../views/AdminEventsView';
+import { AdminInsightsView } from '../../views/AdminInsightsView';
 import { AdminDashboardView } from '../../views/AdminDashboardView';
 import { AdminReportsView } from '../../views/AdminReportsView';
 import { AdminUserManagementView } from '../../views/AdminUserManagementView';
@@ -119,6 +120,8 @@ export const Layout = () => {
         return <AdminEventsView />;
       case 'admin-awards':
         return <AwardsAdminView />;
+      case 'admin-insights':
+        return <AdminInsightsView />;
       case 'admin-dashboard':
         return <AdminDashboardView />;
       case 'admin-reports':

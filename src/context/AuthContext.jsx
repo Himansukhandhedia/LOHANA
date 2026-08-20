@@ -33,6 +33,7 @@ const EMPTY_DATA = {
   committee: [],
   volunteers: [],
   allAwards: [],
+  awardSubmissions: [],
 };
 
 const ROLE_LABELS = {
@@ -61,6 +62,7 @@ const TAB_REQUIRES = {
   'admin-broadcasts': ['super_admin', 'admin', 'content_manager'],
   'admin-events': ['super_admin', 'admin'],
   'admin-awards': ['super_admin', 'admin'],
+  'admin-insights': ['super_admin', 'admin'],
   'admin-dashboard': ['super_admin', 'admin'],
   'admin-reports': ['super_admin', 'admin'],
   'admin-users': ['super_admin', 'admin'],
@@ -230,6 +232,7 @@ export const AuthProvider = ({ children }) => {
         panicAlerts,
         committee,
         volunteers,
+        awardSubmissions,
       ] = await Promise.all([
         familyId ? api.getFamily(familyId) : Promise.resolve(null),
         familyId ? api.listFamilyMembers(familyId) : Promise.resolve([]),
@@ -253,6 +256,9 @@ export const AuthProvider = ({ children }) => {
         api.listPanicAlerts(),
         api.listCommitteePositions(),
         api.listVolunteers(),
+        // Committee analytics only; a member's own entries are read per
+        // programme by the entry form.
+        isAdmin ? api.listAllAwardSubmissions() : Promise.resolve([]),
       ]);
 
       setData({
@@ -277,6 +283,7 @@ export const AuthProvider = ({ children }) => {
         panicAlerts: panicAlerts || [],
         committee: committee || [],
         volunteers: volunteers || [],
+        awardSubmissions: awardSubmissions || [],
       });
     } catch (err) {
       setDataError(err.message);
@@ -848,6 +855,7 @@ export const AuthProvider = ({ children }) => {
       emergencyContacts: data.emergencyContacts,
       panicAlerts: data.panicAlerts,
       committee: data.committee,
+      awardSubmissions: data.awardSubmissions,
       addCommitteePosition,
       editCommitteePosition,
       removeCommitteePosition,
