@@ -15,9 +15,12 @@
 -- With it, the app can show which children need confirming and leave the rest
 -- alone.
 --
--- The stage grouping — KG, 1–4, 5–7, 8–9, SSC, HSC, ITI, Diploma, Graduate and
--- so on — is deliberately NOT a column. It is derived from the standard in
--- src/lib/study.js, because two columns that can disagree eventually do.
+-- The stage grouping is deliberately NOT a column. It is derived from the
+-- standard in src/lib/study.js, because two columns that can disagree
+-- eventually do — and because the classification itself can change. It since
+-- has: the stages now follow NEP 2020's 5+3+3+4, which is what the Ministry of
+-- Education's UDISE+ register reports on. That was a one-line change in the
+-- app precisely because no stage was ever written to a row here.
 --
 -- Safe to re-run.
 

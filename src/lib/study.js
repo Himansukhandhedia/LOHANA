@@ -48,20 +48,33 @@ export const recentAcademicYears = (date = new Date(), count = 4) => {
 // ---------------------------------------------------------------
 
 /**
- * The stages a samaj actually thinks in.
+ * The stages, following the Government of India's own classification.
  *
- * Not one row per class: nobody plans anything for "Standard 6" alone, but a
- * prize-giving for SSC students or a career talk for HSC is a real event. The
- * grouping is what reports are broken down by; the individual standard is what
- * a parent recognises when filling it in.
+ * NEP 2020 replaced the old 10+2 structure with **5+3+3+4**, and the Ministry
+ * of Education's UDISE+ system — the register every school in the country
+ * reports into — was restructured to match it. Using anything else would mean
+ * the samaj's figures could never be set beside a district or state one.
+ *
+ *   Foundational   3 years pre-school + Classes 1–2   ages 3–8
+ *   Preparatory    Classes 3–5                        ages 8–11
+ *   Middle         Classes 6–8                        ages 11–14
+ *   Secondary      Classes 9–12                       ages 14–18
+ *
+ * With one departure, and NEP itself supplies the warrant: it describes the
+ * secondary stage as "divided into two parts". Classes 9–10 end at the SSC
+ * board exam and 11–12 at HSC, the samaj announces prizes for exactly those
+ * two moments, and a single nine-to-twelve bucket could not tell them apart.
+ * So secondary is carried as its two halves, which stays NEP-compatible and
+ * is what a Gujarati parent says out loud.
+ *
+ * Higher education continues past where NEP's school stages stop.
  */
 export const STUDY_STAGES = [
-  { id: 'kg', standards: ['Nursery', 'Junior KG', 'Senior KG'] },
-  { id: 'primary', standards: ['1', '2', '3', '4'] },
-  { id: 'upperPrimary', standards: ['5', '6', '7'] },
-  { id: 'secondary', standards: ['8', '9'] },
-  { id: 'ssc', standards: ['10'] },
-  { id: 'hsc', standards: ['11', '12'] },
+  { id: 'foundational', standards: ['Nursery', 'Junior KG', 'Senior KG', '1', '2'] },
+  { id: 'preparatory', standards: ['3', '4', '5'] },
+  { id: 'middle', standards: ['6', '7', '8'] },
+  { id: 'secondary', standards: ['9', '10'] },
+  { id: 'higherSecondary', standards: ['11', '12'] },
   { id: 'iti', standards: ['ITI year 1', 'ITI year 2'] },
   { id: 'diploma', standards: ['Diploma year 1', 'Diploma year 2', 'Diploma year 3'] },
   { id: 'graduate', standards: ['Degree year 1', 'Degree year 2', 'Degree year 3', 'Degree year 4', 'Degree year 5'] },
@@ -112,11 +125,14 @@ export const stageOf = (standard) => {
  * under study, then picks "Secondary School (Grade 6-10)" under education —
  * two fields describing one fact, free to drift apart the moment one is edited.
  *
- * Note the boundaries do not line up with the report stages, and must not be
- * made to. The samaj groups children as 1–4 and 5–7 for planning; the
- * qualification list splits at Grade 5, because that is where the certificate
- * falls. Standard 5 is therefore upper-primary for a report and primary school
- * for a qualification, and both are right.
+ * Note the boundaries do not line up with the NEP stages above, and must not
+ * be made to. NEP groups by how children learn — Classes 1–2 with pre-school,
+ * 3–5 together — while a qualification is the certificate somebody holds, and
+ * those are still issued on the old 10+2 lines. Class 2 is therefore
+ * foundational as a stage and primary school as a qualification, and both are
+ * correct. `EDUCATION_LEVELS` is left exactly as it is for the same reason:
+ * its values are already stored against members, and renaming them would
+ * orphan every record in the directory.
  *
  * Values are the exact strings in `EDUCATION_LEVELS` (validators.js). A test
  * asserts every one of them still exists there, so a rename cannot silently
@@ -206,7 +222,9 @@ export const STUDY_BOARDS = [
 /** Streams, which only mean anything from Standard 11 upwards. */
 export const STUDY_STREAMS = ['Science', 'Commerce', 'Arts', 'Vocational', 'Other'];
 
-export const STAGES_WITH_STREAM = ['hsc', 'iti', 'diploma', 'graduate', 'postGraduate', 'mphil', 'phd'];
+export const STAGES_WITH_STREAM = [
+  'higherSecondary', 'iti', 'diploma', 'graduate', 'postGraduate', 'mphil', 'phd',
+];
 
 export const stageTakesStream = (standard) => STAGES_WITH_STREAM.includes(stageOf(standard));
 

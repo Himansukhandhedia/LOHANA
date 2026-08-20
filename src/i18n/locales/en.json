@@ -1557,12 +1557,11 @@
   },
   "study": {
     "stages": {
-      "kg": "Pre-primary",
-      "primary": "Standard 1–4",
-      "upperPrimary": "Standard 5–7",
-      "secondary": "Standard 8–9",
-      "ssc": "Standard 10 (SSC)",
-      "hsc": "Standard 11–12 (HSC)",
+      "foundational": "Foundational (pre-school–Class 2)",
+      "preparatory": "Preparatory (Classes 3–5)",
+      "middle": "Middle (Classes 6–8)",
+      "secondary": "Secondary (Classes 9–10, SSC)",
+      "higherSecondary": "Higher Secondary (Classes 11–12, HSC)",
       "iti": "ITI",
       "diploma": "Diploma",
       "graduate": "Graduate",
