@@ -6,9 +6,11 @@ import {
   questionsOf, summarise, tallyQuestion, sumCounts, attendeeRows,
   AGE_BANDS, DIMENSIONS,
 } from '../../lib/eventForm';
+import { attendeeRecords, comparedToUsual } from '../../lib/eventStats';
+import { EventComposition } from './EventComposition';
 import {
   ArrowLeft, Download, Printer, Users, UserCheck, Utensils, PieChart,
-  PhoneCall, ChevronDown, Table2, AlertCircle, Layers,
+  PhoneCall, ChevronDown, Table2, AlertCircle, Layers, TrendingUp, TrendingDown, Minus,
 } from 'lucide-react';
 
 /**
@@ -38,7 +40,7 @@ const TONE = [
 
 export const EventReport = ({ event, onBack }) => {
   const { t, i18n } = useTranslation();
-  const { rsvps, allFamilies, allFamilyMembers, familyMembers, family } = useAuth();
+  const { rsvps, events, allFamilies, allFamilyMembers, familyMembers, family } = useAuth();
 
   const [dimension, setDimension] = useState('none');
   const [showSheet, setShowSheet] = useState(false);
@@ -89,6 +91,21 @@ export const EventReport = ({ event, onBack }) => {
   const sheet = useMemo(
     () => attendeeRows({ event, rsvps: eventRsvps, memberById, familyById }),
     [event, eventRsvps, memberById, familyById]
+  );
+
+  // One row per named attendee, with every attribute resolved. Everything in
+  // the analysis below is counted from these, so a person is counted the same
+  // way whichever question is being asked of them.
+  const records = useMemo(
+    () => attendeeRecords({ event, rsvps: eventRsvps, memberById, familyById }),
+    [event, eventRsvps, memberById, familyById]
+  );
+
+  // A reply rate means nothing alone. Against the organiser's own record for
+  // the same kind of event, it means the announcement worked — or did not.
+  const comparison = useMemo(
+    () => comparedToUsual({ event, events, rsvps, familyCount: families.length }),
+    [event, events, rsvps, families.length]
   );
 
   if (!event) return null;
@@ -367,6 +384,38 @@ export const EventReport = ({ event, onBack }) => {
         />
       </div>
 
+      {/* How this event did against the same kind of event before it. */}
+      {comparison && (
+        <div className={`print-card rounded-2xl border px-4 py-3 flex items-center gap-3 ${
+          comparison.differencePoints > 2
+            ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/50'
+            : comparison.differencePoints < -2
+              ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50'
+              : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+        }`}>
+          {comparison.differencePoints > 2
+            ? <TrendingUp className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            : comparison.differencePoints < -2
+              ? <TrendingDown className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
+              : <Minus className="w-5 h-5 shrink-0 text-slate-500" />}
+          <p className="text-[11px] text-slate-700 dark:text-slate-200 leading-relaxed">
+            {t(
+              comparison.differencePoints > 2
+                ? 'report.aboveUsual'
+                : comparison.differencePoints < -2
+                  ? 'report.belowUsual'
+                  : 'report.aboutUsual',
+              {
+                rate: comparison.thisRate,
+                average: comparison.averageRate,
+                points: Math.abs(comparison.differencePoints),
+                count: comparison.comparedWith,
+              }
+            )}
+          </p>
+        </div>
+      )}
+
       {/* --------------------------------------------- dimension ---- */}
       <div className="no-print flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-3">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -392,6 +441,12 @@ export const EventReport = ({ event, onBack }) => {
         <BreakdownCard icon={PieChart} title={t('report.byGender')} entries={genderEntries} total={summary.namedCount} tone="text-violet-500" />
         <BreakdownCard icon={Users} title={t('report.byAge')} entries={bandEntries} total={summary.namedCount} tone="text-indigo-500" />
       </div>
+
+      {/* The analysis proper: composition, the cross-tab explorer, when
+          replies arrived, and the numbers an organiser orders against. */}
+      {records.length > 0 && (
+        <EventComposition event={event} rsvps={eventRsvps} records={records} />
+      )}
 
       {summary.unnamedCount > 0 && (
         <p className="no-print text-[11px] text-amber-700 dark:text-amber-400 flex items-start gap-1.5 px-1">

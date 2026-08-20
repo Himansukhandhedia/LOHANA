@@ -12,24 +12,11 @@
 // Everything here is pure. No React, no Supabase — these are numbers people
 // will make decisions with, so they can be checked against worked examples.
 
-import { questionsOf, familyAnswer, memberAnswer, attendeeIds } from './eventForm';
+import { questionsOf, familyAnswer, memberAnswer, attendeeIds, numberOrNull } from './eventForm';
 import { isAwardProgramme, isRetired } from './eventVisibility';
 
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 
-/**
- * A number, or null.
- *
- * `Number(null)` is 0 and `Number.isFinite(0)` is true, so a plain
- * `Number.isFinite(Number(x))` check silently turns a missing result into a
- * score of zero — which drags a median down and files a child who submitted a
- * grade instead of marks under "below 35%".
- */
-const numberOrNull = (value) => {
-  if (value === null || value === undefined || value === '') return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-};
 
 /** Events worth counting: real gatherings and polls, not award programmes. */
 export const countableEvents = (events = [], since = null) =>

@@ -92,6 +92,23 @@ const asList = (value) => {
 // ---------------------------------------------------------------
 
 /**
+ * A number, or null — never a silent zero.
+ *
+ * `Number(null)` is 0 and `Number.isFinite(0)` is true, so the obvious check
+ * turns every missing value into a real reading. A member with no age recorded
+ * becomes a newborn; an award entry with a grade instead of marks becomes 0%.
+ * Both of those shipped before this existed, which is why it is exported
+ * rather than copied.
+ *
+ * Zero itself is kept: an infant really is age 0.
+ */
+export const numberOrNull = (value) => {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+};
+
+/**
  * Age bands.
  *
  * Chosen for how a samaj actually plans: children need a separate sitting and
@@ -107,8 +124,8 @@ export const AGE_BANDS = [
 ];
 
 export const bandOf = (age) => {
-  if (age === null || age === undefined || Number.isNaN(Number(age))) return 'unknown';
-  const n = Number(age);
+  const n = numberOrNull(age);
+  if (n === null) return 'unknown';
   return AGE_BANDS.find(b => n >= b.min && n <= b.max)?.id || 'unknown';
 };
 
