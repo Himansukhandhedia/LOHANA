@@ -522,7 +522,12 @@
     "allCategories": "All Categories",
     "openForEntry": "Open for entry",
     "enterNow": "Enter a child",
-    "headOnly": "Only the head of the family can enter a child for an award."
+    "headOnly": "Only the head of the family can enter a child for an award.",
+    "yourEntries": "What you have entered",
+    "withdraw": "Withdraw",
+    "unknownChild": "This child",
+    "confirmWithdraw": "Withdraw {{name}} from this award? The marksheet is deleted too.",
+    "privateNote": "Only you and the committee can see what you enter here. Other families cannot."
   },
   "approvals": {
     "badge": "Administrator Panel",

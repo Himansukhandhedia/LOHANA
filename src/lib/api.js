@@ -833,6 +833,28 @@ export const listAwardSubmissions = (eventId) =>
   );
 
 /**
+ * This family's own award entries.
+ *
+ * Since migration 014 an entry is readable only by the committee and by the
+ * family that made it, so this returns exactly the household's own rows. It
+ * matters as much as the restriction does: a family locked out of the record
+ * they created cannot check what was entered, correct a mistyped mark, or
+ * withdraw a child — and would have no way of telling whether the entry
+ * arrived at all.
+ */
+export const listMyAwardSubmissions = (familyId) =>
+  familyId
+    ? unwrap(
+        supabase
+          .from('award_submissions')
+          .select('*')
+          .eq('family_id', familyId)
+          .order('created_at', { ascending: false }),
+        'load your award entries'
+      )
+    : Promise.resolve([]);
+
+/**
  * Every entry across every award programme, for the committee's analytics.
  *
  * Deliberately unfiltered by event: the questions worth asking of this data —

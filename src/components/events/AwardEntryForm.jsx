@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { uploadAwardDocument } from '../../lib/api';
-import { Award, Upload, FileCheck, AlertTriangle, Loader2, X } from 'lucide-react';
+import { Award, Upload, FileCheck, AlertTriangle, Loader2, X, Lock } from 'lucide-react';
 
 /**
  * A family's entry for a community award.
@@ -133,6 +133,14 @@ export const AwardEntryForm = ({ event, existing, onClose }) => {
         </div>
 
         <form onSubmit={submit} className="p-5 space-y-3 max-h-[76vh] overflow-y-auto">
+          {/* Said at the point the marks are typed in, not buried in a policy.
+              A parent handing over their child's result is entitled to know
+              who reads it. */}
+          <p className="flex items-start gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300">
+            <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
+            {t('awards.privateNote')}
+          </p>
+
           {!familyMembers.length && (
             <p className="flex items-start gap-1.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" /> {t('awardEntry.noMembers')}

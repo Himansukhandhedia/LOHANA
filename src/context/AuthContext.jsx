@@ -34,6 +34,7 @@ const EMPTY_DATA = {
   volunteers: [],
   allAwards: [],
   awardSubmissions: [],
+  myAwardEntries: [],
 };
 
 const ROLE_LABELS = {
@@ -233,6 +234,7 @@ export const AuthProvider = ({ children }) => {
         committee,
         volunteers,
         awardSubmissions,
+        myAwardEntries,
       ] = await Promise.all([
         familyId ? api.getFamily(familyId) : Promise.resolve(null),
         familyId ? api.listFamilyMembers(familyId) : Promise.resolve([]),
@@ -259,6 +261,9 @@ export const AuthProvider = ({ children }) => {
         // Committee analytics only; a member's own entries are read per
         // programme by the entry form.
         isAdmin ? api.listAllAwardSubmissions() : Promise.resolve([]),
+        // The household's own entries. Restricted by RLS to this family,
+        // so a head can review and correct what they submitted.
+        api.listMyAwardSubmissions(familyId),
       ]);
 
       setData({
@@ -284,6 +289,7 @@ export const AuthProvider = ({ children }) => {
         committee: committee || [],
         volunteers: volunteers || [],
         awardSubmissions: awardSubmissions || [],
+        myAwardEntries: myAwardEntries || [],
       });
     } catch (err) {
       setDataError(err.message);
@@ -856,6 +862,7 @@ export const AuthProvider = ({ children }) => {
       panicAlerts: data.panicAlerts,
       committee: data.committee,
       awardSubmissions: data.awardSubmissions,
+      myAwardEntries: data.myAwardEntries,
       addCommitteePosition,
       editCommitteePosition,
       removeCommitteePosition,

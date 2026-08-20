@@ -9,7 +9,10 @@ import { openAwardProgrammes } from '../lib/eventVisibility';
 
 export const AwardsHistoryView = () => {
   const { t } = useTranslation();
-  const { awardsHistory, familyMembers, family, events, currentRole, isHouseholdHead, addAward } = useAuth();
+  const {
+    awardsHistory, familyMembers, family, events, currentRole, isHouseholdHead,
+    addAward, myAwardEntries, withdrawAwardEntry,
+  } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedMember, setSelectedMember] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -34,6 +37,19 @@ export const AwardsHistoryView = () => {
   // whether a programme is still taking entries.
   const openProgrammes = openAwardProgrammes(events);
 
+  /** This family's entries for one programme, newest first. */
+  const entriesFor = (eventId) =>
+    (myAwardEntries || []).filter(e => e.event_id === eventId);
+
+  const childName = (entry) =>
+    familyMembers.find(m => m.id === entry.family_member_id)?.full_name
+    || t('awards.unknownChild');
+
+  const withdraw = (entry) => {
+    if (!window.confirm(t('awards.confirmWithdraw', { name: childName(entry) }))) return;
+    withdrawAwardEntry(entry.id, entry.document_path);
+  };
+
   // Sent here from the home page's "waiting for you" list: open the entry
   // form for that programme rather than making the head find it again.
   useEffect(() => {
@@ -41,7 +57,7 @@ export const AwardsHistoryView = () => {
     const intent = takeNavIntent('awards');
     if (!intent?.id || !isHouseholdHead) return;
     const programme = openProgrammes.find(p => p.id === intent.id);
-    if (programme) setEntering(programme);
+    if (programme) setEntering({ event: programme });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events]);
 
@@ -150,7 +166,8 @@ export const AwardsHistoryView = () => {
           </p>
           {openProgrammes.map(p => (
             <div key={p.id}
-              className="rounded-2xl border border-amber-300 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              className="rounded-2xl border border-amber-300 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/25 p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="font-extrabold text-sm text-amber-900 dark:text-amber-100 truncate">{p.title}</h3>
                 <p className="text-[11px] text-amber-800/80 dark:text-amber-200/70 line-clamp-2">{p.description}</p>
@@ -166,7 +183,7 @@ export const AwardsHistoryView = () => {
               </div>
               {isHouseholdHead ? (
                 <button
-                  onClick={() => setEntering(p)}
+                  onClick={() => setEntering({ event: p })}
                   className="shrink-0 px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
                 >
                   <Trophy className="w-4 h-4" /> {t('awards.enterNow')}
@@ -175,6 +192,55 @@ export const AwardsHistoryView = () => {
                 <p className="shrink-0 text-[11px] font-semibold text-amber-700/80 dark:text-amber-300/70 max-w-[13rem]">
                   {t('awards.headOnly')}
                 </p>
+              )}
+              </div>
+
+              {/* What this family has already entered. Only they and the
+                  committee can see it — every other household's entries are
+                  private, and so are theirs. */}
+              {entriesFor(p.id).length > 0 && (
+                <div className="mt-3 pt-3 border-t border-amber-200 dark:border-amber-800/50 space-y-2">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700/80 dark:text-amber-300/70">
+                    {t('awards.yourEntries')}
+                  </p>
+                  {entriesFor(p.id).map(entry => (
+                    <div key={entry.id} className="flex flex-wrap items-center gap-2 bg-white/70 dark:bg-slate-900/40 rounded-xl px-3 py-2">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold text-amber-900 dark:text-amber-100 truncate">
+                          {childName(entry)}
+                        </span>
+                        <span className="block text-[11px] text-amber-800/70 dark:text-amber-200/60">
+                          {[entry.standard, entry.board, entry.percentage != null ? `${entry.percentage}%` : entry.grade]
+                            .filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
+
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30">
+                        {t(`awardEntry.status${entry.status.charAt(0).toUpperCase()}${entry.status.slice(1)}`, { defaultValue: entry.status })}
+                      </span>
+
+                      {/* Once the committee has ruled, the entry is theirs.
+                          A family editing a shortlisted result after judging
+                          would change what was judged. */}
+                      {isHouseholdHead && entry.status === 'submitted' && (
+                        <span className="shrink-0 flex gap-1">
+                          <button
+                            onClick={() => setEntering({ event: p, existing: entry })}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600/10 text-amber-700 dark:text-amber-300 hover:bg-amber-600/20 transition"
+                          >
+                            {t('common.edit')}
+                          </button>
+                          <button
+                            onClick={() => withdraw(entry)}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+                          >
+                            {t('awards.withdraw')}
+                          </button>
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           ))}
@@ -395,7 +461,11 @@ export const AwardsHistoryView = () => {
         </div>
       )}
       {entering && (
-        <AwardEntryForm event={entering} onClose={() => setEntering(null)} />
+        <AwardEntryForm
+          event={entering.event}
+          existing={entering.existing}
+          onClose={() => setEntering(null)}
+        />
       )}
 
     </div>
